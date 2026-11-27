@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildChart, parseOpenParam, toggleHref } from "./chart";
+import { buildChart, cardSlug, parseOpenParam, toggleHref } from "./chart";
 import { buildOrgTree, type Position, type Unit } from "./tree";
 
 const ts = "2026-01-01T00:00:00Z";
@@ -54,6 +54,18 @@ describe("buildChart", () => {
     expect(rows[2]!.cards.map((c) => c.position.id)).toEqual(["cell-engineer"]);
     expect(rows[1]!.ledBy?.position.id).toBe("elec-manager");
     expect(rows[2]!.ledBy?.position.id).toBe("battery-lead");
+  });
+
+  it("opens an empty pending row for a lead position without a team", () => {
+    const t = buildOrgTree(units, [...positions, { ...pos("marketing", "board"), is_lead: true }], []);
+    const top = buildChart(t, [])[0]!;
+    const card = top.cards.find((c) => c.position.id === "marketing")!;
+    expect(cardSlug(card)).toBe("lead-marketing");
+    expect(cardSlug(top.cards.find((c) => c.position.id === "captain")!)).toBeNull();
+    const rows = buildChart(t, ["lead-marketing", "electrical"]);
+    expect(rows.length).toBe(2);
+    expect(rows[0]!.openSlug).toBe("lead-marketing");
+    expect([rows[1]!.pending, rows[1]!.unit, rows[1]!.ledBy?.position.id]).toEqual([true, null, "marketing"]);
   });
 
   it("drops units that cannot be opened from the previous row", () => {

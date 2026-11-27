@@ -6,8 +6,10 @@ export type ChartCard = PositionNode & {
 };
 
 export type ChartRow = {
-  /** Unit whose positions this row shows; null for the top row (all board units). */
+  /** Unit whose positions this row shows; null for the top row (all board units) and for a pending team. */
   unit: UnitNode | null;
+  /** True for the empty row opened from a lead position that doesn't lead a team yet. */
+  pending: boolean;
   cards: ChartCard[];
   /** Sub-units nobody's position leads; shown as plain openers so no team is unreachable. */
   unledUnits: UnitNode[];
@@ -55,12 +57,19 @@ export function buildChart(tree: UnitNode[], openSlugs: string[]): ChartRow[] {
       unledUnits: tree.filter((n) => n.unit.kind !== "board" && !ledIds.has(n.unit.id)),
       openSlug: null,
       ledBy: null,
+      pending: false,
     },
   ];
 
   for (const slug of openSlugs) {
     const row = rows[rows.length - 1]!;
-    const leadCard = row.cards.find((c) => c.leads?.unit.slug === slug) ?? null;
+    const leadCard = row.cards.find((c) => cardSlug(c) === slug) ?? null;
+    if (leadCard && !leadCard.leads) {
+      // A lead without a team yet: open an empty row (nothing can be opened below it).
+      row.openSlug = slug;
+      rows.push({ unit: null, cards: [], unledUnits: [], openSlug: null, ledBy: leadCard, pending: true });
+      break;
+    }
     const next = leadCard?.leads ?? row.unledUnits.find((n) => n.unit.slug === slug);
     if (!next) break;
     row.openSlug = slug;
@@ -70,10 +79,22 @@ export function buildChart(tree: UnitNode[], openSlugs: string[]): ChartRow[] {
       unledUnits: next.children.filter((c) => !ledIds.has(c.unit.id)),
       openSlug: null,
       ledBy: leadCard,
+      pending: false,
     });
   }
 
   return rows;
+}
+
+const PENDING_PREFIX = "lead-";
+
+/**
+ * What clicking the card opens: the led unit's slug, or for a lead position with no team yet
+ * a placeholder "lead-<position id>". Null for cards that open nothing (they link to the person).
+ */
+export function cardSlug(card: ChartCard): string | null {
+  if (card.leads) return card.leads.unit.slug;
+  return card.position.is_lead ? `${PENDING_PREFIX}${card.position.id}` : null;
 }
 
 /** URL that opens `slug` at `level` (closing anything deeper), or closes it if already open. */

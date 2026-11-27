@@ -127,3 +127,54 @@ export async function quickAddSubteam(
   // (from its lead card, or from its team card when it has no lead yet).
   backTo([...parseOpenParam(open), slug].join(","));
 }
+
+/**
+ * Create the team a lead position leads (from the empty "No team yet" row).
+ * A lead on the board gets a top-level team; otherwise the team goes inside the lead's unit.
+ */
+export async function quickCreateLeadTeam(
+  positionId: string,
+  open: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const member = await getMember();
+  if (!can(member, "manage_org")) return denied;
+  const parsed = quickSubteamSchema.pick({ name: true }).safeParse(formObject(formData));
+  if (!uuid.safeParse(positionId).success) return fail("Invalid position.");
+  if (!parsed.success) return fail(zodMessage(parsed.error));
+
+  const supabase = await createClient();
+  const { data: position, error: posError } = await supabase
+    .from("positions")
+    .select("id, leads_unit_id, unit:units!positions_unit_id_fkey(id, kind)")
+    .eq("id", positionId)
+    .maybeSingle();
+  if (posError) return fail(dbMessage(posError));
+  if (!position?.unit) return fail("Position not found.");
+  if (position.leads_unit_id) return fail("This position already leads a team.");
+
+  const { data: existing, error: slugError } = await supabase.from("units").select("slug");
+  if (slugError) return fail(dbMessage(slugError));
+  const slug = uniqueSlug(slugify(parsed.data.name), new Set(existing.map((u) => u.slug)));
+
+  const { data: unit, error } = await supabase
+    .from("units")
+    .insert({
+      name: parsed.data.name,
+      slug,
+      kind: "team",
+      parent_id: position.unit.kind === "board" ? null : position.unit.id,
+    })
+    .select("id")
+    .single();
+  if (error) return fail(dbMessage(error));
+
+  const { error: linkError } = await supabase
+    .from("positions")
+    .update({ leads_unit_id: unit.id, is_lead: true })
+    .eq("id", positionId);
+  revalidatePath("/", "layout");
+  if (linkError) return fail(`Team created, but linking it to the position failed: ${dbMessage(linkError)}`);
+  backTo([...parseOpenParam(open), slug].join(","));
+}

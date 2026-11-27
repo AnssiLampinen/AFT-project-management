@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronDown, Plus, UserRound, Users } from "lucide-react";
 import { PersonAvatar } from "@/components/person-avatar";
-import { toggleHref, type ChartCard, type ChartRow } from "@/lib/org/chart";
+import { cardSlug, toggleHref, type ChartCard, type ChartRow } from "@/lib/org/chart";
 import type { Holder, UnitNode } from "@/lib/org/tree";
 import { personName } from "@/lib/people";
 import { cn } from "@/lib/utils";
@@ -23,14 +23,14 @@ export function OrgChart({
     <div className="space-y-4">
       {rows.map((row, level) => (
         <section
-          key={row.unit?.unit.id ?? "board"}
+          key={row.unit?.unit.id ?? (row.pending ? `pending-${row.ledBy?.position.id}` : "board")}
           aria-labelledby={`org-row-${level}`}
           className={cn("rounded-xl", level > 0 && "border-t-4 bg-muted/30 pt-3")}
           style={level > 0 && row.unit?.unit.color ? { borderTopColor: row.unit.unit.color } : undefined}
         >
           <div className="mb-3 flex flex-wrap items-baseline justify-center gap-x-2 px-3 text-center">
             <h2 id={`org-row-${level}`} className="text-lg font-semibold text-balance">
-              {row.unit ? row.unit.unit.name : "Board"}
+              {row.unit ? row.unit.unit.name : row.pending ? `${row.ledBy?.position.title}'s team` : "Board"}
             </h2>
             {row.ledBy?.holders.length ? (
               <p className="text-sm text-muted-foreground">
@@ -49,8 +49,9 @@ export function OrgChart({
 
           <Row>
             {row.cards.flatMap((card) => {
-              const href = card.leads ? toggleHref(rows, level, card.leads.unit.slug) : null;
-              const open = Boolean(card.leads && row.openSlug === card.leads.unit.slug);
+              const slug = cardSlug(card);
+              const href = slug ? toggleHref(rows, level, slug) : null;
+              const open = Boolean(slug && row.openSlug === slug);
               const people: (Holder | null)[] = card.holders.length ? card.holders : [null];
               return people.map((holder) => (
                 <li key={`${card.position.id}-${holder?.assignmentId ?? "open"}`} className="snap-start">
@@ -67,7 +68,14 @@ export function OrgChart({
                 />
               </li>
             ))}
-            {manage ? (
+            {manage && row.pending && row.ledBy ? (
+              <AddButton
+                rows={rows}
+                level={level}
+                leadPositionId={row.ledBy.position.id}
+                name={`${row.ledBy.position.title}'s team`}
+              />
+            ) : manage ? (
               <AddButton
                 rows={rows}
                 level={level}
@@ -77,7 +85,11 @@ export function OrgChart({
             ) : null}
           </Row>
 
-          {row.cards.length === 0 && row.unledUnits.length === 0 && !manage ? (
+          {row.pending ? (
+            <p className="pb-4 text-center text-sm text-muted-foreground">
+              No team yet.{manage ? " Use + to create it." : null}
+            </p>
+          ) : row.cards.length === 0 && row.unledUnits.length === 0 && !manage ? (
             <p className="pb-4 text-center text-sm text-muted-foreground">No positions yet.</p>
           ) : null}
         </section>
@@ -138,7 +150,7 @@ function PersonCard({
         {card.position.title}
         {holder?.kind === "secondary" ? " (helping)" : null}
       </span>
-      {card.leads ? (
+      {card.leads || card.position.is_lead ? (
         <span
           className={cn(
             "mt-auto inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium",
@@ -146,7 +158,7 @@ function PersonCard({
           )}
         >
           <Users aria-hidden="true" className="size-3" />
-          <span className="max-w-16 truncate">{card.leads.unit.name}</span>
+          <span className="max-w-16 truncate">{card.leads?.unit.name ?? "Team"}</span>
           <ChevronDown aria-hidden="true" className={cn("size-3", open && "rotate-180")} />
         </span>
       ) : null}
@@ -160,7 +172,7 @@ function PersonCard({
         href={href}
         scroll={false}
         aria-expanded={open}
-        aria-label={`${holder ? personName(holder.person) : "Open position"}, ${card.position.title}. ${open ? "Hide" : "Show"} ${card.leads!.unit.name}`}
+        aria-label={`${holder ? personName(holder.person) : "Open position"}, ${card.position.title}. ${open ? "Hide" : "Show"} ${card.leads?.unit.name ?? "team"}`}
         className={className}
       >
         {body}
@@ -181,21 +193,25 @@ function PersonCard({
 function AddButton({
   rows,
   level,
-  unitId,
+  unitId = null,
+  leadPositionId = null,
   name,
 }: {
   rows: ChartRow[];
   level: number;
-  unitId: string | null;
+  unitId?: string | null;
+  /** For a pending row: create the team this lead position will lead. */
+  leadPositionId?: string | null;
   name: string;
 }) {
-  if (!unitId) return null;
+  if (!unitId && !leadPositionId) return null;
+  // Open chain up to this row; pending rows aren't real units and are left out.
   const open = rows
     .slice(1, level + 1)
     .flatMap((r) => (r.unit ? [r.unit.unit.slug] : []))
     .join(",");
-  const params = new URLSearchParams({ unit: unitId });
-  if (level === 0) params.set("top", "1");
+  const params = new URLSearchParams(leadPositionId ? { lead: leadPositionId } : { unit: unitId! });
+  if (level === 0 && !leadPositionId) params.set("top", "1");
   if (open) params.set("open", open);
   return (
     <li className="flex snap-start items-center">

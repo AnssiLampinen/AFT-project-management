@@ -11,7 +11,7 @@ import { parseOpenParam } from "@/lib/org/chart";
 import { check } from "@/lib/org/queries";
 import { uuid } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/server";
-import { quickAddPosition, quickAddSubteam } from "../actions";
+import { quickAddPosition, quickAddSubteam, quickCreateLeadTeam } from "../actions";
 
 export const metadata: Metadata = { title: "Add to Team" };
 
@@ -23,17 +23,21 @@ export const metadata: Metadata = { title: "Add to Team" };
 export default async function OrgAddPage({ searchParams }: PageProps<"/org/add">) {
   await requirePermission("manage_org");
   const params = await searchParams;
-  const unitId = typeof params.unit === "string" && uuid.safeParse(params.unit).success ? params.unit : null;
-  if (!unitId) notFound();
+  const idParam = (v: string | string[] | undefined) =>
+    typeof v === "string" && uuid.safeParse(v).success ? v : null;
+  const unitId = idParam(params.unit);
+  const leadId = idParam(params.lead);
   const top = params.top === "1";
   const open = parseOpenParam(params.open).join(",");
+  const back = open ? `/org?open=${open}` : "/org";
 
   const supabase = await createClient();
+  if (leadId) return <LeadTeamForm positionId={leadId} open={open} back={back} />;
+  if (!unitId) notFound();
   const unit = await supabase.from("units").select("id, name, kind").eq("id", unitId).maybeSingle().then(check);
   if (!unit) notFound();
 
   const teamName = top ? "the board" : unit.name;
-  const back = open ? `/org?open=${open}` : "/org";
 
   return (
     <div className="max-w-xl space-y-6">
@@ -108,6 +112,67 @@ export default async function OrgAddPage({ searchParams }: PageProps<"/org/add">
           </p>
         </CardContent>
       </Card>
+    </div>
+  );
+}
+
+/** "Marketing Manager" -> "Marketing", "Battery Lead" -> "Battery". */
+function suggestedTeamName(title: string): string {
+  const base = title.replace(/\s+(manager|lead|leader|captain|director|head)$/i, "").trim();
+  return base && base !== title ? base : `${title} Team`;
+}
+
+async function LeadTeamForm({ positionId, open, back }: { positionId: string; open: string; back: string }) {
+  const supabase = await createClient();
+  const position = await supabase
+    .from("positions")
+    .select("id, title, leads_unit_id, unit:units!positions_unit_id_fkey(name, kind)")
+    .eq("id", positionId)
+    .maybeSingle()
+    .then(check);
+  if (!position?.unit) notFound();
+
+  return (
+    <div className="max-w-xl space-y-6">
+      <div className="space-y-1">
+        <Link href={back} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+          <ArrowLeft aria-hidden="true" className="size-4" />
+          Org chart
+        </Link>
+        <h1 className="text-2xl font-semibold tracking-tight text-balance">Team for {position.title}</h1>
+      </div>
+      {position.leads_unit_id ? (
+        <p className="text-muted-foreground">This position already leads a team.</p>
+      ) : (
+        <Card>
+          <CardHeader>
+            <CardTitle>New Team</CardTitle>
+            <CardDescription>
+              {position.unit.kind === "board"
+                ? `A top-level team led by ${position.title}. It opens from that card in the chart.`
+                : `A team inside ${position.unit.name}, led by ${position.title}.`}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ActionForm action={quickCreateLeadTeam.bind(null, position.id, open)} className="space-y-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="lead-team-name">Team name</Label>
+                <Input
+                  id="lead-team-name"
+                  name="name"
+                  required
+                  maxLength={100}
+                  defaultValue={suggestedTeamName(position.title)}
+                  autoComplete="off"
+                />
+              </div>
+              <SubmitButton size="lg" pendingText="Creating…">
+                Create Team
+              </SubmitButton>
+            </ActionForm>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
