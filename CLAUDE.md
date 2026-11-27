@@ -49,4 +49,4 @@ public/sw.js, public/manifest.webmanifest
 ```
 
 ## Current phase
-Phase 1 — Foundation (see `docs/SPEC.md` §9). Update this line when a phase is finished.
+Phase 2 — Tasks, parts, inventory, notifications (see `docs/SPEC.md` §9). Phase 1 is built; final check pending: non-team Google account rejected in production. Update this line when a phase is finished.

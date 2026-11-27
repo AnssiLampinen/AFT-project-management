@@ -168,6 +168,23 @@ Views:
 - On a task: list of needed parts with their status, so engineers see if a part is blocking them.
 - On a company (phase 4): everything we are getting from that partner, with value.
 
+### Inventory (added 2026-11, decided with Anssi)
+
+Stock the team physically owns (parts, tools, materials), separate from part *requests*. A received part request can be added to inventory.
+
+**inventory_items**
+- `name`, `description`, `category` (text), `unit_id` (owning team, nullable = shared), `location` (text, e.g. "Workshop shelf B2")
+- `quantity` (numeric, maintained from movements), `uom` (unit of measure, e.g. "pcs", "m"), `min_quantity` (nullable; below it the item shows as low)
+- `part_request_id` (nullable, where it came from), `link_url` (Drive spec/datasheet), `created_by`
+
+**inventory_movements** — append-only stock log; `quantity` on the item is updated from it
+- `item_id`, `delta` (+/-), `reason` (`received` | `used` | `borrowed` | `returned` | `adjusted` | `lost`), `person_id`, `task_id` (nullable), `note`
+- Who currently has borrowed items = sum of borrowed − returned per person.
+
+Access: members read everything, add items and record movements; `manage_parts` (or the creator) edits/deletes items. Quantity can never go below zero.
+
+Pages: `/inventory` (search, filter by unit/category, low stock), `/inventory/[id]` (details, movement history, quick use/borrow/return).
+
 ### Onboarding
 
 **onboarding_templates** — `title`, `unit_id` (nullable = everyone), `position_id` (nullable)
@@ -211,6 +228,7 @@ Partnership tiers for reference: Bronze, Silver, Gold, Main partner. Wording: "p
 - `/tasks/[id]` — detail: assignees, dates, progress, subtasks, parts, links, comments, activity
 - `/milestones`, `/milestones/[id]`
 - `/parts`, `/parts/[id]`
+- `/inventory`, `/inventory/[id]`
 - `/onboarding` — my checklist; admin: templates
 - `/admin` — permissions, units, positions, unit partner owners, member removal
 - `/privacy`
@@ -233,6 +251,7 @@ Done when: a member signs in with their team account, sees the org tree, edits t
 - Milestones, tasks, assignees, subtasks, dependencies, comments, links (Drive name resolution), activity log
 - List, kanban, timeline, calendar views; "My tasks"
 - Part requests with routing to unit partner owner, parts board, task ↔ part links, minimal `companies` stub
+- Inventory: items, stock movements (use/borrow/return), low-stock view, add received parts to inventory
 - In-app notifications, PWA manifest + service worker, Web Push, preferences, daily due-date cron
 
 Done when: a lead can plan a milestone with tasks on a timeline, assign several people, request a part from a task; the partnerships owner gets a push notification and can move it through sourcing.
