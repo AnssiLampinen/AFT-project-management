@@ -17,13 +17,13 @@ import { createClient } from "@/lib/supabase/server";
 export const metadata: Metadata = { title: "Profile" };
 
 export default async function PersonPage({ params }: PageProps<"/people/[id]">) {
-  const member = await getMember();
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
 
   const supabase = await createClient();
   // RLS hides removed people from non-admins and filters contact fields by visibility.
-  const [person, contacts, assignments] = await Promise.all([
+  const [member, person, contacts, assignments] = await Promise.all([
+    getMember(),
     supabase.from("people").select("*").eq("id", id).maybeSingle().then(check),
     supabase
       .from("person_contact_fields")

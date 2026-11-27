@@ -17,14 +17,14 @@ export const metadata: Metadata = { title: "People" };
 const str = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
 
 export default async function PeoplePage({ searchParams }: PageProps<"/people">) {
-  await getMember();
   const params = await searchParams;
   const q = str(params.q) ?? "";
   const unitId = str(params.unit) ?? "";
   const positionId = str(params.position) ?? "";
 
   const supabase = await createClient();
-  const [org, people] = await Promise.all([
+  const [, org, people] = await Promise.all([
+    getMember(),
     fetchOrg(supabase),
     supabase
       .from("people")

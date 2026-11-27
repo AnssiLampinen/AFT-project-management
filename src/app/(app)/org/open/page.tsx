@@ -9,9 +9,8 @@ import { createClient } from "@/lib/supabase/server";
 export const metadata: Metadata = { title: "Open positions" };
 
 export default async function OpenPositionsPage() {
-  await getMember();
   const supabase = await createClient();
-  const { tree } = await fetchOrg(supabase);
+  const [, { tree }] = await Promise.all([getMember(), fetchOrg(supabase)]);
   const open = flattenPositions(tree).filter((p) => p.isOpen);
 
   return (

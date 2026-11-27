@@ -26,24 +26,21 @@ export const getMember = cache(async (): Promise<Member> => {
   const userId = auth?.claims?.sub;
   if (!userId) redirect("/login");
 
-  const { data: person } = await supabase
+  // One round trip: the person and their permissions together.
+  const { data: row } = await supabase
     .from("people")
-    .select("*")
+    .select("*, person_permissions!person_permissions_person_id_fkey(permission)")
     .eq("user_id", userId)
     .is("removed_at", null)
     .maybeSingle();
 
   // Signed in to Supabase but not an active member (removed, or wrong domain).
-  if (!person) redirect("/auth/signout?reason=not_member");
+  if (!row) redirect("/auth/signout?reason=not_member");
 
-  const { data: perms } = await supabase
-    .from("person_permissions")
-    .select("permission")
-    .eq("person_id", person.id);
-
+  const { person_permissions: perms, ...person } = row;
   return {
     person,
-    permissions: new Set((perms ?? []).map((p) => p.permission)),
+    permissions: new Set(perms.map((p) => p.permission)),
   };
 });
 

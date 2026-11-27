@@ -11,11 +11,11 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = { title: "Org" };
 
 export default async function OrgPage({ searchParams }: PageProps<"/org">) {
-  await getMember();
   const { view } = await searchParams;
   const listView = view === "list";
   const supabase = await createClient();
-  const { tree } = await fetchOrg(supabase);
+  // Member check and data load run in parallel; RLS protects the data either way.
+  const [, { tree }] = await Promise.all([getMember(), fetchOrg(supabase)]);
   const flat = flattenPositions(tree);
   const openCount = flat.filter((p) => p.isOpen).length;
 
