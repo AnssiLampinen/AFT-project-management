@@ -124,6 +124,12 @@ export default async function AdminUnitsPage() {
                               <summary className="cursor-pointer text-sm">
                                 <span className="font-medium">{p.title}</span>
                                 {p.is_lead ? <span className="text-muted-foreground"> · lead</span> : null}
+                                {p.leads_unit_id ? (
+                                  <span className="text-muted-foreground">
+                                    {" · leads "}
+                                    {unitOptions.find((o) => o.id === p.leads_unit_id)?.label ?? "?"}
+                                  </span>
+                                ) : null}
                                 <span className="text-muted-foreground tabular-nums">
                                   {" · "}
                                   {holderCount.get(p.id) ?? 0}
@@ -317,6 +323,19 @@ function PositionFields({
               {o.label}
             </option>
           ))}
+        </NativeSelect>
+      </div>
+      <div className="space-y-1.5 sm:col-span-2">
+        <Label htmlFor={id("leads")}>Leads team (opens below this position in the org chart)</Label>
+        <NativeSelect id={id("leads")} name="leads_unit_id" defaultValue={position?.leads_unit_id ?? ""}>
+          <option value="">None</option>
+          {unitOptions
+            .filter((o) => o.id !== (position?.unit_id ?? defaultUnitId))
+            .map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.label}
+              </option>
+            ))}
         </NativeSelect>
       </div>
       <div className="space-y-1.5">

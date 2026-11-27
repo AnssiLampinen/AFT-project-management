@@ -202,6 +202,16 @@ export async function deleteUnit(id: string): Promise<ActionState> {
   return ok("Unit deleted.");
 }
 
+function positionError(error: { message: string; code?: string }) {
+  if (error.code === "23505" && error.message.includes("positions_leads_unit_key")) {
+    return "Another position already leads that team.";
+  }
+  if (error.message.includes("positions_lead_not_own_unit")) {
+    return "A position can't lead the unit it belongs to. Put the lead in the parent unit.";
+  }
+  return dbMessage(error);
+}
+
 export async function createPosition(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const { denied } = await guard("manage_org");
   if (denied) return denied;
@@ -210,7 +220,7 @@ export async function createPosition(_prev: ActionState, formData: FormData): Pr
 
   const supabase = await createClient();
   const { error } = await supabase.from("positions").insert(parsed.data);
-  if (error) return fail(dbMessage(error));
+  if (error) return fail(positionError(error));
   refresh();
   return ok("Position created.");
 }
@@ -224,7 +234,7 @@ export async function updatePosition(id: string, _prev: ActionState, formData: F
 
   const supabase = await createClient();
   const { error } = await supabase.from("positions").update(parsed.data).eq("id", id);
-  if (error) return fail(dbMessage(error));
+  if (error) return fail(positionError(error));
   refresh();
   return ok("Position saved.");
 }

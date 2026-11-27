@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PositionRow } from "@/components/org/position-row";
-import { UnitTree } from "@/components/org/unit-tree";
+import { OrgChart } from "@/components/org/org-chart";
 import { getMember } from "@/lib/auth/session";
 import { fetchOrg } from "@/lib/org/queries";
+import { buildChart, parseOpenParam } from "@/lib/org/chart";
 import { flattenPositions } from "@/lib/org/tree";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -11,7 +12,7 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = { title: "Org" };
 
 export default async function OrgPage({ searchParams }: PageProps<"/org">) {
-  const { view } = await searchParams;
+  const { view, open } = await searchParams;
   const listView = view === "list";
   const supabase = await createClient();
   // Member check and data load run in parallel; RLS protects the data either way.
@@ -46,7 +47,7 @@ export default async function OrgPage({ searchParams }: PageProps<"/org">) {
           ))}
         </ul>
       ) : (
-        <UnitTree nodes={tree} />
+        <OrgChart rows={buildChart(tree, parseOpenParam(open))} />
       )}
     </div>
   );
@@ -61,7 +62,7 @@ function ViewToggle({ listView }: { listView: boolean }) {
   return (
     <nav aria-label="View" className="inline-flex rounded-lg bg-muted p-1">
       <Link href="/org" aria-current={!listView ? "page" : undefined} className={item(!listView)}>
-        Tree
+        Chart
       </Link>
       <Link href="/org?view=list" aria-current={listView ? "page" : undefined} className={item(listView)}>
         List

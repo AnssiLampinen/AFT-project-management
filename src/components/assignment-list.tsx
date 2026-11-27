@@ -19,7 +19,7 @@ export function AssignmentList({
           <span className="font-medium">{a.position.title}</span>
           <span className="text-muted-foreground">
             {" · "}
-            <Link href={`/org#unit-${a.unit.slug}`} className="hover:underline">
+            <Link href={`/people?unit=${a.unit.id}`} className="hover:underline">
               {a.unit.name}
             </Link>
             {showRange ? `, ${formatMonthRange(a.started_on, a.ended_on)}` : null}

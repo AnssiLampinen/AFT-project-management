@@ -68,6 +68,11 @@ export const positionSchema = z.object({
     .optional()
     .transform((v) => v === "on"),
   sort_order: z.coerce.number().int().min(-1000).max(1000).default(0),
+  leads_unit_id: z
+    .string()
+    .optional()
+    .transform((v) => (v ? v : null))
+    .pipe(z.uuid().nullable()),
   max_holders: z
     .string()
     .optional()

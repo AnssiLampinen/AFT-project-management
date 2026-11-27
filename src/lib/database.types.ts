@@ -193,6 +193,7 @@ export type Database = {
           description: string | null
           id: string
           is_lead: boolean
+          leads_unit_id: string | null
           max_holders: number | null
           sort_order: number
           title: string
@@ -204,6 +205,7 @@ export type Database = {
           description?: string | null
           id?: string
           is_lead?: boolean
+          leads_unit_id?: string | null
           max_holders?: number | null
           sort_order?: number
           title: string
@@ -215,6 +217,7 @@ export type Database = {
           description?: string | null
           id?: string
           is_lead?: boolean
+          leads_unit_id?: string | null
           max_holders?: number | null
           sort_order?: number
           title?: string
@@ -222,6 +225,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "positions_leads_unit_id_fkey"
+            columns: ["leads_unit_id"]
+            isOneToOne: false
+            referencedRelation: "units"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "positions_unit_id_fkey"
             columns: ["unit_id"]

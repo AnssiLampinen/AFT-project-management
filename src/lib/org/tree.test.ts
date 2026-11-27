@@ -8,7 +8,7 @@ const unit = (id: string, parent: string | null, sort = 0, name = id): Unit => (
 });
 const position = (id: string, unitId: string, sort = 0): Position => ({
   id, unit_id: unitId, title: id, description: null, is_lead: false, sort_order: sort,
-  max_holders: null, created_at: ts, updated_at: ts,
+  max_holders: null, leads_unit_id: null, created_at: ts, updated_at: ts,
 });
 const holder = (positionId: string, name: string, kind: Holder["kind"] = "primary"): Holder => ({
   assignmentId: `${positionId}-${name}`, positionId, kind, startedOn: "2026-01-01",
