@@ -52,6 +52,8 @@ describe("buildChart", () => {
     expect(rows[1]!.cards.map((c) => c.position.id)).toEqual(["battery-lead", "electrical-engineer"]);
     expect(rows[1]!.unledUnits.map((n) => n.unit.id)).toEqual(["data"]);
     expect(rows[2]!.cards.map((c) => c.position.id)).toEqual(["cell-engineer"]);
+    expect(rows[1]!.ledBy?.position.id).toBe("elec-manager");
+    expect(rows[2]!.ledBy?.position.id).toBe("battery-lead");
   });
 
   it("drops units that cannot be opened from the previous row", () => {

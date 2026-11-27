@@ -13,6 +13,8 @@ export type ChartRow = {
   unledUnits: UnitNode[];
   /** Slug of the unit opened from this row, if any. */
   openSlug: string | null;
+  /** The lead position card that opened this row (null for the top row or an unled team). */
+  ledBy: ChartCard | null;
 };
 
 /**
@@ -52,13 +54,14 @@ export function buildChart(tree: UnitNode[], openSlugs: string[]): ChartRow[] {
       cards: toCards(boards.flatMap((b) => b.positions)),
       unledUnits: tree.filter((n) => n.unit.kind !== "board" && !ledIds.has(n.unit.id)),
       openSlug: null,
+      ledBy: null,
     },
   ];
 
   for (const slug of openSlugs) {
     const row = rows[rows.length - 1]!;
-    const openable = [...row.cards.flatMap((c) => (c.leads ? [c.leads] : [])), ...row.unledUnits];
-    const next = openable.find((n) => n.unit.slug === slug);
+    const leadCard = row.cards.find((c) => c.leads?.unit.slug === slug) ?? null;
+    const next = leadCard?.leads ?? row.unledUnits.find((n) => n.unit.slug === slug);
     if (!next) break;
     row.openSlug = slug;
     rows.push({
@@ -66,6 +69,7 @@ export function buildChart(tree: UnitNode[], openSlugs: string[]): ChartRow[] {
       cards: toCards(next.positions),
       unledUnits: next.children.filter((c) => !ledIds.has(c.unit.id)),
       openSlug: null,
+      ledBy: leadCard,
     });
   }
 
