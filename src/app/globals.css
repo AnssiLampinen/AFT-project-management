@@ -138,5 +138,17 @@
   }
   html {
     @apply font-sans;
+    /* Keep anchored/focused content clear of the sticky header. */
+    scroll-padding-top: 4.5rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  label {
+    touch-action: manipulation;
   }
 }

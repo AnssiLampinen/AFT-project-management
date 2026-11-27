@@ -21,11 +21,12 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           <Link href="/" className="flex items-center gap-2 font-semibold">
             <span
               aria-hidden="true"
+              translate="no"
               className="flex size-7 items-center justify-center rounded-md bg-brand text-[0.65rem] font-bold text-white"
             >
               AFT
             </span>
-            <span>Portal</span>
+            <span translate="no">Portal</span>
           </Link>
           <div className="flex-1">
             <AppNav showAdmin={showAdmin} />
@@ -35,7 +36,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           </Link>
           <form action="/auth/signout" method="post">
             <Button type="submit" variant="ghost" size="sm">
-              Sign out
+              Sign Out
             </Button>
           </form>
         </div>

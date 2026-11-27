@@ -116,7 +116,7 @@ export default async function PeoplePage({ searchParams }: PageProps<"/people">)
       {results.length ? (
         <ul className="divide-y rounded-lg border">
           {results.map((p) => (
-            <li key={p.id}>
+            <li key={p.id} className="[contain-intrinsic-size:auto_4rem] [content-visibility:auto]">
               <Link
                 href={`/people/${p.id}`}
                 className="flex items-center gap-3 px-3 py-3 hover:bg-muted/50"

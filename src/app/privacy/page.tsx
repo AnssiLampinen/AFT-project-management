@@ -6,10 +6,10 @@ export const metadata: Metadata = { title: "Privacy notice" };
 export default function PrivacyPage() {
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 space-y-6 px-4 py-10">
-      <h1 className="text-2xl font-semibold tracking-tight">Privacy notice</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Privacy Notice</h1>
 
       <section className="space-y-2">
-        <h2 className="font-medium">What we store</h2>
+        <h2 className="font-medium">What We Store</h2>
         <p className="text-muted-foreground">
           Your name, @aaltoformulateam.fi email, Google profile photo, and your positions in the team.
           Optionally, anything you add yourself: a short bio, join date, and contact details such as a
@@ -26,7 +26,7 @@ export default function PrivacyPage() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="font-medium">Who sees it</h2>
+        <h2 className="font-medium">Who Sees It</h2>
         <p className="text-muted-foreground">
           Only signed-in team members. Name, email, photo and positions are visible to all members.
           Each optional contact detail has its own visibility (only me, board, or all members), and
@@ -35,7 +35,7 @@ export default function PrivacyPage() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="font-medium">Your rights</h2>
+        <h2 className="font-medium">Your Rights</h2>
         <p className="text-muted-foreground">
           You can edit or delete your optional details at any time on your profile page. To have all
           your data removed, contact{" "}
@@ -48,7 +48,7 @@ export default function PrivacyPage() {
 
       <p>
         <Link href="/" className="text-sm underline underline-offset-4">
-          Back to the portal
+          Back to the Portal
         </Link>
       </p>
     </main>

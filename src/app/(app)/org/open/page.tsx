@@ -22,7 +22,7 @@ export default async function OpenPositionsPage() {
             ← Org
           </Link>
         </p>
-        <h1 className="text-2xl font-semibold tracking-tight">Open positions</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Open Positions</h1>
         <p className="text-sm text-muted-foreground">
           Positions with nobody in them. Interested? Talk to the unit lead.
         </p>

@@ -69,14 +69,14 @@ export default async function MePage() {
               <Label htmlFor="joined_on">Joined the team (optional)</Label>
               <Input id="joined_on" name="joined_on" type="date" defaultValue={person.joined_on ?? ""} />
             </div>
-            <SubmitButton size="lg">Save profile</SubmitButton>
+            <SubmitButton size="lg">Save Profile</SubmitButton>
           </ActionForm>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle>Contact details</CardTitle>
+          <CardTitle>Contact Details</CardTitle>
           <CardDescription>
             Optional. Each detail has its own visibility; new ones are visible only to you. Delete them any time.
           </CardDescription>
@@ -97,7 +97,7 @@ export default async function MePage() {
           ))}
 
           <ActionForm action={addContactField} className="space-y-3" resetOnSuccess>
-            <h3 className="text-sm font-medium">Add a contact detail</h3>
+            <h2 className="text-sm font-medium">Add a Contact Detail</h2>
             <ContactFieldInputs idPrefix="new" />
             <SubmitButton size="lg">Add</SubmitButton>
           </ActionForm>
@@ -106,14 +106,14 @@ export default async function MePage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>My positions</CardTitle>
+          <CardTitle>My Positions</CardTitle>
           <CardDescription>Positions are assigned by board members.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <AssignmentList items={[...assignments.primary, ...assignments.secondary]} empty="No current position." />
           {assignments.experience.length ? (
             <div className="space-y-2">
-              <h3 className="text-sm font-medium">Experience</h3>
+              <h2 className="text-sm font-medium">Experience</h2>
               <AssignmentList items={assignments.experience} empty="" showRange />
             </div>
           ) : null}

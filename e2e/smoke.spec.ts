@@ -4,7 +4,7 @@ test("signed-out users are redirected to /login", async ({ page }) => {
   await page.goto("/org");
   await expect(page).toHaveURL(/\/login\?next=%2Forg$/);
   await expect(page.getByRole("heading", { name: "AFT Portal" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Sign in with Google" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign In with Google" })).toBeVisible();
 });
 
 test("login shows the domain error", async ({ page }) => {
@@ -14,5 +14,5 @@ test("login shows the domain error", async ({ page }) => {
 
 test("privacy notice is public", async ({ page }) => {
   await page.goto("/privacy");
-  await expect(page.getByRole("heading", { name: "Privacy notice" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Privacy Notice" })).toBeVisible();
 });

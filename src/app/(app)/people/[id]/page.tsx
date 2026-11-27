@@ -56,7 +56,7 @@ export default async function PersonPage({ params }: PageProps<"/people/[id]">) 
         </div>
         {isMe ? (
           <Button asChild variant="outline" size="lg">
-            <Link href="/me">Edit profile</Link>
+            <Link href="/me">Edit Profile</Link>
           </Button>
         ) : null}
       </div>
@@ -70,7 +70,7 @@ export default async function PersonPage({ params }: PageProps<"/people/[id]">) 
         </section>
 
         <section className="space-y-2">
-          <h2 className="font-semibold">Also helping</h2>
+          <h2 className="font-semibold">Also Helping</h2>
           <AssignmentList items={assignments.secondary} empty="No secondary positions." />
         </section>
 

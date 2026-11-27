@@ -1,0 +1,60 @@
+import { describe, expect, it } from "vitest";
+import { dbMessage } from "./actions";
+import { contactFieldSchema, newMemberSchema, positionSchema, profileSchema, unitSchema } from "./schemas";
+
+describe("schemas", () => {
+  it("profile: empty optionals become null", () => {
+    expect(profileSchema.parse({ full_name: " Ada ", display_name: "", bio: "", joined_on: "" })).toEqual({
+      full_name: "Ada",
+      display_name: null,
+      bio: null,
+      joined_on: null,
+    });
+  });
+
+  it("profile: rejects empty name and bad date", () => {
+    expect(profileSchema.safeParse({ full_name: "  " }).success).toBe(false);
+    expect(profileSchema.safeParse({ full_name: "A", joined_on: "27.11.2026" }).success).toBe(false);
+  });
+
+  it("contact field: defaults are not assumed, visibility must be valid", () => {
+    expect(contactFieldSchema.safeParse({ kind: "phone", value: "1", visibility: "public" }).success).toBe(false);
+    expect(contactFieldSchema.parse({ kind: "phone", value: "123", visibility: "only_me" }).label).toBeNull();
+  });
+
+  it("unit: normalizes slug, parent and color", () => {
+    const u = unitSchema.parse({ name: "Battery", slug: "Battery", kind: "subteam", parent_id: "", color: "" });
+    expect(u).toMatchObject({ slug: "battery", parent_id: null, color: null, sort_order: 0 });
+    expect(unitSchema.safeParse({ name: "x", slug: "bad slug", kind: "team" }).success).toBe(false);
+  });
+
+  it("position: checkbox and empty max_holders", () => {
+    const p = positionSchema.parse({
+      unit_id: "1b4e28ba-2fa1-41d2-883f-0016d3cca427",
+      title: "Lead",
+      is_lead: "on",
+      max_holders: "",
+    });
+    expect(p).toMatchObject({ is_lead: true, max_holders: null });
+    expect(positionSchema.parse({ unit_id: "1b4e28ba-2fa1-41d2-883f-0016d3cca427", title: "x" }).is_lead).toBe(false);
+  });
+
+  it("new member: only team emails", () => {
+    expect(newMemberSchema.safeParse({ email: "x@gmail.com", full_name: "X" }).success).toBe(false);
+    expect(newMemberSchema.parse({ email: " X@AaltoFormulaTeam.fi ", full_name: "X" }).email).toBe("x@aaltoformulateam.fi");
+  });
+});
+
+describe("dbMessage", () => {
+  it("passes through our own trigger messages", () => {
+    expect(dbMessage({ message: "Position is full (max 1 holder(s))", code: "23514" })).toBe(
+      "Position is full (max 1 holder(s)).",
+    );
+    expect(dbMessage({ message: "Cannot revoke the last admin" })).toBe("Cannot revoke the last admin.");
+  });
+
+  it("hides unknown database errors", () => {
+    expect(dbMessage({ message: 'relation "secret" does not exist', code: "42P01" })).toMatch(/Something went wrong/);
+    expect(dbMessage({ message: "dup", code: "23505" })).toBe("That already exists.");
+  });
+});

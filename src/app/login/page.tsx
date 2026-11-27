@@ -24,6 +24,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         <div className="space-y-2 text-center">
           <div
             aria-hidden="true"
+            translate="no"
             className="mx-auto flex size-12 items-center justify-center rounded-xl bg-brand text-lg font-bold text-white"
           >
             AFT
@@ -44,13 +45,13 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           <input type="hidden" name="next" value={next} />
           <Button type="submit" size="lg" className="h-11 w-full text-base">
             <GoogleIcon />
-            Sign in with Google
+            Sign In with Google
           </Button>
         </form>
 
         <p className="text-center text-xs text-muted-foreground">
           <Link href="/privacy" className="underline underline-offset-4 hover:text-foreground">
-            Privacy notice
+            Privacy Notice
           </Link>
         </p>
       </div>

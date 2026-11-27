@@ -1,4 +1,13 @@
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+// Dates are stored as YYYY-MM-DD (Postgres date). Format in UTC so server and client agree.
+const monthFmt = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" });
+const dateFmt = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+const toDate = (iso: string) => new Date(`${iso}T00:00:00Z`);
 
 /** Today as YYYY-MM-DD in UTC, matching Postgres current_date on Supabase. */
 export function todayIso(now: Date = new Date()): string {
@@ -6,8 +15,8 @@ export function todayIso(now: Date = new Date()): string {
 }
 
 function parts(iso: string) {
-  const [y, m] = iso.split("-").map(Number);
-  return { year: y ?? 0, month: MONTHS[(m ?? 1) - 1] ?? "" };
+  const d = toDate(iso);
+  return { year: d.getUTCFullYear(), month: monthFmt.format(d) };
 }
 
 /** "Jan–Mar 2027", "Nov 2026–Feb 2027", "Jan 2027", or "Jan 2027–present". */
@@ -23,6 +32,5 @@ export function formatMonthRange(startIso: string, endIso: string | null): strin
 
 /** "3 Jan 2027" */
 export function formatDate(iso: string): string {
-  const [y, m, d] = iso.split("-").map(Number);
-  return `${d} ${MONTHS[(m ?? 1) - 1]} ${y}`;
+  return dateFmt.format(toDate(iso));
 }

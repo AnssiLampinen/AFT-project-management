@@ -26,7 +26,7 @@ export default async function DashboardPage() {
 
       {mine.primary.length === 0 ? (
         <Alert>
-          <AlertTitle>No team position yet</AlertTitle>
+          <AlertTitle>No Team Position Yet</AlertTitle>
           <AlertDescription>
             You don&apos;t have a primary position. Ask your team lead or a board member to assign you.
           </AlertDescription>
@@ -36,7 +36,7 @@ export default async function DashboardPage() {
       <div className="grid gap-4 sm:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>My positions</CardTitle>
+            <CardTitle>My Positions</CardTitle>
           </CardHeader>
           <CardContent>
             {current.length ? (
@@ -64,18 +64,18 @@ export default async function DashboardPage() {
           <CardContent className="space-y-1 text-sm">
             <p>
               <Link href="/org" className="underline underline-offset-4">
-                Org tree
+                Org Tree
               </Link>
             </p>
             <p>
               <Link href="/org/open" className="underline underline-offset-4">
-                Open positions
+                Open Positions
               </Link>{" "}
               <span className="text-muted-foreground tabular-nums">({openCount})</span>
             </p>
             <p>
               <Link href="/people" className="underline underline-offset-4">
-                People directory
+                People Directory
               </Link>
             </p>
           </CardContent>
