@@ -15,8 +15,8 @@ Internal team management platform for Aalto Formula Team ry (Formula Student, ~1
 ## Commands
 - `pnpm dev` — dev server at http://localhost:3000
 - `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm test`
-- `pnpm db:push` — apply migrations to the linked hosted Supabase project (`supabase db push`)
-- `pnpm db:types` — regenerate `src/lib/database.types.ts` (`supabase gen types typescript --linked`)
+- `pnpm db:push` — apply migrations to the linked hosted Supabase project (`supabase db push --remote`)
+- `pnpm db:types` — regenerate `src/lib/database.types.ts` (`supabase gen types --lang=typescript --remote`)
 
 ## Environment
 - Maintainer develops on **Windows**. Scripts must work in PowerShell (no bash-only syntax in package.json scripts; use cross-platform tools).

@@ -337,6 +337,13 @@
     // },
 
     // This hook runs before a new user is created and allows developers to reject the request based on the incoming user object.
+    // AFT Portal: rejects any email outside @aaltoformulateam.fi (supabase/migrations/*_auth_helpers.sql).
+    "hook": {
+      "before_user_created": {
+        "enabled": true,
+        "uri": "pg-functions://postgres/public/hook_before_user_created"
+      }
+    },
     // "hook": {
     //   "before_user_created": {
     //     "enabled": true,
