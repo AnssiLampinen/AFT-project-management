@@ -28,6 +28,11 @@ const KNOWN_DB_ERRORS = [
   /Cannot (revoke|remove) the last admin/,
   /A unit cannot be placed under itself or one of its own sub-units/,
   /Only admins can [a-z ]+/,
+  /A task cannot be a subtask of itself or of its own subtasks/,
+  /This dependency would create a loop/,
+  /Only the handler or a parts manager can change sourcing details/,
+  /Not enough in stock/,
+  /Change stock by recording a movement[^.]*/,
 ];
 
 export function dbMessage(error: { message: string; code?: string } | null): string {

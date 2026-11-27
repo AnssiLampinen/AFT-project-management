@@ -97,6 +97,68 @@ export const permissionSchema = z.object({
   permission: z.enum(E.app_permission),
 });
 
+// ---------------------------------------------------------------------------
+// Tasks (phase 2)
+// ---------------------------------------------------------------------------
+
+const optionalId = z
+  .string()
+  .optional()
+  .transform((v) => (v ? v : null))
+  .pipe(z.uuid().nullable());
+
+const datesInOrder = (v: { start_date: string | null; due_date: string | null }) =>
+  !v.start_date || !v.due_date || v.due_date >= v.start_date;
+const datesMessage = { message: "must be on or after the start date", path: ["due_date"] };
+
+export const taskSchema = z
+  .object({
+    title: requiredText(300),
+    description: optionalText(20000),
+    unit_id: optionalId,
+    milestone_id: optionalId,
+    status: z.enum(E.task_status).default("todo"),
+    priority: z.enum(E.task_priority).default("normal"),
+    start_date: optionalDate,
+    due_date: optionalDate,
+    progress: z
+      .string()
+      .optional()
+      .transform((v) => (v ? Number(v) : null))
+      .pipe(z.number().int().min(0).max(100).nullable()),
+  })
+  .refine(datesInOrder, datesMessage);
+
+export const newTaskSchema = taskSchema.and(z.object({ parent_task_id: optionalId }));
+
+export const taskStatusSchema = z.enum(E.task_status);
+
+export const milestoneSchema = z
+  .object({
+    title: requiredText(200),
+    description: optionalText(10000),
+    unit_id: optionalId,
+    owner_id: optionalId,
+    status: z.enum(E.milestone_status).default("planned"),
+    start_date: optionalDate,
+    due_date: optionalDate,
+  })
+  .refine(datesInOrder, datesMessage);
+
+export const commentSchema = z.object({ body: requiredText(10000) });
+
+export const linkSchema = z.object({
+  url: z
+    .string()
+    .trim()
+    .max(2000)
+    .pipe(z.url({ protocol: /^https$/, error: "use an https:// link" })),
+  title: optionalText(300),
+});
+
+export const assigneeSchema = z.object({ person_id: uuid });
+export const dependencySchema = z.object({ depends_on_task_id: uuid });
+
 export const newMemberSchema = z.object({
   email: z
     .string()

@@ -8,7 +8,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getMember } from "@/lib/auth/session";
 import { CONTACT_KIND_LABEL, VISIBILITY_LABEL, contactHref } from "@/lib/contact";
-import { formatDate } from "@/lib/dates";
+import { TaskList } from "@/components/tasks/task-list";
+import { formatDate, todayIso } from "@/lib/dates";
+import { parseTaskFilter } from "@/lib/tasks/meta";
+import { fetchTasks } from "@/lib/tasks/queries";
 import { check } from "@/lib/org/queries";
 import { fetchPersonAssignments } from "@/lib/people-queries";
 import { personName } from "@/lib/people";
@@ -22,7 +25,7 @@ export default async function PersonPage({ params }: PageProps<"/people/[id]">) 
 
   const supabase = await createClient();
   // RLS hides removed people from non-admins and filters contact fields by visibility.
-  const [member, person, contacts, assignments] = await Promise.all([
+  const [member, person, contacts, assignments, tasks] = await Promise.all([
     getMember(),
     supabase.from("people").select("*").eq("id", id).maybeSingle().then(check),
     supabase
@@ -32,6 +35,8 @@ export default async function PersonPage({ params }: PageProps<"/people/[id]">) 
       .order("created_at")
       .then(check),
     fetchPersonAssignments(supabase, id),
+    // "mine" is off and assignee is set, so the member id argument is unused here.
+    fetchTasks(supabase, { ...parseTaskFilter({}), assignee: id }, id, []),
   ]);
   if (!person) notFound();
 
@@ -114,6 +119,20 @@ export default async function PersonPage({ params }: PageProps<"/people/[id]">) 
           ) : null}
         </section>
       </div>
+
+      <section aria-labelledby="tasks-h" className="space-y-3">
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 id="tasks-h" className="font-semibold">
+            Open Tasks <span className="text-sm font-normal text-muted-foreground tabular-nums">({tasks.length})</span>
+          </h2>
+          {tasks.length ? (
+            <Link href={`/tasks?assignee=${person.id}`} className="text-sm underline-offset-4 hover:underline">
+              View in Tasks
+            </Link>
+          ) : null}
+        </div>
+        <TaskList tasks={tasks.slice(0, 10)} today={todayIso()} empty="No open tasks." />
+      </section>
     </div>
   );
 }
