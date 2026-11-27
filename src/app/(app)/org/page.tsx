@@ -47,7 +47,10 @@ export default async function OrgPage({ searchParams }: PageProps<"/org">) {
           ))}
         </ul>
       ) : (
-        <OrgChart rows={buildChart(tree, parseOpenParam(open))} />
+        // Break out of the page's max width so wide levels fit without scrolling.
+        <div className="mx-[calc(50%-50vw)] px-2 sm:px-4">
+          <OrgChart rows={buildChart(tree, parseOpenParam(open))} />
+        </div>
       )}
     </div>
   );

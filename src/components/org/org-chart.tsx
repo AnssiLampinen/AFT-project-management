@@ -75,13 +75,13 @@ export function OrgChart({ rows }: { rows: ChartRow[] }) {
 function Row({ children }: { children: React.ReactNode }) {
   return (
     <div className="snap-x overflow-x-auto overscroll-x-contain pb-3">
-      <ul className="mx-auto flex w-max gap-3 px-3">{children}</ul>
+      <ul className="mx-auto flex w-max gap-2 px-2 sm:gap-3">{children}</ul>
     </div>
   );
 }
 
 const cardBase =
-  "relative flex h-full w-36 flex-col items-center gap-2 rounded-xl border bg-card p-3 text-center shadow-xs sm:w-40";
+  "relative flex h-full min-h-56 w-28 flex-col items-center gap-2 rounded-xl border bg-card px-2 pt-4 pb-3 text-center shadow-xs sm:w-32";
 const interactive =
   "transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none";
 
@@ -107,11 +107,11 @@ function PersonCard({
   const body = (
     <>
       {holder ? (
-        <PersonAvatar person={holder.person} size="lg" className="size-14" />
+        <PersonAvatar person={holder.person} size="lg" className="size-16" />
       ) : (
         <span
           aria-hidden="true"
-          className="flex size-14 items-center justify-center rounded-full border-2 border-dashed border-primary/50 text-primary"
+          className="flex size-16 items-center justify-center rounded-full border-2 border-dashed border-primary/50 text-primary"
         >
           <UserRound className="size-6" />
         </span>
@@ -119,7 +119,7 @@ function PersonCard({
       <span className="line-clamp-2 min-h-10 text-sm leading-5 font-semibold break-words">
         {holder ? personName(holder.person) : "Open position"}
       </span>
-      <span className="line-clamp-2 text-xs leading-4 break-words text-muted-foreground">
+      <span className="line-clamp-3 text-xs leading-4 break-words text-muted-foreground">
         {card.position.title}
         {holder?.kind === "secondary" ? " (helping)" : null}
       </span>
@@ -131,10 +131,7 @@ function PersonCard({
           )}
         >
           <Users aria-hidden="true" className="size-3" />
-          <span className="max-w-24 truncate">{card.leads.unit.name}</span>
-          {!open && card.leads.openCount > 0 ? (
-            <span className="tabular-nums">· {card.leads.openCount} open</span>
-          ) : null}
+          <span className="max-w-16 truncate">{card.leads.unit.name}</span>
           <ChevronDown aria-hidden="true" className={cn("size-3", open && "rotate-180")} />
         </span>
       ) : null}
@@ -175,7 +172,7 @@ function TeamCard({ unit, href, open }: { unit: UnitNode; href: string; open: bo
     >
       <span
         aria-hidden="true"
-        className="flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground"
+        className="flex size-16 items-center justify-center rounded-full bg-muted text-muted-foreground"
         style={unit.unit.color ? { backgroundColor: unit.unit.color, color: "white" } : undefined}
       >
         <Users className="size-6" />
