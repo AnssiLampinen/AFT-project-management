@@ -62,6 +62,421 @@ export type Database = {
           },
         ]
       }
+      companies: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          updated_at: string
+          website: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
+      inventory_items: {
+        Row: {
+          category: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          link_url: string | null
+          location: string | null
+          min_quantity: number | null
+          name: string
+          part_request_id: string | null
+          quantity: number
+          unit_id: string | null
+          uom: string
+          updated_at: string
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          link_url?: string | null
+          location?: string | null
+          min_quantity?: number | null
+          name: string
+          part_request_id?: string | null
+          quantity?: number
+          unit_id?: string | null
+          uom?: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          link_url?: string | null
+          location?: string | null
+          min_quantity?: number | null
+          name?: string
+          part_request_id?: string | null
+          quantity?: number
+          unit_id?: string | null
+          uom?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventory_items_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_items_part_request_id_fkey"
+            columns: ["part_request_id"]
+            isOneToOne: false
+            referencedRelation: "part_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_items_unit_id_fkey"
+            columns: ["unit_id"]
+            isOneToOne: false
+            referencedRelation: "units"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      inventory_movements: {
+        Row: {
+          created_at: string
+          delta: number
+          id: string
+          item_id: string
+          note: string | null
+          person_id: string | null
+          reason: Database["public"]["Enums"]["inventory_reason"]
+          task_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          delta: number
+          id?: string
+          item_id: string
+          note?: string | null
+          person_id?: string | null
+          reason: Database["public"]["Enums"]["inventory_reason"]
+          task_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          delta?: number
+          id?: string
+          item_id?: string
+          note?: string | null
+          person_id?: string | null
+          reason?: Database["public"]["Enums"]["inventory_reason"]
+          task_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventory_movements_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_movements_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_movements_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      milestones: {
+        Row: {
+          created_at: string
+          description: string | null
+          due_date: string | null
+          id: string
+          owner_id: string | null
+          start_date: string | null
+          status: Database["public"]["Enums"]["milestone_status"]
+          title: string
+          unit_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          owner_id?: string | null
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["milestone_status"]
+          title: string
+          unit_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          owner_id?: string | null
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["milestone_status"]
+          title?: string
+          unit_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "milestones_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "milestones_unit_id_fkey"
+            columns: ["unit_id"]
+            isOneToOne: false
+            referencedRelation: "units"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notification_preferences: {
+        Row: {
+          created_at: string
+          id: string
+          in_app_enabled: boolean
+          person_id: string
+          push_enabled: boolean
+          type: Database["public"]["Enums"]["notification_type"]
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          in_app_enabled?: boolean
+          person_id?: string
+          push_enabled?: boolean
+          type: Database["public"]["Enums"]["notification_type"]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          in_app_enabled?: boolean
+          person_id?: string
+          push_enabled?: boolean
+          type?: Database["public"]["Enums"]["notification_type"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_preferences_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          id: string
+          person_id: string
+          pushed_at: string | null
+          read_at: string | null
+          title: string
+          type: Database["public"]["Enums"]["notification_type"]
+          updated_at: string
+          url: string | null
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          person_id: string
+          pushed_at?: string | null
+          read_at?: string | null
+          title: string
+          type: Database["public"]["Enums"]["notification_type"]
+          updated_at?: string
+          url?: string | null
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          person_id?: string
+          pushed_at?: string | null
+          read_at?: string | null
+          title?: string
+          type?: Database["public"]["Enums"]["notification_type"]
+          updated_at?: string
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      part_links: {
+        Row: {
+          created_at: string
+          id: string
+          mime_type: string | null
+          part_request_id: string
+          title: string | null
+          updated_at: string
+          url: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          mime_type?: string | null
+          part_request_id: string
+          title?: string | null
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          mime_type?: string | null
+          part_request_id?: string
+          title?: string | null
+          updated_at?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "part_links_part_request_id_fkey"
+            columns: ["part_request_id"]
+            isOneToOne: false
+            referencedRelation: "part_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      part_requests: {
+        Row: {
+          actual_value_eur: number | null
+          company_id: string | null
+          created_at: string
+          description: string | null
+          estimated_cost_eur: number | null
+          handler_id: string | null
+          id: string
+          name: string
+          needed_by: string | null
+          quantity: number
+          requested_by: string | null
+          sourcing_method: Database["public"]["Enums"]["sourcing_method"]
+          status: Database["public"]["Enums"]["part_status"]
+          unit_id: string
+          updated_at: string
+        }
+        Insert: {
+          actual_value_eur?: number | null
+          company_id?: string | null
+          created_at?: string
+          description?: string | null
+          estimated_cost_eur?: number | null
+          handler_id?: string | null
+          id?: string
+          name: string
+          needed_by?: string | null
+          quantity?: number
+          requested_by?: string | null
+          sourcing_method?: Database["public"]["Enums"]["sourcing_method"]
+          status?: Database["public"]["Enums"]["part_status"]
+          unit_id: string
+          updated_at?: string
+        }
+        Update: {
+          actual_value_eur?: number | null
+          company_id?: string | null
+          created_at?: string
+          description?: string | null
+          estimated_cost_eur?: number | null
+          handler_id?: string | null
+          id?: string
+          name?: string
+          needed_by?: string | null
+          quantity?: number
+          requested_by?: string | null
+          sourcing_method?: Database["public"]["Enums"]["sourcing_method"]
+          status?: Database["public"]["Enums"]["part_status"]
+          unit_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "part_requests_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "part_requests_handler_id_fkey"
+            columns: ["handler_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "part_requests_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "part_requests_unit_id_fkey"
+            columns: ["unit_id"]
+            isOneToOne: false
+            referencedRelation: "units"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       people: {
         Row: {
           avatar_url: string | null
@@ -241,6 +656,375 @@ export type Database = {
           },
         ]
       }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          last_used_at: string | null
+          p256dh: string
+          person_id: string
+          updated_at: string
+          user_agent: string | null
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          last_used_at?: string | null
+          p256dh: string
+          person_id?: string
+          updated_at?: string
+          user_agent?: string | null
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          last_used_at?: string | null
+          p256dh?: string
+          person_id?: string
+          updated_at?: string
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      task_activity: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          data: Json
+          id: string
+          kind: string
+          task_id: string
+          updated_at: string
+        }
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          data?: Json
+          id?: string
+          kind: string
+          task_id: string
+          updated_at?: string
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          data?: Json
+          id?: string
+          kind?: string
+          task_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_activity_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_activity_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      task_assignees: {
+        Row: {
+          created_at: string
+          id: string
+          person_id: string
+          task_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          person_id: string
+          task_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          person_id?: string
+          task_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_assignees_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_assignees_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      task_comments: {
+        Row: {
+          author_id: string | null
+          body: string
+          created_at: string
+          edited_at: string | null
+          id: string
+          task_id: string
+          updated_at: string
+        }
+        Insert: {
+          author_id?: string | null
+          body: string
+          created_at?: string
+          edited_at?: string | null
+          id?: string
+          task_id: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string | null
+          body?: string
+          created_at?: string
+          edited_at?: string | null
+          id?: string
+          task_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_comments_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_comments_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      task_dependencies: {
+        Row: {
+          created_at: string
+          depends_on_task_id: string
+          id: string
+          task_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          depends_on_task_id: string
+          id?: string
+          task_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          depends_on_task_id?: string
+          id?: string
+          task_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_dependencies_depends_on_task_id_fkey"
+            columns: ["depends_on_task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_dependencies_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      task_links: {
+        Row: {
+          created_at: string
+          id: string
+          mime_type: string | null
+          task_id: string
+          title: string | null
+          updated_at: string
+          url: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          mime_type?: string | null
+          task_id: string
+          title?: string | null
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          mime_type?: string | null
+          task_id?: string
+          title?: string | null
+          updated_at?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_links_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      task_parts: {
+        Row: {
+          created_at: string
+          id: string
+          part_request_id: string
+          task_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          part_request_id: string
+          task_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          part_request_id?: string
+          task_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_parts_part_request_id_fkey"
+            columns: ["part_request_id"]
+            isOneToOne: false
+            referencedRelation: "part_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_parts_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tasks: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string | null
+          due_date: string | null
+          id: string
+          milestone_id: string | null
+          parent_task_id: string | null
+          priority: Database["public"]["Enums"]["task_priority"]
+          progress: number | null
+          start_date: string | null
+          status: Database["public"]["Enums"]["task_status"]
+          title: string
+          unit_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          milestone_id?: string | null
+          parent_task_id?: string | null
+          priority?: Database["public"]["Enums"]["task_priority"]
+          progress?: number | null
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["task_status"]
+          title: string
+          unit_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          milestone_id?: string | null
+          parent_task_id?: string | null
+          priority?: Database["public"]["Enums"]["task_priority"]
+          progress?: number | null
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["task_status"]
+          title?: string
+          unit_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tasks_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tasks_milestone_id_fkey"
+            columns: ["milestone_id"]
+            isOneToOne: false
+            referencedRelation: "milestones"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tasks_parent_task_id_fkey"
+            columns: ["parent_task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tasks_unit_id_fkey"
+            columns: ["unit_id"]
+            isOneToOne: false
+            referencedRelation: "units"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       unit_partner_owners: {
         Row: {
           created_at: string
@@ -332,6 +1116,9 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_edit_part_request: { Args: { p_id: string }; Returns: boolean }
+      can_edit_task: { Args: { p_task_id: string }; Returns: boolean }
+      create_due_notifications: { Args: never; Returns: number }
       current_person_id: { Args: never; Returns: string }
       has_other_active_admin: {
         Args: { excluded_person: string }
@@ -346,6 +1133,20 @@ export type Database = {
       is_board: { Args: never; Returns: boolean }
       is_current_assignment: { Args: { ended_on: string }; Returns: boolean }
       is_member: { Args: never; Returns: boolean }
+      log_task_activity: {
+        Args: { p_data: Json; p_kind: string; p_task_id: string }
+        Returns: undefined
+      }
+      notify: {
+        Args: {
+          p_body: string
+          p_person_id: string
+          p_title: string
+          p_type: Database["public"]["Enums"]["notification_type"]
+          p_url: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       app_permission:
@@ -358,6 +1159,43 @@ export type Database = {
       assignment_kind: "primary" | "secondary"
       contact_field_kind: "phone" | "telegram" | "linkedin" | "other"
       contact_visibility: "only_me" | "board" | "all_members"
+      inventory_reason:
+        | "received"
+        | "used"
+        | "borrowed"
+        | "returned"
+        | "adjusted"
+        | "lost"
+      milestone_status: "planned" | "active" | "done" | "cancelled"
+      notification_type:
+        | "task_assigned"
+        | "task_comment"
+        | "task_status"
+        | "task_due"
+        | "part_status"
+        | "part_new"
+        | "position_assigned"
+      part_status:
+        | "requested"
+        | "sourcing"
+        | "secured"
+        | "ordered"
+        | "received"
+        | "cancelled"
+      sourcing_method:
+        | "undecided"
+        | "partner_in_kind"
+        | "partner_discount"
+        | "purchase"
+        | "in_house"
+      task_priority: "low" | "normal" | "high" | "urgent"
+      task_status:
+        | "todo"
+        | "in_progress"
+        | "blocked"
+        | "review"
+        | "done"
+        | "cancelled"
       unit_kind: "board" | "team" | "subteam" | "group"
     }
     CompositeTypes: {
@@ -497,6 +1335,48 @@ export const Constants = {
       assignment_kind: ["primary", "secondary"],
       contact_field_kind: ["phone", "telegram", "linkedin", "other"],
       contact_visibility: ["only_me", "board", "all_members"],
+      inventory_reason: [
+        "received",
+        "used",
+        "borrowed",
+        "returned",
+        "adjusted",
+        "lost",
+      ],
+      milestone_status: ["planned", "active", "done", "cancelled"],
+      notification_type: [
+        "task_assigned",
+        "task_comment",
+        "task_status",
+        "task_due",
+        "part_status",
+        "part_new",
+        "position_assigned",
+      ],
+      part_status: [
+        "requested",
+        "sourcing",
+        "secured",
+        "ordered",
+        "received",
+        "cancelled",
+      ],
+      sourcing_method: [
+        "undecided",
+        "partner_in_kind",
+        "partner_discount",
+        "purchase",
+        "in_house",
+      ],
+      task_priority: ["low", "normal", "high", "urgent"],
+      task_status: [
+        "todo",
+        "in_progress",
+        "blocked",
+        "review",
+        "done",
+        "cancelled",
+      ],
       unit_kind: ["board", "team", "subteam", "group"],
     },
   },
