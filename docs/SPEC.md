@@ -1,0 +1,274 @@
+# AFT Portal — Product & Technical Spec
+
+Internal team management platform for **Aalto Formula Team ry** (Formula Student team at Aalto University, ~100 members, 35–40 actively designing the car).
+
+Status: planning complete for phases 1–3. Phase 4 (partner management) needs a design session before building.
+
+---
+
+## 1. Goals
+
+Replace the current mix of Google Sheets and Docs used for tracking tasks and progress with one place where every member can see:
+
+- who does what (org tree, open positions)
+- who to contact (member directory)
+- what needs doing and by when (tasks, milestones, timeline)
+- what parts the car needs and where they come from (parts requests, linked to partners)
+- what new members should do first (onboarding checklists)
+
+Non-goals for now: recruitment / applications (handled in Google Forms), alumni records, public pages, storing files (Google Drive does that).
+
+## 2. Users and access
+
+- **Every team member** uses the portal. Nobody outside the team sees anything.
+- Sign-in only with **Google accounts on `@aaltoformulateam.fi`**. All other domains are rejected.
+- **Admins** (initially Anssi) grant permissions. Permissions are capabilities given to individual people, mostly board members:
+
+| Permission | Allows |
+|---|---|
+| `admin` | everything, including granting permissions |
+| `manage_org` | edit units, positions and assignments |
+| `manage_tasks` | edit/delete any task and milestone (members can always edit tasks they created or are assigned to) |
+| `manage_parts` | edit any part request, change sourcing status |
+| `manage_partners` | create/edit companies, assign owners (phase 4) |
+| `manage_onboarding` | edit onboarding templates, assign checklists |
+
+Permissions are granted per person, not tied to positions, so the admin can give any one to anyone.
+
+## 3. Privacy (GDPR)
+
+- Only a member's **name, email, photo and positions** are visible to other members by default.
+- Members may add optional contact fields (phone, Telegram handle, LinkedIn, etc.), each with its own visibility: `only_me`, `board`, `all_members`. Default for new fields: `only_me`.
+- Enforce visibility in the database (RLS / views), not only in the UI.
+- Members can delete their optional data at any time. Admins can remove a member completely.
+- Add a short privacy notice page (what is stored, why, who sees it, contact `contact@aaltoformulateam.fi`).
+
+## 4. Tech stack
+
+| Area | Choice | Notes |
+|---|---|---|
+| Framework | Next.js (App Router), TypeScript, React Server Components + server actions | Same family as the team website, familiar to maintainer |
+| Package manager | pnpm | |
+| UI | Tailwind CSS + shadcn/ui | Brand red `#a40d26`, deep red `#830b1f`; light + dark mode |
+| Database | Supabase Postgres | Free tier (500 MB) is plenty; files live in Drive |
+| Auth | Supabase Auth, Google provider | Domain-locked, see §5 |
+| Migrations | SQL migrations in `supabase/migrations`, applied with Supabase CLI to a **hosted** dev project | Maintainer has no working Docker on Windows, so no local Supabase stack |
+| Types | `supabase gen types typescript` into `src/lib/database.types.ts` | |
+| Validation | zod | All server action inputs |
+| Google APIs | `googleapis` with a **service account + domain-wide delegation** | Drive metadata, Workspace directory, later Gmail |
+| Push | Web Push (VAPID) via `web-push`, service worker, installable PWA | |
+| Scheduled jobs | Vercel Cron (daily on Hobby) for due-date reminders | |
+| Hosting | Vercel (Hobby to start) | Domain e.g. `portal.aaltoformulateam.fi` |
+| Tests | Vitest for logic, Playwright for a few critical flows | |
+
+Keep dependencies minimal. Prefer server components and server actions over client-side data fetching and API routes.
+
+## 5. Authentication
+
+1. Google OAuth client is created in the team's Google Cloud project with the consent screen set to **Internal** (only `aaltoformulateam.fi` users can consent; no Google verification needed, even for sensitive scopes later).
+2. Pass `hd=aaltoformulateam.fi` on the sign-in request (UX only, not security).
+3. Enforce the domain server-side:
+   - Supabase **"before user created" auth hook** (Postgres function) rejects any email not ending in `@aaltoformulateam.fi`.
+   - RLS helper `public.is_member()` returns true only if `auth.jwt() ->> 'email'` ends in `@aaltoformulateam.fi` **and** a non-removed `people` row exists for that user.
+4. On first sign-in, create the `people` row from the Google profile (name, email, avatar).
+5. Next.js middleware redirects unauthenticated users to `/login`.
+
+## 6. Google integration
+
+- **Service account with domain-wide delegation**, set up once by the Workspace admin. Scopes added only when a phase needs them:
+  - Phase 1: `admin.directory.user.readonly` (optional: import members/photos from Workspace directory)
+  - Phase 2: `drive.metadata.readonly` (resolve pasted Drive links to file name/icon)
+  - Phase 4: `gmail.readonly` (partner email threads, impersonating the assigned owner)
+- Files are never uploaded to the portal. Tasks, parts, milestones and companies hold **links to Drive files/folders**. The UI shows the file name and icon by resolving the link.
+- All subteams already have access to the whole shared Drive, so the portal does **not** manage Drive permissions.
+- Service account key stored as a Vercel env var (`GOOGLE_SERVICE_ACCOUNT_JSON`), never committed.
+
+## 7. Data model
+
+All tables have `id uuid pk default gen_random_uuid()`, `created_at`, `updated_at`. RLS on every table; default policy: readable by `is_member()`, writable per permission rules.
+
+### People & org
+
+**people** — one per member
+- `user_id` (fk auth.users, unique), `email` (unique), `full_name`, `display_name`, `avatar_url`
+- `bio` (text, optional), `joined_on` (date, optional)
+- `removed_at` (timestamptz, null = active)
+
+**person_contact_fields** — optional contact info
+- `person_id`, `kind` (`phone` | `telegram` | `linkedin` | `other`), `label`, `value`
+- `visibility` (`only_me` | `board` | `all_members`, default `only_me`)
+
+**person_permissions**
+- `person_id`, `permission` (enum from §2), `granted_by`, unique (person_id, permission)
+
+**units** — board, subteams and sub-subteams as a tree
+- `name`, `slug`, `kind` (`board` | `team` | `subteam` | `group`), `parent_id` (self fk, null for top level), `description`, `sort_order`, `color`
+
+**positions** — a role inside a unit; may be empty
+- `unit_id`, `title` (e.g. "Electrical Manager", "Battery Engineer"), `description`, `is_lead` (bool), `sort_order`
+- `max_holders` (int, null = unlimited; e.g. 1 for leads)
+
+**assignments** — a person holding a position
+- `person_id`, `position_id`
+- `kind`: `primary` | `secondary`
+  - **primary** = the member's home in the team. Usually exactly one; multiple allowed but rare.
+  - **secondary** = temporary help elsewhere, e.g. home is Systems, currently helping Battery.
+- `started_on`, `ended_on` (null = current)
+- Ending a secondary assignment keeps the row; ended assignments show on the profile as **experience** ("Battery team, Jan–Mar 2027").
+- Constraint: warn (UI) if a person has zero current primary assignments.
+
+Derived views:
+- **Org tree**: units → positions → current holders. Positions with no current holder render as **Open** (visually distinct, filterable "Open positions" list).
+- **Profile**: current primary positions, current secondary positions, experience (ended assignments).
+
+**unit_partner_owners** — which partnerships person handles parts sourcing for a unit
+- `unit_id`, `person_id`. Used to route new part requests (§7 Parts).
+
+### Tasks
+
+**milestones** — bigger goals / projects (e.g. "Design freeze", "Chassis manufacturing")
+- `title`, `description`, `unit_id` (nullable = team-wide), `start_date`, `due_date`, `status` (`planned` | `active` | `done` | `cancelled`), `owner_id`
+
+**tasks**
+- `title`, `description` (markdown), `unit_id`, `milestone_id` (nullable), `parent_task_id` (nullable, for subtasks)
+- `status`: `todo` | `in_progress` | `blocked` | `review` | `done` | `cancelled`
+- `priority`: `low` | `normal` | `high` | `urgent`
+- `start_date`, `due_date` (both nullable; both set = shown on timeline)
+- `progress` (0–100, nullable). If the task has subtasks and `progress` is null, show progress derived from subtasks done / total.
+- `created_by`
+
+**task_assignees** — many-to-many: `task_id`, `person_id`
+
+**task_dependencies** — `task_id`, `depends_on_task_id` (shown on timeline; no auto-scheduling)
+
+**task_comments** — `task_id`, `author_id`, `body` (markdown), `edited_at`
+
+**task_links** — Drive or other links: `task_id`, `url`, `title` (resolved from Drive when possible), `mime_type`
+
+**task_parts** — many-to-many between tasks and part requests: `task_id`, `part_request_id`
+
+**task_activity** — append-only log (status changes, assignee changes, etc.) for the task history panel.
+
+### Parts
+
+A part request is its own object: a "ticket" saying the team needs a certain part. The partnerships person responsible for that unit picks it up and looks for a partner (or purchase) to get it.
+
+**part_requests**
+- `name`, `description`/spec, `quantity`, `unit_id` (requesting team), `requested_by`
+- `needed_by` (date), `estimated_cost_eur` (numeric, nullable)
+- `status`: `requested` → `sourcing` → `secured` → `ordered` → `received` (+ `cancelled`)
+- `sourcing_method`: `undecided` | `partner_in_kind` | `partner_discount` | `purchase` | `in_house`
+- `handler_id` (partnerships person currently working on it; defaults to the unit's `unit_partner_owners` person)
+- `company_id` (nullable; fk companies, phase 4 table but create it in phase 2 as a minimal stub: `name`, `website`)
+- `actual_value_eur` (value of what we got, for partner reporting)
+- links via `part_links` (Drive specs, CAD, datasheets, supplier pages)
+
+Views:
+- **Parts board** (filter by unit, status, handler). Default for partnership people: "Requests waiting for me".
+- On a task: list of needed parts with their status, so engineers see if a part is blocking them.
+- On a company (phase 4): everything we are getting from that partner, with value.
+
+### Onboarding
+
+**onboarding_templates** — `title`, `unit_id` (nullable = everyone), `position_id` (nullable)
+**onboarding_template_items** — `template_id`, `title`, `description`, `link_url`, `sort_order`
+**onboarding_checklists** — `person_id`, `template_id`, `assigned_by`, `completed_at`
+**onboarding_checklist_items** — `checklist_id`, `template_item_id`, `done_at`
+
+When someone gets their first primary assignment, the UI suggests assigning matching templates (team-wide + unit + position).
+
+### Notifications
+
+**push_subscriptions** — `person_id`, `endpoint`, `p256dh`, `auth`, `user_agent`, `last_used_at`
+**notifications** — `person_id`, `type`, `title`, `body`, `url`, `read_at` (in-app inbox; push is sent for each new row if the person has subscriptions and the type is enabled)
+**notification_preferences** — `person_id`, `type`, `push_enabled`, `in_app_enabled`
+
+Notification types (phase 2): assigned to a task, comment on my task, task I'm on changes status, due tomorrow / overdue (daily cron), part request status change (requester), new part request in my unit (handler), position assigned to me.
+
+### Phase 4 (partners) — sketch only, design before building
+
+**companies** (full): name, website, logo, tier (`bronze` | `silver` | `gold` | `main` | `none`), status (`prospect` | `contacted` | `negotiating` | `partner` | `former` | `declined`), Drive folder link, notes.
+**company_owners**: company ↔ people (assigned partnerships people).
+**company_contacts**: name, title, email, phone, notes, is_primary.
+**contracts**: company, start/end, cash value, in-kind value, Drive link to signed contract, status.
+**obligations**: contract, title (e.g. "logo on car", "reveal invitation", "recruiting post"), due date, status, responsible person.
+**interactions**: company, date, kind (email, call, meeting), summary. Last-contact date derived from interactions + Gmail.
+Gmail: show latest threads with the company's contact emails, fetched via service account impersonating each owner. Read-only.
+Company page also lists `part_requests` with that company (what we're getting from them).
+
+Partnership tiers for reference: Bronze, Silver, Gold, Main partner. Wording: "partner/partnership", never "sponsor".
+
+## 8. Pages (phases 1–3)
+
+- `/login`
+- `/` — dashboard: my tasks (due soon first), my part requests, my onboarding checklist, recent notifications
+- `/org` — interactive org tree (units → positions → people), open positions highlighted; toggle to list view
+- `/org/open` — all open positions
+- `/people` — directory with search and filters (unit, position)
+- `/people/[id]` — profile: positions (primary, secondary), experience, visible contact fields, tasks
+- `/me` — edit own profile, contact fields and visibility, notification settings, enable push
+- `/tasks` — views: **list (default)**, kanban, timeline (Gantt-style, using start/due dates and dependencies), calendar; filters: unit, milestone, assignee, status, "mine"
+- `/tasks/[id]` — detail: assignees, dates, progress, subtasks, parts, links, comments, activity
+- `/milestones`, `/milestones/[id]`
+- `/parts`, `/parts/[id]`
+- `/onboarding` — my checklist; admin: templates
+- `/admin` — permissions, units, positions, unit partner owners, member removal
+- `/privacy`
+
+Responsive: everything must work on a phone (members will mostly check tasks on mobile).
+
+## 9. Phases
+
+### Phase 1 — Foundation
+- Project setup, Supabase project, migrations, generated types, CI (typecheck, lint, test)
+- Domain-locked Google sign-in, auth hook, `is_member()`, middleware
+- People, contact fields with visibility, permissions, admin page
+- Units, positions, assignments (primary/secondary/experience), org tree, open positions, directory, profiles
+- Seed script with the real unit structure (to be filled by Anssi)
+- Deploy to Vercel
+
+Done when: a member signs in with their team account, sees the org tree, edits their profile; a non-team Google account cannot sign in; an admin can create a unit and position and assign people.
+
+### Phase 2 — Tasks, parts, notifications
+- Milestones, tasks, assignees, subtasks, dependencies, comments, links (Drive name resolution), activity log
+- List, kanban, timeline, calendar views; "My tasks"
+- Part requests with routing to unit partner owner, parts board, task ↔ part links, minimal `companies` stub
+- In-app notifications, PWA manifest + service worker, Web Push, preferences, daily due-date cron
+
+Done when: a lead can plan a milestone with tasks on a timeline, assign several people, request a part from a task; the partnerships owner gets a push notification and can move it through sourcing.
+
+### Phase 3 — Onboarding
+- Templates, checklists, suggestion on first primary assignment
+
+### Phase 4 — Partner management (design session first)
+- See §7 sketch. Gmail scope added only now.
+
+### Later / maybe
+- Telegram bot as second notification channel
+- Automatic Workspace account creation for new members (only if reliable; manual is fine)
+- Import existing tasks from Google Sheets (CSV import)
+- Budget tracking per unit
+
+## 10. Environment variables
+
+```
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=          # server only
+ALLOWED_EMAIL_DOMAIN=aaltoformulateam.fi
+GOOGLE_SERVICE_ACCOUNT_JSON=        # server only, phase 2+
+GOOGLE_IMPERSONATE_ADMIN=           # admin email for directory reads
+NEXT_PUBLIC_VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_KEY=                  # server only
+VAPID_SUBJECT=mailto:contact@aaltoformulateam.fi
+CRON_SECRET=
+```
+
+## 11. Manual setup steps (done by Anssi, not code)
+
+1. Create GitHub repo, e.g. `Aalto-Formula-Team/aft-portal`.
+2. Create Supabase project (EU region, e.g. Frankfurt or Stockholm) — one for dev, later one for prod.
+3. Google Cloud project → OAuth consent screen **Internal** → OAuth client (web) → add Supabase callback URL → paste client ID/secret into Supabase Auth Google provider.
+4. Phase 2: create service account, enable Drive API + Admin SDK, grant domain-wide delegation in Google Admin console (Security → API controls) with only the needed scopes.
+5. Vercel project linked to the repo, env vars set, custom domain `portal.aaltoformulateam.fi` (DNS CNAME in the domain's DNS settings).
+6. Generate VAPID keys (`npx web-push generate-vapid-keys`).
