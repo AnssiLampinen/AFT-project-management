@@ -1,0 +1,107 @@
+import { z } from "zod";
+import { Constants } from "@/lib/database.types";
+import { isAllowedEmail } from "@/lib/auth/email";
+
+const E = Constants.public.Enums;
+
+/** Trimmed optional text: empty string becomes null. */
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .optional()
+    .transform((v) => (v ? v : null));
+
+const requiredText = (max: number) => z.string().trim().min(1, "required").max(max);
+
+const optionalDate = z
+  .string()
+  .optional()
+  .transform((v) => (v ? v : null))
+  .pipe(z.iso.date().nullable());
+
+export const uuid = z.uuid();
+
+export const profileSchema = z.object({
+  full_name: requiredText(200),
+  display_name: optionalText(100),
+  bio: optionalText(2000),
+  joined_on: optionalDate,
+});
+
+export const contactFieldSchema = z.object({
+  kind: z.enum(E.contact_field_kind),
+  label: optionalText(100),
+  value: requiredText(500),
+  visibility: z.enum(E.contact_visibility),
+});
+
+export const unitSchema = z.object({
+  name: requiredText(100),
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "use lowercase letters, numbers and dashes"),
+  kind: z.enum(E.unit_kind),
+  parent_id: z
+    .string()
+    .optional()
+    .transform((v) => (v ? v : null))
+    .pipe(z.uuid().nullable()),
+  description: optionalText(2000),
+  sort_order: z.coerce.number().int().min(-1000).max(1000).default(0),
+  color: z
+    .string()
+    .optional()
+    .transform((v) => (v ? v : null))
+    .pipe(z.string().regex(/^#[0-9a-fA-F]{6}$/, "use a hex color like #a40d26").nullable()),
+});
+
+export const positionSchema = z.object({
+  unit_id: uuid,
+  title: requiredText(150),
+  description: optionalText(2000),
+  is_lead: z
+    .string()
+    .optional()
+    .transform((v) => v === "on"),
+  sort_order: z.coerce.number().int().min(-1000).max(1000).default(0),
+  max_holders: z
+    .string()
+    .optional()
+    .transform((v) => (v ? Number(v) : null))
+    .pipe(z.number().int().min(1).max(1000).nullable()),
+});
+
+export const assignmentSchema = z.object({
+  person_id: uuid,
+  position_id: uuid,
+  kind: z.enum(E.assignment_kind),
+  started_on: z.iso.date(),
+});
+
+export const endAssignmentSchema = z.object({
+  id: uuid,
+  ended_on: z.iso.date(),
+});
+
+export const permissionSchema = z.object({
+  person_id: uuid,
+  permission: z.enum(E.app_permission),
+});
+
+export const newMemberSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .refine(isAllowedEmail, "must be an @aaltoformulateam.fi address"),
+  full_name: requiredText(200),
+});
+
+export const partnerOwnerSchema = z.object({
+  unit_id: uuid,
+  person_id: uuid,
+});

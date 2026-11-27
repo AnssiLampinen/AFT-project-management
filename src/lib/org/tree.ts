@@ -81,7 +81,21 @@ export function buildOrgTree(units: Unit[], positions: Position[], holders: Hold
   return build(null, new Set());
 }
 
-export type FlatPosition = PositionNode & { unit: Unit; unitPath: Unit[] };
+/** Depth-first list of units with their path and depth (for selects and admin lists). */
+export function flattenUnits(tree: UnitNode[]): { unit: Unit; path: Unit[]; depth: number }[] {
+  const out: { unit: Unit; path: Unit[]; depth: number }[] = [];
+  const walk = (nodes: UnitNode[], path: Unit[]) => {
+    for (const node of nodes) {
+      const p = [...path, node.unit];
+      out.push({ unit: node.unit, path: p, depth: path.length });
+      walk(node.children, p);
+    }
+  };
+  walk(tree, []);
+  return out;
+}
+
+export type FlatPosition =PositionNode & { unit: Unit; unitPath: Unit[] };
 
 /** Depth-first list of all positions with their unit path (for list view / open positions). */
 export function flattenPositions(tree: UnitNode[]): FlatPosition[] {
