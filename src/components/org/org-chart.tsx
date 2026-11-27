@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronDown, UserRound, Users } from "lucide-react";
+import { ChevronDown, Plus, UserRound, Users } from "lucide-react";
 import { PersonAvatar } from "@/components/person-avatar";
 import { toggleHref, type ChartCard, type ChartRow } from "@/lib/org/chart";
 import type { Holder, UnitNode } from "@/lib/org/tree";
@@ -11,7 +11,14 @@ import { cn } from "@/lib/utils";
  * Clicking a lead's card opens the team it leads as the next row. State lives in the URL
  * (?open=...), so it works without client JS and can be linked to.
  */
-export function OrgChart({ rows }: { rows: ChartRow[] }) {
+export function OrgChart({
+  rows,
+  manage = null,
+}: {
+  rows: ChartRow[];
+  /** Set for members who can change the org: shows a + at the end of each row. */
+  manage?: { boardUnitId: string | null } | null;
+}) {
   return (
     <div className="space-y-4">
       {rows.map((row, level) => (
@@ -60,9 +67,17 @@ export function OrgChart({ rows }: { rows: ChartRow[] }) {
                 />
               </li>
             ))}
+            {manage ? (
+              <AddButton
+                rows={rows}
+                level={level}
+                unitId={row.unit?.unit.id ?? manage.boardUnitId}
+                name={row.unit?.unit.name ?? "Board"}
+              />
+            ) : null}
           </Row>
 
-          {row.cards.length === 0 && row.unledUnits.length === 0 ? (
+          {row.cards.length === 0 && row.unledUnits.length === 0 && !manage ? (
             <p className="pb-4 text-center text-sm text-muted-foreground">No positions yet.</p>
           ) : null}
         </section>
@@ -160,6 +175,40 @@ function PersonCard({
     );
   }
   return <div className={className}>{body}</div>;
+}
+
+/** Small + at the end of a row: add a position or subteam to the team this row shows. */
+function AddButton({
+  rows,
+  level,
+  unitId,
+  name,
+}: {
+  rows: ChartRow[];
+  level: number;
+  unitId: string | null;
+  name: string;
+}) {
+  if (!unitId) return null;
+  const open = rows
+    .slice(1, level + 1)
+    .flatMap((r) => (r.unit ? [r.unit.unit.slug] : []))
+    .join(",");
+  const params = new URLSearchParams({ unit: unitId });
+  if (level === 0) params.set("top", "1");
+  if (open) params.set("open", open);
+  return (
+    <li className="flex snap-start items-center">
+      <Link
+        href={`/org/add?${params.toString()}`}
+        aria-label={`Add position or subteam to ${name}`}
+        title={`Add to ${name}`}
+        className="flex size-10 items-center justify-center rounded-full border border-dashed border-muted-foreground/50 text-muted-foreground transition-colors hover:border-primary hover:bg-primary/5 hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      >
+        <Plus aria-hidden="true" className="size-5" />
+      </Link>
+    </li>
+  );
 }
 
 function TeamCard({ unit, href, open }: { unit: UnitNode; href: string; open: boolean }) {

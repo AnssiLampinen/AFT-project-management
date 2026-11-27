@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PositionRow } from "@/components/org/position-row";
 import { OrgChart } from "@/components/org/org-chart";
-import { getMember } from "@/lib/auth/session";
+import { can, getMember } from "@/lib/auth/session";
 import { fetchOrg } from "@/lib/org/queries";
 import { buildChart, parseOpenParam } from "@/lib/org/chart";
 import { flattenPositions } from "@/lib/org/tree";
@@ -16,7 +16,10 @@ export default async function OrgPage({ searchParams }: PageProps<"/org">) {
   const listView = view === "list";
   const supabase = await createClient();
   // Member check and data load run in parallel; RLS protects the data either way.
-  const [, { tree }] = await Promise.all([getMember(), fetchOrg(supabase)]);
+  const [member, { tree }] = await Promise.all([getMember(), fetchOrg(supabase)]);
+  const manage = can(member, "manage_org")
+    ? { boardUnitId: tree.find((n) => n.unit.kind === "board")?.unit.id ?? null }
+    : null;
   const flat = flattenPositions(tree);
   const openCount = flat.filter((p) => p.isOpen).length;
 
@@ -49,7 +52,7 @@ export default async function OrgPage({ searchParams }: PageProps<"/org">) {
       ) : (
         // Break out of the page's max width so wide levels fit without scrolling.
         <div className="mx-[calc(50%-50vw)] px-2 sm:px-4">
-          <OrgChart rows={buildChart(tree, parseOpenParam(open))} />
+          <OrgChart rows={buildChart(tree, parseOpenParam(open))} manage={manage} />
         </div>
       )}
     </div>
