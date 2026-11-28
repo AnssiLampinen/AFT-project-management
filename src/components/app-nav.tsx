@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { House, ListTodo, Network, Shield, UserRound, Users } from "lucide-react";
+import { House, ListTodo, Network, Package, Shield, UserRound, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
   { href: "/", label: "Home", icon: House },
   { href: "/tasks", label: "Tasks", icon: ListTodo },
+  { href: "/parts", label: "Parts", icon: Package },
   { href: "/org", label: "Org", icon: Network },
   { href: "/people", label: "People", icon: Users },
   { href: "/me", label: "Me", icon: UserRound },

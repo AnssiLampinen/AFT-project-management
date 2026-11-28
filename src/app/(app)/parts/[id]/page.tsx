@@ -1,0 +1,406 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft, Check, ExternalLink, X } from "lucide-react";
+import { ActionForm, SubmitButton } from "@/components/action-form";
+import { NativeSelect } from "@/components/native-select";
+import { NeededBy, PartStatusPill } from "@/components/parts/part-bits";
+import { PartFields } from "@/components/parts/part-fields";
+import { PersonAvatar } from "@/components/person-avatar";
+import { StatusPill } from "@/components/tasks/task-bits";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { can, getMember } from "@/lib/auth/session";
+import { Constants } from "@/lib/database.types";
+import { formatDate, todayIso } from "@/lib/dates";
+import { check } from "@/lib/org/queries";
+import {
+  PART_FLOW,
+  PART_STATUS_LABEL,
+  SOURCING_LABEL,
+  formatEur,
+  formatQuantity,
+  nextPartStatus,
+} from "@/lib/parts/meta";
+import { PART_LIST_SELECT, canEditPart, canSourcePart, fetchCompanies } from "@/lib/parts/queries";
+import { personName } from "@/lib/people";
+import { uuid } from "@/lib/schemas";
+import { linkLabel } from "@/lib/tasks/format";
+import { fetchActivePeople, fetchUnitOptions } from "@/lib/tasks/queries";
+import { createClient } from "@/lib/supabase/server";
+import { cn } from "@/lib/utils";
+import {
+  addPartLink,
+  deletePart,
+  linkTask,
+  removePartLink,
+  setPartStatus,
+  unlinkTaskPart,
+  updatePart,
+  updateSourcing,
+} from "../actions";
+
+export const metadata: Metadata = { title: "Part Request" };
+
+export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
+  const { id } = await params;
+  if (!uuid.safeParse(id).success) notFound();
+
+  const supabase = await createClient();
+  const [member, part, links, tasks] = await Promise.all([
+    getMember(),
+    supabase
+      .from("part_requests")
+      .select(`${PART_LIST_SELECT}, description`)
+      .eq("id", id)
+      .maybeSingle()
+      .then(check),
+    supabase.from("part_links").select("id, url, title").eq("part_request_id", id).order("created_at").then(check),
+    supabase
+      .from("task_parts")
+      .select("id, task:tasks(id, title, status)")
+      .eq("part_request_id", id)
+      .order("created_at")
+      .then(check),
+  ]);
+  if (!part) notFound();
+
+  const me = member.person.id;
+  const managesParts = can(member, "manage_parts");
+  const editable = canEditPart(part, me, managesParts);
+  const sourcing = canSourcePart(part, me, managesParts);
+  const canAddCompany = managesParts || can(member, "manage_partners");
+  const deletable = managesParts || (part.requested_by === me && part.status === "requested");
+  const next = sourcing ? nextPartStatus(part.status) : null;
+  const flowIndex = PART_FLOW.indexOf(part.status);
+
+  const [people, companies, unitData, openTasks] = await Promise.all([
+    sourcing ? fetchActivePeople(supabase) : [],
+    sourcing ? fetchCompanies(supabase) : [],
+    editable ? fetchUnitOptions(supabase) : { options: [] },
+    editable
+      ? supabase
+          .from("tasks")
+          .select("id, title")
+          .not("status", "in", "(done,cancelled)")
+          .order("title")
+          .limit(500)
+          .then(check)
+      : [],
+  ]);
+  const linkedTaskIds = new Set(tasks.flatMap((t) => (t.task ? [t.task.id] : [])));
+
+  return (
+    <div className="space-y-8">
+      <div className="space-y-2">
+        <Link href="/parts" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+          <ArrowLeft aria-hidden="true" className="size-4" />
+          Parts
+        </Link>
+        <h1 className="text-2xl font-semibold tracking-tight break-words">
+          {part.name}
+          <span className="ml-2 text-lg font-normal text-muted-foreground tabular-nums">
+            × {formatQuantity(part.quantity)}
+          </span>
+        </h1>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          <PartStatusPill status={part.status} />
+          <NeededBy date={part.needed_by} status={part.status} today={todayIso()} />
+          {part.unit ? (
+            <Link href={`/parts?scope=all&unit=${part.unit.id}`} className="text-muted-foreground hover:underline">
+              {part.unit.name}
+            </Link>
+          ) : null}
+        </div>
+      </div>
+
+      {part.status !== "cancelled" ? (
+        <ol aria-label="Progress" className="flex gap-1">
+          {PART_FLOW.map((s, i) => {
+            const done = i < flowIndex;
+            const current = i === flowIndex;
+            return (
+              <li key={s} className="min-w-0 flex-1 space-y-1.5" aria-current={current ? "step" : undefined}>
+                <span
+                  aria-hidden="true"
+                  className={cn("block h-1.5 rounded-full", done || current ? "bg-primary" : "bg-muted")}
+                />
+                <span
+                  className={cn(
+                    "flex items-center gap-1 truncate text-xs",
+                    current ? "font-semibold" : "text-muted-foreground",
+                  )}
+                >
+                  {done ? <Check aria-hidden="true" className="size-3 shrink-0" /> : null}
+                  {PART_STATUS_LABEL[s]}
+                  {done ? <span className="sr-only"> (done)</span> : null}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      ) : null}
+
+      <div className="grid gap-8 lg:grid-cols-[1fr_18rem]">
+        <div className="min-w-0 space-y-8">
+          {sourcing ? (
+            <section aria-labelledby="sourcing-h" className="space-y-4 rounded-lg border p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="sourcing-h" className="text-lg font-semibold">
+                  Sourcing
+                </h2>
+                {next ? (
+                  <ActionForm action={setPartStatus.bind(null, part.id, next)}>
+                    <SubmitButton pendingText="Saving…">Mark as {PART_STATUS_LABEL[next]}</SubmitButton>
+                  </ActionForm>
+                ) : null}
+              </div>
+              <ActionForm action={updateSourcing.bind(null, part.id)} className="space-y-4">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="src-status">Status</Label>
+                    <NativeSelect id="src-status" name="status" defaultValue={part.status}>
+                      {Constants.public.Enums.part_status.map((s) => (
+                        <option key={s} value={s}>
+                          {PART_STATUS_LABEL[s]}
+                        </option>
+                      ))}
+                    </NativeSelect>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="src-method">How we get it</Label>
+                    <NativeSelect id="src-method" name="sourcing_method" defaultValue={part.sourcing_method}>
+                      {Constants.public.Enums.sourcing_method.map((s) => (
+                        <option key={s} value={s}>
+                          {SOURCING_LABEL[s]}
+                        </option>
+                      ))}
+                    </NativeSelect>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="src-handler">Handler</Label>
+                    <NativeSelect id="src-handler" name="handler_id" defaultValue={part.handler_id ?? ""}>
+                      <option value="">Nobody</option>
+                      {people.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {personName(p)}
+                        </option>
+                      ))}
+                    </NativeSelect>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="src-value">Actual value € (optional)</Label>
+                    <Input
+                      id="src-value"
+                      name="actual_value_eur"
+                      inputMode="decimal"
+                      defaultValue={part.actual_value_eur ?? ""}
+                      placeholder="0.00"
+                      autoComplete="off"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="src-company">Partner or supplier</Label>
+                    <NativeSelect id="src-company" name="company_id" defaultValue={part.company?.id ?? ""}>
+                      <option value="">None yet</option>
+                      {companies.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </NativeSelect>
+                  </div>
+                  {canAddCompany ? (
+                    <div className="space-y-1.5">
+                      <Label htmlFor="src-new-company">Or add a new one</Label>
+                      <Input id="src-new-company" name="new_company" maxLength={200} placeholder="Company name…" autoComplete="off" />
+                    </div>
+                  ) : null}
+                </div>
+                <SubmitButton variant="outline" pendingText="Saving…">
+                  Save Sourcing
+                </SubmitButton>
+              </ActionForm>
+            </section>
+          ) : null}
+
+          <section aria-labelledby="spec-h" className="space-y-2">
+            <h2 id="spec-h" className="text-lg font-semibold">
+              Spec
+            </h2>
+            {part.description ? (
+              <p className="whitespace-pre-wrap break-words">{part.description}</p>
+            ) : (
+              <p className="text-sm text-muted-foreground">No spec yet.</p>
+            )}
+          </section>
+
+          <section aria-labelledby="tasks-h" className="space-y-3">
+            <h2 id="tasks-h" className="text-lg font-semibold">
+              Needed for
+            </h2>
+            {tasks.length ? (
+              <ul className="space-y-2 text-sm">
+                {tasks.map((t) =>
+                  t.task ? (
+                    <li key={t.id} className="flex items-center gap-2">
+                      <Link href={`/tasks/${t.task.id}`} className="min-w-0 truncate font-medium hover:underline">
+                        {t.task.title}
+                      </Link>
+                      <StatusPill status={t.task.status} />
+                      {editable ? (
+                        <ActionForm action={unlinkTaskPart.bind(null, t.id)} className="ml-auto">
+                          <SubmitButton variant="ghost" size="icon-sm" aria-label={`Unlink ${t.task.title}`} pendingText="…">
+                            <X aria-hidden="true" />
+                          </SubmitButton>
+                        </ActionForm>
+                      ) : null}
+                    </li>
+                  ) : null,
+                )}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground">Not linked to a task.</p>
+            )}
+            {editable ? (
+              <ActionForm action={linkTask.bind(null, part.id)} className="flex flex-wrap items-end gap-2" resetOnSuccess>
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <Label htmlFor="task_id">Link a task</Label>
+                  <NativeSelect id="task_id" name="task_id" required defaultValue="">
+                    <option value="" disabled>
+                      Pick a task…
+                    </option>
+                    {openTasks
+                      .filter((t) => !linkedTaskIds.has(t.id))
+                      .map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.title}
+                        </option>
+                      ))}
+                  </NativeSelect>
+                </div>
+                <SubmitButton variant="outline">Link</SubmitButton>
+              </ActionForm>
+            ) : null}
+          </section>
+
+          <section aria-labelledby="links-h" className="space-y-3">
+            <h2 id="links-h" className="text-lg font-semibold">
+              Links
+            </h2>
+            {links.length ? (
+              <ul className="space-y-2 text-sm">
+                {links.map((l) => (
+                  <li key={l.id} className="flex items-center gap-2">
+                    <a
+                      href={l.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-w-0 items-center gap-1.5 font-medium hover:underline"
+                    >
+                      <ExternalLink aria-hidden="true" className="size-4 shrink-0" />
+                      <span className="truncate">{linkLabel(l)}</span>
+                    </a>
+                    {editable ? (
+                      <ActionForm action={removePartLink.bind(null, part.id, l.id)} className="ml-auto">
+                        <SubmitButton variant="ghost" size="icon-sm" aria-label={`Remove link ${linkLabel(l)}`} pendingText="…">
+                          <X aria-hidden="true" />
+                        </SubmitButton>
+                      </ActionForm>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground">No links. Add CAD, datasheets or supplier pages here.</p>
+            )}
+            {editable ? (
+              <ActionForm action={addPartLink.bind(null, part.id)} className="grid gap-2 sm:grid-cols-[2fr_1fr_auto] sm:items-end" resetOnSuccess>
+                <div className="space-y-1.5">
+                  <Label htmlFor="link-url">Link</Label>
+                  <Input id="link-url" name="url" type="url" required placeholder="https://drive.google.com/…" spellCheck={false} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="link-title">Name (optional)</Label>
+                  <Input id="link-title" name="title" maxLength={300} autoComplete="off" />
+                </div>
+                <SubmitButton variant="outline">Add Link</SubmitButton>
+              </ActionForm>
+            ) : null}
+          </section>
+        </div>
+
+        <aside className="space-y-8">
+          <section aria-labelledby="people-h" className="space-y-3 text-sm">
+            <h2 id="people-h" className="font-semibold text-muted-foreground">
+              People
+            </h2>
+            <dl className="space-y-3">
+              {[
+                { label: "Requested by", person: part.requester },
+                { label: "Handler", person: part.handler },
+              ].map(({ label, person }) => (
+                <div key={label} className="space-y-1">
+                  <dt className="text-xs text-muted-foreground">{label}</dt>
+                  <dd>
+                    {person ? (
+                      <Link href={`/people/${person.id}`} className="flex min-w-0 items-center gap-2 hover:underline">
+                        <PersonAvatar person={person} size="sm" />
+                        <span className="truncate">{personName(person)}</span>
+                      </Link>
+                    ) : (
+                      <span className="text-muted-foreground">
+                        {label === "Handler" ? "Nobody yet. A parts manager can assign one." : "Former member"}
+                      </span>
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          <section aria-labelledby="details-h" className="space-y-3 text-sm">
+            <h2 id="details-h" className="font-semibold text-muted-foreground">
+              Details
+            </h2>
+            <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5">
+              <dt className="text-muted-foreground">Sourcing</dt>
+              <dd>{SOURCING_LABEL[part.sourcing_method]}</dd>
+              <dt className="text-muted-foreground">Partner</dt>
+              <dd className="min-w-0 truncate">{part.company?.name ?? "–"}</dd>
+              <dt className="text-muted-foreground">Estimated</dt>
+              <dd className="tabular-nums">{formatEur(part.estimated_cost_eur)}</dd>
+              <dt className="text-muted-foreground">Actual value</dt>
+              <dd className="tabular-nums">{formatEur(part.actual_value_eur)}</dd>
+              <dt className="text-muted-foreground">Requested</dt>
+              <dd className="tabular-nums">{formatDate(part.created_at.slice(0, 10))}</dd>
+            </dl>
+          </section>
+        </aside>
+      </div>
+
+      {editable ? (
+        <details className="rounded-lg border">
+          <summary className="cursor-pointer px-4 py-3 font-medium select-none">Edit Request</summary>
+          <div className="space-y-6 border-t p-4">
+            <ActionForm action={updatePart.bind(null, part.id)} className="space-y-4">
+              <PartFields values={part} units={unitData.options} />
+              <SubmitButton size="lg">Save Request</SubmitButton>
+            </ActionForm>
+            {deletable ? (
+              <ActionForm action={deletePart.bind(null, part.id)} confirm={`Delete the request for "${part.name}"?`}>
+                <SubmitButton variant="destructive" pendingText="Deleting…">
+                  Delete Request
+                </SubmitButton>
+              </ActionForm>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                Sourcing has started, so only a parts manager can delete this. The handler can set it to Cancelled instead.
+              </p>
+            )}
+          </div>
+        </details>
+      ) : null}
+    </div>
+  );
+}

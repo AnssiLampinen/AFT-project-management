@@ -159,6 +159,50 @@ export const linkSchema = z.object({
 export const assigneeSchema = z.object({ person_id: uuid });
 export const dependencySchema = z.object({ depends_on_task_id: uuid });
 
+// ---------------------------------------------------------------------------
+// Parts (phase 2)
+// ---------------------------------------------------------------------------
+
+/** Optional non-negative euro amount ("12,50" accepted). */
+const optionalEur = z
+  .string()
+  .trim()
+  .optional()
+  .transform((v) => (v ? Number(v.replace(",", ".")) : null))
+  .pipe(z.number({ error: "use a number" }).min(0).max(10_000_000).multipleOf(0.01).nullable());
+
+export const quantitySchema = z
+  .string()
+  .trim()
+  .transform((v) => Number(v.replace(",", ".")))
+  .pipe(z.number({ error: "use a number" }).positive("must be more than 0").max(1_000_000));
+
+/** Fields the requester (and handler) can edit. */
+export const partRequestSchema = z.object({
+  name: requiredText(200),
+  description: optionalText(10000),
+  quantity: quantitySchema,
+  unit_id: uuid,
+  needed_by: optionalDate,
+  estimated_cost_eur: optionalEur,
+});
+
+export const newPartRequestSchema = partRequestSchema.and(z.object({ task_id: optionalId }));
+
+/** Sourcing fields: only the handler or a parts manager (enforced by a trigger). */
+export const partSourcingSchema = z.object({
+  status: z.enum(E.part_status),
+  sourcing_method: z.enum(E.sourcing_method),
+  handler_id: optionalId,
+  company_id: optionalId,
+  new_company: optionalText(200),
+  actual_value_eur: optionalEur,
+});
+
+export const partStatusSchema = z.enum(E.part_status);
+export const taskPartSchema = z.object({ part_request_id: uuid });
+export const partTaskSchema = z.object({ task_id: uuid });
+
 export const newMemberSchema = z.object({
   email: z
     .string()

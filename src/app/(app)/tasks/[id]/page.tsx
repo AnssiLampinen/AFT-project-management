@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink, Plus, X } from "lucide-react";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { NativeSelect } from "@/components/native-select";
+import { NeededBy, PartStatusPill } from "@/components/parts/part-bits";
 import { PersonAvatar } from "@/components/person-avatar";
 import { DueDate, PriorityText, ProgressBar, StatusPill } from "@/components/tasks/task-bits";
 import { TaskFields } from "@/components/tasks/task-fields";
@@ -16,6 +17,7 @@ import { can, getMember } from "@/lib/auth/session";
 import { Constants } from "@/lib/database.types";
 import { formatDate, todayIso } from "@/lib/dates";
 import { check } from "@/lib/org/queries";
+import { CLOSED_PART_STATUSES, formatQuantity, isPartClosed } from "@/lib/parts/meta";
 import { personName } from "@/lib/people";
 import { uuid } from "@/lib/schemas";
 import { STATUS_LABEL, isClosed, taskProgress } from "@/lib/tasks/meta";
@@ -44,6 +46,7 @@ import {
   setTaskStatus,
   updateTask,
 } from "../actions";
+import { linkPart, unlinkTaskPart } from "../../parts/actions";
 
 export const metadata: Metadata = { title: "Task" };
 
@@ -60,7 +63,7 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
   if (!uuid.safeParse(id).success) notFound();
 
   const supabase = await createClient();
-  const [member, task, subtasks, deps, blocking, links, comments, activity] = await Promise.all([
+  const [member, task, subtasks, deps, blocking, links, comments, activity, parts] = await Promise.all([
     getMember(),
     supabase
       .from("tasks")
@@ -105,6 +108,12 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
       .order("created_at", { ascending: false })
       .limit(50)
       .then(check),
+    supabase
+      .from("task_parts")
+      .select("id, part:part_requests(id, name, status, quantity, needed_by)")
+      .eq("task_id", id)
+      .order("created_at")
+      .then(check),
   ]);
   if (!task) notFound();
 
@@ -116,7 +125,7 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
   const progress = taskProgress(task.progress, subtasks);
 
   // Only needed for editing forms.
-  const [people, unitData, milestones, otherTasks] = editable
+  const [people, unitData, milestones, otherTasks, openParts] = editable
     ? await Promise.all([
         fetchActivePeople(supabase),
         fetchUnitOptions(supabase),
@@ -129,8 +138,15 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
           .order("title")
           .limit(500)
           .then(check),
+        supabase
+          .from("part_requests")
+          .select("id, name")
+          .not("status", "in", `(${CLOSED_PART_STATUSES.join(",")})`)
+          .order("name")
+          .limit(500)
+          .then(check),
       ])
-    : [[], { options: [] }, [], []];
+    : [[], { options: [] }, [], [], []];
 
   const peopleById = new Map(
     [...people, ...assignees].map((p) => [p.id, personName(p)] as const),
@@ -138,6 +154,8 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
   const assignedIds = new Set(assignees.map((p) => p.id));
   const depIds = new Set(deps.flatMap((d) => (d.task ? [d.task.id] : [])));
   const openDeps = deps.filter((d) => d.task && !isClosed(d.task.status));
+  const linkedPartIds = new Set(parts.flatMap((p) => (p.part ? [p.part.id] : [])));
+  const pendingParts = parts.filter((p) => p.part && !isPartClosed(p.part.status)).length;
 
   return (
     <div className="space-y-8">
@@ -168,6 +186,11 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
         {openDeps.length ? (
           <p className="text-sm text-amber-700 dark:text-amber-300">
             Waiting on {openDeps.length} unfinished {openDeps.length === 1 ? "task" : "tasks"}.
+          </p>
+        ) : null}
+        {pendingParts ? (
+          <p className="text-sm text-amber-700 dark:text-amber-300">
+            Waiting on {pendingParts} {pendingParts === 1 ? "part" : "parts"}.
           </p>
         ) : null}
       </div>
@@ -273,6 +296,67 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
                   </NativeSelect>
                 </div>
                 <SubmitButton variant="outline">Add</SubmitButton>
+              </ActionForm>
+            ) : null}
+          </section>
+
+          <section aria-labelledby="parts-h" className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 id="parts-h" className="text-lg font-semibold">
+                Parts
+              </h2>
+              <Button asChild variant="outline" size="sm">
+                <Link href={`/parts/new?task=${task.id}`}>
+                  <Plus aria-hidden="true" />
+                  Request a Part
+                </Link>
+              </Button>
+            </div>
+            {parts.length ? (
+              <ul className="space-y-2 text-sm">
+                {parts.map((p) =>
+                  p.part ? (
+                    <li key={p.id} className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <Link href={`/parts/${p.part.id}`} className="min-w-0 truncate font-medium hover:underline">
+                        {p.part.name}
+                      </Link>
+                      {p.part.quantity !== 1 ? (
+                        <span className="text-muted-foreground tabular-nums">× {formatQuantity(p.part.quantity)}</span>
+                      ) : null}
+                      <PartStatusPill status={p.part.status} />
+                      <NeededBy date={p.part.needed_by} status={p.part.status} today={today} />
+                      {editable ? (
+                        <ActionForm action={unlinkTaskPart.bind(null, p.id)} className="ml-auto">
+                          <SubmitButton variant="ghost" size="icon-sm" aria-label={`Unlink ${p.part.name}`} pendingText="…">
+                            <X aria-hidden="true" />
+                          </SubmitButton>
+                        </ActionForm>
+                      ) : null}
+                    </li>
+                  ) : null,
+                )}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground">No parts needed.</p>
+            )}
+            {editable && openParts.some((p) => !linkedPartIds.has(p.id)) ? (
+              <ActionForm action={linkPart.bind(null, task.id)} className="flex flex-wrap items-end gap-2" resetOnSuccess>
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <Label htmlFor="part_request_id">Link an existing request</Label>
+                  <NativeSelect id="part_request_id" name="part_request_id" required defaultValue="">
+                    <option value="" disabled>
+                      Pick a part request…
+                    </option>
+                    {openParts
+                      .filter((p) => !linkedPartIds.has(p.id))
+                      .map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                  </NativeSelect>
+                </div>
+                <SubmitButton variant="outline">Link</SubmitButton>
               </ActionForm>
             ) : null}
           </section>
