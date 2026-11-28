@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { seasonChoices, sortObligations, displayHost, filterPipeline, parsePipelineFilter, pipelineFilterQuery, seasonLabel, seasonOf } from "./meta";
+import { buildReport, seasonRange, seasonChoices, sortObligations, displayHost, filterPipeline, parsePipelineFilter, pipelineFilterQuery, seasonLabel, seasonOf } from "./meta";
 
 describe("seasons", () => {
   it("starts in September", () => {
@@ -68,4 +68,36 @@ describe("obligations", () => {
     ];
     expect(sortObligations(rows).map((r) => r.id)).toEqual(["soon", "late", "undated", "done-new", "done-old"]);
   });
+});
+
+describe("buildReport", () => {
+  const A = { id: "a", name: "Alpha" };
+  const B = { id: "b", name: "Beta" };
+  const C = { id: "c", name: "Gamma" };
+  it("sums signed contracts and parts per tier", () => {
+    const r = buildReport(
+      [
+        { company: A, tier: "silver", status: "signed", cash_value_eur: 1000, in_kind_value_eur: 500 },
+        { company: A, tier: "gold", status: "ended", cash_value_eur: 200, in_kind_value_eur: 0 },
+        { company: B, tier: "bronze", status: "signed", cash_value_eur: 0, in_kind_value_eur: 300.1 },
+        { company: B, tier: "main", status: "sent", cash_value_eur: 9000, in_kind_value_eur: 1000 },
+        { company: C, tier: "main", status: "cancelled", cash_value_eur: 5000, in_kind_value_eur: 0 },
+      ],
+      [
+        { company: B, actual_value_eur: 0.2 },
+        { company: C, actual_value_eur: 50 },
+        { company: null, actual_value_eur: 99 },
+        { company: A, actual_value_eur: null },
+      ],
+    );
+    expect(r.groups.map((g) => [g.tier, g.rows.map((x) => x.name), g.total])).toEqual([
+      ["gold", ["Alpha"], 1700],
+      ["bronze", ["Beta"], 300.3],
+      [null, ["Gamma"], 50],
+    ]);
+    expect(r.totals).toEqual({ cash: 1200, inKind: 800.1, parts: 50.2, total: 2050.3 });
+    expect(r.partners).toBe(2);
+    expect(r.pending).toBe(10000);
+  });
+  it("season range", () => expect(seasonRange(2026)).toEqual({ from: "2026-09-01", to: "2027-08-31" }));
 });

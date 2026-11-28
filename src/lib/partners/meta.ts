@@ -169,3 +169,86 @@ export function filterPipeline<T extends PipelineRow>(rows: T[], f: PipelineFilt
     return true;
   });
 }
+
+// ---------------------------------------------------------------------------
+// Value report
+// ---------------------------------------------------------------------------
+
+/** First and last day of a season (Sep 1 – Aug 31). */
+export function seasonRange(start: number): { from: string; to: string } {
+  return { from: `${start}-09-01`, to: `${start + 1}-08-31` };
+}
+
+type ReportContract = {
+  company: { id: string; name: string } | null;
+  tier: PartnerTier;
+  status: ContractStatus;
+  cash_value_eur: number;
+  in_kind_value_eur: number;
+};
+type ReportPart = { company: { id: string; name: string } | null; actual_value_eur: number | null };
+
+export type ReportRow = { id: string; name: string; cash: number; inKind: number; parts: number; total: number };
+export type ReportGroup = { tier: PartnerTier | null; rows: ReportRow[]; cash: number; inKind: number; parts: number; total: number };
+
+const COUNTED: readonly ContractStatus[] = ["signed", "ended"];
+const PENDING: readonly ContractStatus[] = ["draft", "sent"];
+
+/**
+ * Season value per partner, grouped by tier (best signed tier that season). Signed and
+ * ended contracts count; drafts and sent ones are reported separately as "pending".
+ * Part request values (actual_value_eur) are added to their company; companies with parts
+ * but no signed contract land in the `tier: null` group.
+ */
+export function buildReport(contracts: ReportContract[], parts: ReportPart[]) {
+  const rows = new Map<string, ReportRow & { tier: PartnerTier | null }>();
+  const row = (c: { id: string; name: string }) => {
+    let r = rows.get(c.id);
+    if (!r) {
+      r = { id: c.id, name: c.name, cash: 0, inKind: 0, parts: 0, total: 0, tier: null };
+      rows.set(c.id, r);
+    }
+    return r;
+  };
+  let pending = 0;
+  for (const k of contracts) {
+    if (!k.company) continue;
+    if (PENDING.includes(k.status)) {
+      pending += k.cash_value_eur + k.in_kind_value_eur;
+      continue;
+    }
+    if (!COUNTED.includes(k.status)) continue;
+    const r = row(k.company);
+    r.cash += k.cash_value_eur;
+    r.inKind += k.in_kind_value_eur;
+    if (r.tier === null || TIER_ORDER.indexOf(k.tier) < TIER_ORDER.indexOf(r.tier)) r.tier = k.tier;
+  }
+  for (const p of parts) {
+    if (!p.company || !p.actual_value_eur) continue;
+    row(p.company).parts += p.actual_value_eur;
+  }
+  const round = (n: number) => Math.round(n * 100) / 100;
+  for (const r of rows.values()) {
+    r.cash = round(r.cash);
+    r.inKind = round(r.inKind);
+    r.parts = round(r.parts);
+    r.total = round(r.cash + r.inKind + r.parts);
+  }
+  const sum = (list: ReportRow[], key: "cash" | "inKind" | "parts" | "total") => round(list.reduce((s, r) => s + r[key], 0));
+  const groups: ReportGroup[] = [...TIER_ORDER, null]
+    .map((tier) => {
+      const list = [...rows.values()]
+        .filter((r) => r.tier === tier)
+        .map((r): ReportRow => ({ id: r.id, name: r.name, cash: r.cash, inKind: r.inKind, parts: r.parts, total: r.total }))
+        .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+      return { tier, rows: list, cash: sum(list, "cash"), inKind: sum(list, "inKind"), parts: sum(list, "parts"), total: sum(list, "total") };
+    })
+    .filter((g) => g.rows.length);
+  const all = groups.flatMap((g) => g.rows);
+  return {
+    groups,
+    totals: { cash: sum(all, "cash"), inKind: sum(all, "inKind"), parts: sum(all, "parts"), total: sum(all, "total") },
+    partners: groups.filter((g) => g.tier !== null).reduce((n, g) => n + g.rows.length, 0),
+    pending: round(pending),
+  };
+}

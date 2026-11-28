@@ -73,9 +73,16 @@ export default async function PartnersPage({ searchParams }: PageProps<"/partner
             The companies supporting the team in {seasonLabel(season)}, and who looks after each partnership.
           </p>
         </div>
-        <Button asChild variant="outline" size="lg">
-          <Link href="/partners/obligations">Obligations</Link>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline" size="lg">
+            <Link href="/partners/obligations">Obligations</Link>
+          </Button>
+          {access.private ? (
+            <Button asChild variant="outline" size="lg">
+              <Link href="/partners/report">Report</Link>
+            </Button>
+          ) : null}
+        </div>
       </div>
 
       <section aria-labelledby="wall-h" className="space-y-4">
