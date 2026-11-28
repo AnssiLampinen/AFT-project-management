@@ -6,6 +6,7 @@ import { z } from "zod";
 import { dbMessage, fail, formObject, ok, zodMessage, type ActionState } from "@/lib/actions";
 import { can, getMember, type Permission } from "@/lib/auth/session";
 import { todayIso } from "@/lib/dates";
+import { onboardingRedirect } from "@/lib/onboarding/redirect";
 import {
   assignmentSchema,
   endAssignmentSchema,
@@ -115,7 +116,7 @@ export async function deleteMember(personId: string): Promise<ActionState> {
 // ---------------------------------------------------------------------------
 
 export async function createAssignment(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  const { denied } = await guard("manage_org");
+  const { member, denied } = await guard("manage_org");
   if (denied) return denied;
   const parsed = assignmentSchema.safeParse(formObject(formData));
   if (!parsed.success) return fail(zodMessage(parsed.error));
@@ -125,6 +126,14 @@ export async function createAssignment(_prev: ActionState, formData: FormData): 
   if (error) return fail(dbMessage(error));
   schedulePush();
   refresh();
+  const next = await onboardingRedirect(
+    supabase,
+    parsed.data.person_id,
+    parsed.data.kind,
+    can(member, "manage_onboarding"),
+    `/admin/people/${parsed.data.person_id}`,
+  );
+  if (next) redirect(next);
   return ok("Assigned.");
 }
 

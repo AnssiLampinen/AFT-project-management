@@ -2,20 +2,24 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { ActionForm, SubmitButton } from "@/components/action-form";
 import { AssignmentList } from "@/components/assignment-list";
+import { ChecklistView } from "@/components/onboarding/checklist-view";
 import { PersonAvatar } from "@/components/person-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { getMember } from "@/lib/auth/session";
+import { can, getMember } from "@/lib/auth/session";
 import { CONTACT_KIND_LABEL, VISIBILITY_LABEL, contactHref } from "@/lib/contact";
 import { TaskList } from "@/components/tasks/task-list";
 import { formatDate, todayIso } from "@/lib/dates";
 import { parseTaskFilter } from "@/lib/tasks/meta";
 import { fetchTasks } from "@/lib/tasks/queries";
 import { check } from "@/lib/org/queries";
+import { fetchChecklists } from "@/lib/onboarding/queries";
 import { fetchPersonAssignments } from "@/lib/people-queries";
 import { personName } from "@/lib/people";
 import { createClient } from "@/lib/supabase/server";
+import { removeChecklist } from "../../onboarding/actions";
 
 export const metadata: Metadata = { title: "Profile" };
 
@@ -42,6 +46,9 @@ export default async function PersonPage({ params }: PageProps<"/people/[id]">) 
 
   const isMe = person.id === member.person.id;
   const name = personName(person);
+  const managesOnboarding = can(member, "manage_onboarding");
+  // Checklists are private to the person and onboarding managers (RLS).
+  const checklists = isMe || managesOnboarding ? await fetchChecklists(supabase, person.id) : [];
 
   return (
     <div className="space-y-8">
@@ -119,6 +126,51 @@ export default async function PersonPage({ params }: PageProps<"/people/[id]">) 
           ) : null}
         </section>
       </div>
+
+      {isMe || managesOnboarding ? (
+        <section aria-labelledby="onboarding-h" className="space-y-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="onboarding-h" className="font-semibold">
+              Onboarding
+            </h2>
+            {managesOnboarding && !person.removed_at ? (
+              <Link
+                href={`/onboarding/assign?person=${person.id}&back=${encodeURIComponent(`/people/${person.id}`)}`}
+                className="text-sm underline-offset-4 hover:underline"
+              >
+                Assign checklists
+              </Link>
+            ) : null}
+          </div>
+          {checklists.length ? (
+            <div className="space-y-4">
+              {checklists.map((c) => (
+                <ChecklistView
+                  key={c.id}
+                  title={c.title}
+                  steps={c.items}
+                  canTick
+                  headingLevel={3}
+                  footer={
+                    managesOnboarding ? (
+                      <ActionForm
+                        action={removeChecklist.bind(null, c.id, person.id)}
+                        confirm={`Remove “${c.title}” from ${name}? Their progress is lost.`}
+                      >
+                        <SubmitButton variant="link" size="sm" className="h-auto px-0 text-xs text-muted-foreground" pendingText="Removing…">
+                          Remove checklist
+                        </SubmitButton>
+                      </ActionForm>
+                    ) : null
+                  }
+                />
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">No onboarding checklists.</p>
+          )}
+        </section>
+      ) : null}
 
       <section aria-labelledby="tasks-h" className="space-y-3">
         <div className="flex items-baseline justify-between gap-2">

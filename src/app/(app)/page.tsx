@@ -4,6 +4,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getMember } from "@/lib/auth/session";
 import { flattenPositions } from "@/lib/org/tree";
 import { fetchOrg } from "@/lib/org/queries";
+import { ProgressBar } from "@/components/tasks/task-bits";
+import { checklistProgress } from "@/lib/onboarding/meta";
+import { fetchChecklists } from "@/lib/onboarding/queries";
 import { fetchPersonAssignments } from "@/lib/people-queries";
 import { personName } from "@/lib/people";
 import { createClient } from "@/lib/supabase/server";
@@ -15,11 +18,13 @@ import { fetchTasks } from "@/lib/tasks/queries";
 export default async function DashboardPage() {
   const member = await getMember();
   const supabase = await createClient();
-  const [mine, org, myTasks] = await Promise.all([
+  const [mine, org, myTasks, checklists] = await Promise.all([
     fetchPersonAssignments(supabase, member.person.id),
     fetchOrg(supabase),
     fetchTasks(supabase, { ...parseTaskFilter({}), mine: true }, member.person.id, []),
+    fetchChecklists(supabase, member.person.id),
   ]);
+  const openChecklists = checklists.filter((c) => !c.completed_at);
   const openCount = flattenPositions(org.tree).filter((p) => p.isOpen).length;
   const current = [...mine.primary, ...mine.secondary];
 
@@ -36,6 +41,35 @@ export default async function DashboardPage() {
             You don&apos;t have a primary position. Ask your team lead or a board member to assign you.
           </AlertDescription>
         </Alert>
+      ) : null}
+
+      {openChecklists.length ? (
+        <section aria-labelledby="my-onboarding-h" className="space-y-3 rounded-lg border p-4">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 id="my-onboarding-h" className="text-lg font-semibold">
+              My Onboarding
+            </h2>
+            <Link href="/onboarding" className="text-sm underline-offset-4 hover:underline">
+              Open checklist
+            </Link>
+          </div>
+          <ul className="space-y-3">
+            {openChecklists.map((c) => {
+              const p = checklistProgress(c.items);
+              return (
+                <li key={c.id} className="space-y-1">
+                  <p className="flex justify-between gap-2 text-sm">
+                    <span className="font-medium">{c.title}</span>
+                    <span className="text-muted-foreground tabular-nums">
+                      {p.done}/{p.total}
+                    </span>
+                  </p>
+                  <ProgressBar value={p.percent} label={`${c.title} progress`} />
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       ) : null}
 
       <section aria-labelledby="my-tasks-h" className="space-y-3">
@@ -94,6 +128,11 @@ export default async function DashboardPage() {
             <p>
               <Link href="/people" className="underline underline-offset-4">
                 People Directory
+              </Link>
+            </p>
+            <p>
+              <Link href="/onboarding" className="underline underline-offset-4">
+                Onboarding
               </Link>
             </p>
           </CardContent>

@@ -249,6 +249,23 @@ export const recordMovementSchema = z.object({
   note: optionalText(1000),
 });
 
+// ---------------------------------------------------------------------------
+// Onboarding (phase 3)
+// ---------------------------------------------------------------------------
+
+export const onboardingTemplateSchema = z.object({
+  title: requiredText(200),
+  description: optionalText(5000),
+  unit_id: optionalId,
+  position_id: optionalId,
+});
+
+export const onboardingStepSchema = z.object({
+  title: requiredText(300),
+  description: optionalText(5000),
+  link_url: optionalHttps,
+});
+
 export const newMemberSchema = z.object({
   email: z
     .string()

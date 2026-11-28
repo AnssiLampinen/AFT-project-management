@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { dbMessage, fail, formObject, zodMessage, type ActionState } from "@/lib/actions";
 import { can, getMember } from "@/lib/auth/session";
+import { onboardingRedirect } from "@/lib/onboarding/redirect";
 import { parseOpenParam } from "@/lib/org/chart";
 import { slugify, uniqueSlug } from "@/lib/org/slug";
 import { uuid } from "@/lib/schemas";
@@ -255,5 +256,14 @@ export async function quickAssign(
   if (error) return fail(dbMessage(error));
   schedulePush();
   revalidatePath("/", "layout");
+  const chain = parseOpenParam(open).join(",");
+  const next = await onboardingRedirect(
+    supabase,
+    parsed.data.person_id,
+    parsed.data.kind,
+    can(member, "manage_onboarding"),
+    chain ? `/org?open=${chain}` : "/org",
+  );
+  if (next) redirect(next);
   backTo(open);
 }

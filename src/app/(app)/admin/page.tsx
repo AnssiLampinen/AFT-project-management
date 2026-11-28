@@ -8,6 +8,7 @@ export const metadata: Metadata = { title: "Admin" };
 export default async function AdminPage() {
   const member = await getMember();
   const isAdmin = can(member, "admin");
+  const managesOnboarding = can(member, "manage_onboarding");
 
   return (
     <div className="grid gap-4 sm:grid-cols-2">
@@ -31,6 +32,19 @@ export default async function AdminPage() {
           </CardHeader>
         </Card>
       </Link>
+      {managesOnboarding ? (
+        <Link
+          href="/onboarding/templates"
+          className="rounded-xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        >
+          <Card className="h-full transition-colors hover:bg-muted/50">
+            <CardHeader>
+              <CardTitle>Onboarding Templates</CardTitle>
+              <CardDescription>Step lists for new members, assigned per team or position.</CardDescription>
+            </CardHeader>
+          </Card>
+        </Link>
+      ) : null}
     </div>
   );
 }
