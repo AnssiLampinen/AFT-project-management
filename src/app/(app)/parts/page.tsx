@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import { NativeSelect } from "@/components/native-select";
 import { PartList } from "@/components/parts/part-bits";
+import { PartsTabs } from "@/components/parts/parts-tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -55,6 +56,8 @@ export default async function PartsPage({ searchParams }: PageProps<"/parts">) {
           </Link>
         </Button>
       </div>
+
+      <PartsTabs active="requests" />
 
       <nav aria-label="Part request scope" className="flex gap-1 rounded-lg bg-muted p-1 sm:w-fit">
         {SCOPES.map(({ scope, label }) => (

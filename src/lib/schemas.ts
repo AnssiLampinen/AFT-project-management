@@ -203,6 +203,52 @@ export const partStatusSchema = z.enum(E.part_status);
 export const taskPartSchema = z.object({ part_request_id: uuid });
 export const partTaskSchema = z.object({ task_id: uuid });
 
+// ---------------------------------------------------------------------------
+// Inventory (phase 2)
+// ---------------------------------------------------------------------------
+
+/** Optional amount >= 0 ("2,5" accepted). */
+const optionalAmount = z
+  .string()
+  .trim()
+  .optional()
+  .transform((v) => (v ? Number(v.replace(",", ".")) : null))
+  .pipe(z.number({ error: "use a number" }).min(0).max(1_000_000).nullable());
+
+const optionalHttps = z
+  .string()
+  .trim()
+  .max(2000)
+  .optional()
+  .transform((v) => (v ? v : null))
+  .pipe(z.url({ protocol: /^https$/, error: "use an https:// link" }).nullable());
+
+export const inventoryItemSchema = z.object({
+  name: requiredText(200),
+  description: optionalText(5000),
+  category: optionalText(100),
+  unit_id: optionalId,
+  location: optionalText(200),
+  uom: z.string().trim().min(1, "required").max(20).default("pcs"),
+  min_quantity: optionalAmount,
+  link_url: optionalHttps,
+});
+
+export const newInventoryItemSchema = inventoryItemSchema.and(
+  z.object({ initial_quantity: optionalAmount, part_request_id: optionalId }),
+);
+
+export const recordMovementSchema = z.object({
+  action: z.enum(["used", "borrowed", "returned", "received", "lost", "count"]),
+  amount: z
+    .string()
+    .trim()
+    .transform((v) => Number(v.replace(",", ".")))
+    .pipe(z.number({ error: "use a number" }).min(0).max(1_000_000)),
+  task_id: optionalId,
+  note: optionalText(1000),
+});
+
 export const newMemberSchema = z.object({
   email: z
     .string()

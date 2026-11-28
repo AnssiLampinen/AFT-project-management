@@ -16,8 +16,12 @@ const ITEMS = [
 
 const ADMIN_ITEM = { href: "/admin", label: "Admin", icon: Shield } as const;
 
+// Sections that live under another nav item.
+const ALIASES: Record<string, string[]> = { "/parts": ["/inventory"] };
+
 function isActive(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+  if (href === "/") return pathname === "/";
+  return [href, ...(ALIASES[href] ?? [])].some((h) => pathname === h || pathname.startsWith(`${h}/`));
 }
 
 /** Top nav on desktop, fixed bottom tab bar on phones. */

@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Check, ExternalLink, X } from "lucide-react";
+import { ArrowLeft, Check, ExternalLink, PackagePlus, X } from "lucide-react";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { NativeSelect } from "@/components/native-select";
 import { NeededBy, PartStatusPill } from "@/components/parts/part-bits";
 import { PartFields } from "@/components/parts/part-fields";
 import { PersonAvatar } from "@/components/person-avatar";
 import { StatusPill } from "@/components/tasks/task-bits";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { can, getMember } from "@/lib/auth/session";
@@ -47,7 +48,7 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
   if (!uuid.safeParse(id).success) notFound();
 
   const supabase = await createClient();
-  const [member, part, links, tasks] = await Promise.all([
+  const [member, part, links, tasks, stock] = await Promise.all([
     getMember(),
     supabase
       .from("part_requests")
@@ -59,6 +60,12 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
     supabase
       .from("task_parts")
       .select("id, task:tasks(id, title, status)")
+      .eq("part_request_id", id)
+      .order("created_at")
+      .then(check),
+    supabase
+      .from("inventory_items")
+      .select("id, name, quantity, uom")
       .eq("part_request_id", id)
       .order("created_at")
       .then(check),
@@ -221,6 +228,40 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
                   Save Sourcing
                 </SubmitButton>
               </ActionForm>
+            </section>
+          ) : null}
+
+          {part.status === "received" || stock.length ? (
+            <section aria-labelledby="stock-h" className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="stock-h" className="text-lg font-semibold">
+                  Inventory
+                </h2>
+                {part.status === "received" ? (
+                  <Button asChild variant="outline" size="sm">
+                    <Link href={`/inventory/new?part=${part.id}`}>
+                      <PackagePlus aria-hidden="true" />
+                      Add to Inventory
+                    </Link>
+                  </Button>
+                ) : null}
+              </div>
+              {stock.length ? (
+                <ul className="space-y-2 text-sm">
+                  {stock.map((s) => (
+                    <li key={s.id} className="flex items-center gap-2">
+                      <Link href={`/inventory/${s.id}`} className="min-w-0 truncate font-medium hover:underline">
+                        {s.name}
+                      </Link>
+                      <span className="ml-auto shrink-0 text-muted-foreground tabular-nums">
+                        {formatQuantity(s.quantity)} {s.uom} in stock
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-muted-foreground">Received, not in inventory yet.</p>
+              )}
             </section>
           ) : null}
 
