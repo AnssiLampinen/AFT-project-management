@@ -218,6 +218,7 @@ export type Database = {
           contract_id: string
           created_at: string
           id: string
+          inventory_item_id: string | null
           name: string
           notes: string | null
           quantity: number
@@ -229,6 +230,7 @@ export type Database = {
           contract_id: string
           created_at?: string
           id?: string
+          inventory_item_id?: string | null
           name: string
           notes?: string | null
           quantity?: number
@@ -240,6 +242,7 @@ export type Database = {
           contract_id?: string
           created_at?: string
           id?: string
+          inventory_item_id?: string | null
           name?: string
           notes?: string | null
           quantity?: number
@@ -253,6 +256,13 @@ export type Database = {
             columns: ["contract_id"]
             isOneToOne: false
             referencedRelation: "contracts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contract_items_inventory_item_id_fkey"
+            columns: ["inventory_item_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_items"
             referencedColumns: ["id"]
           },
         ]
@@ -1683,6 +1693,13 @@ export type Database = {
         Returns: boolean
       }
       hook_before_user_created: { Args: { event: Json }; Returns: Json }
+      inventory_item_partners: {
+        Args: { p_item_id: string }
+        Returns: {
+          company_id: string
+          company_name: string
+        }[]
+      }
       is_allowed_email: { Args: { email: string }; Returns: boolean }
       is_board: { Args: never; Returns: boolean }
       is_board_member: { Args: never; Returns: boolean }

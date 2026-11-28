@@ -35,6 +35,7 @@ import {
 import {
   fetchCompany,
   fetchCompanyPrivate,
+  fetchInventoryOptions,
   fetchObligations,
   fetchTierMap,
   partnerAccess,
@@ -119,7 +120,7 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
   const today = todayIso();
   const season = seasonOf(today);
 
-  const [company, priv, tiers, parts, people, myObligations] = await Promise.all([
+  const [company, priv, tiers, parts, people, myObligations, inventory] = await Promise.all([
     fetchCompany(supabase, id),
     canSee ? fetchCompanyPrivate(supabase, id) : null,
     fetchTierMap(supabase),
@@ -133,6 +134,7 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
     canEdit ? fetchActivePeople(supabase) : [],
     // Someone responsible for an obligation but outside the partnership team still sees theirs.
     canSee ? [] : fetchObligations(supabase, { responsibleId: member.person.id, openOnly: false }),
+    canEdit ? fetchInventoryOptions(supabase) : [],
   ]);
   const mine = sortObligations(myObligations.filter((o) => o.contract?.company?.id === id));
   if (!company) notFound();
@@ -284,7 +286,7 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
                   >
                     <ContractSummary contract={c} />
                     {c.notes ? <p className="text-sm whitespace-pre-wrap break-words text-muted-foreground">{c.notes}</p> : null}
-                    <ContractItems companyId={id} contractId={c.id} items={c.items} canEdit={canEdit} />
+                    <ContractItems companyId={id} contractId={c.id} items={c.items} canEdit={canEdit} inventory={inventory} />
                     <div className="space-y-2">
                       <h3 className="text-sm font-medium">
                         What we owe{" "}

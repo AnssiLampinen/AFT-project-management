@@ -242,6 +242,7 @@ Partnerships work: finding partners, keeping in touch, contracts per season, and
 
 **contract_items** (private, like contracts) — what an in-kind partner gives
 - `contract_id`, `name`, `unit_price_eur` (estimate), `quantity`, `total_eur` (generated: unit price × quantity), `notes`
+- `inventory_item_id`: optional link to the inventory item it went into, set by partnership editors (link only; stock is recorded in inventory as usual). The contract item shows the linked item and its stock; the inventory item shows "In kind from <partner>" to all members via `inventory_item_partners(item_id)` (signed/ended contracts only, company name only, no prices).
 
 **obligations** (private + responsible person) — what we owe the partner
 - `contract_id`, `title` (e.g. "logo on car", "reveal invitation", "recruiting post"), `description`

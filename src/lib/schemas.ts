@@ -369,4 +369,5 @@ export const contractItemSchema = z.object({
   unit_price_eur: eurOrZero,
   quantity: quantitySchema,
   notes: optionalText(2000),
+  inventory_item_id: optionalId,
 });

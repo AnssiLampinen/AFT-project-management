@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarClock, Check, ExternalLink, RotateCcw } from "lucide-react";
+import { Boxes, CalendarClock, Check, ExternalLink, RotateCcw } from "lucide-react";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { NativeSelect } from "@/components/native-select";
 import { Input } from "@/components/ui/input";
@@ -351,11 +351,22 @@ export type ContractItemView = {
   quantity: number;
   total_eur: number | null;
   notes: string | null;
+  inventory: { id: string; name: string; quantity: number; uom: string } | null;
 };
+
+type InventoryChoice = { id: string; name: string; uom: string; location: string | null };
 
 const qty = new Intl.NumberFormat("en-FI", { maximumFractionDigits: 3 });
 
-function ItemFields({ idPrefix, values = {} }: { idPrefix: string; values?: Partial<ContractItemView> }) {
+function ItemFields({
+  idPrefix,
+  inventory,
+  values = {},
+}: {
+  idPrefix: string;
+  inventory: InventoryChoice[];
+  values?: Partial<ContractItemView>;
+}) {
   return (
     <div className="grid gap-3 sm:grid-cols-4">
       <div className="space-y-1.5 sm:col-span-2">
@@ -392,7 +403,19 @@ function ItemFields({ idPrefix, values = {} }: { idPrefix: string; values?: Part
           autoComplete="off"
         />
       </div>
-      <div className="space-y-1.5 sm:col-span-4">
+      <div className="space-y-1.5 sm:col-span-2">
+        <Label htmlFor={`${idPrefix}-inventory`}>Inventory item (optional)</Label>
+        <NativeSelect id={`${idPrefix}-inventory`} name="inventory_item_id" defaultValue={values.inventory?.id ?? ""}>
+          <option value="">Not in inventory</option>
+          {inventory.map((i) => (
+            <option key={i.id} value={i.id}>
+              {i.name}
+              {i.location ? ` · ${i.location}` : ""}
+            </option>
+          ))}
+        </NativeSelect>
+      </div>
+      <div className="space-y-1.5 sm:col-span-2">
         <Label htmlFor={`${idPrefix}-notes`}>Notes (optional)</Label>
         <Input id={`${idPrefix}-notes`} name="notes" maxLength={2000} defaultValue={values.notes ?? ""} autoComplete="off" />
       </div>
@@ -406,11 +429,14 @@ export function ContractItems({
   contractId,
   items,
   canEdit,
+  inventory = [],
 }: {
   companyId: string;
   contractId: string;
   items: ContractItemView[];
   canEdit: boolean;
+  /** Inventory items editors can link to. */
+  inventory?: InventoryChoice[];
 }) {
   if (!items.length && !canEdit) return null;
   const total = Math.round(items.reduce((sum, i) => sum + (i.total_eur ?? 0), 0) * 100) / 100;
@@ -435,13 +461,26 @@ export function ContractItems({
                 </div>
                 <span className="shrink-0 text-sm font-medium tabular-nums">{formatEur(i.total_eur ?? 0)}</span>
               </div>
+              {i.inventory ? (
+                <Link
+                  href={`/inventory/${i.inventory.id}`}
+                  className="inline-flex max-w-full items-center gap-1 text-xs text-primary underline-offset-4 hover:underline"
+                >
+                  <Boxes aria-hidden="true" className="size-3.5 shrink-0" />
+                  <span className="truncate">
+                    In inventory: {i.inventory.name} · {qty.format(i.inventory.quantity)} {i.inventory.uom} in stock
+                  </span>
+                </Link>
+              ) : (
+                <p className="text-xs text-muted-foreground">Not linked to inventory</p>
+              )}
               {i.notes ? <p className="text-xs break-words text-muted-foreground">{i.notes}</p> : null}
               {canEdit ? (
                 <details>
                   <summary className="cursor-pointer text-xs text-muted-foreground select-none">Edit</summary>
                   <div className="mt-2 space-y-3">
                     <ActionForm action={updateContractItem.bind(null, companyId, i.id)} className="space-y-3">
-                      <ItemFields idPrefix={`item-${i.id}`} values={i} />
+                      <ItemFields idPrefix={`item-${i.id}`} inventory={inventory} values={i} />
                       <SubmitButton variant="outline" size="sm">
                         Save
                       </SubmitButton>
@@ -468,7 +507,14 @@ export function ContractItems({
         <details>
           <summary className="cursor-pointer text-sm text-muted-foreground select-none">Add item</summary>
           <ActionForm action={addContractItem.bind(null, companyId, contractId)} className="mt-2 space-y-3" resetOnSuccess>
-            <ItemFields idPrefix={`new-item-${contractId}`} />
+            <ItemFields idPrefix={`new-item-${contractId}`} inventory={inventory} />
+            <p className="text-xs text-muted-foreground">
+              Not in inventory yet?{" "}
+              <Link href="/inventory/new" className="underline underline-offset-4">
+                Add it to inventory
+              </Link>{" "}
+              first, then link it here.
+            </p>
             <SubmitButton size="sm" pendingText="Adding…">
               Add Item
             </SubmitButton>

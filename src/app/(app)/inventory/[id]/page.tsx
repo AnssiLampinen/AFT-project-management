@@ -41,7 +41,7 @@ export default async function ItemPage({ params }: PageProps<"/inventory/[id]">)
   if (!uuid.safeParse(id).success) notFound();
 
   const supabase = await createClient();
-  const [member, item, movements, openTasks] = await Promise.all([
+  const [member, item, movements, openTasks, partners] = await Promise.all([
     getMember(),
     supabase
       .from("inventory_items")
@@ -66,6 +66,8 @@ export default async function ItemPage({ params }: PageProps<"/inventory/[id]">)
       .order("title")
       .limit(500)
       .then(check),
+    // Partners this came from in kind (company only; prices stay private).
+    supabase.rpc("inventory_item_partners", { p_item_id: id }).then(check),
   ]);
   if (!item) notFound();
 
@@ -267,6 +269,21 @@ export default async function ItemPage({ params }: PageProps<"/inventory/[id]">)
                     <Link href={`/parts/${item.part.id}`} className="hover:underline">
                       {item.part.name}
                     </Link>
+                  </dd>
+                </>
+              ) : null}
+              {partners.length ? (
+                <>
+                  <dt className="text-muted-foreground">In kind from</dt>
+                  <dd className="min-w-0">
+                    {partners.map((p, i) => (
+                      <span key={p.company_id}>
+                        {i > 0 ? ", " : null}
+                        <Link href={`/partners/${p.company_id}`} className="hover:underline">
+                          {p.company_name}
+                        </Link>
+                      </span>
+                    ))}
                   </dd>
                 </>
               ) : null}

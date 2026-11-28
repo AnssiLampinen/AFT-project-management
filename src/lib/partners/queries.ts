@@ -138,7 +138,8 @@ export async function fetchCompanyPrivate(supabase: Client, id: string) {
       .from("contracts")
       .select(
         `id, season_start_year, tier, status, start_on, end_on, cash_value_eur, in_kind_value_eur, drive_url, notes,
-         items:contract_items(id, name, unit_price_eur, quantity, total_eur, notes, created_at),
+         items:contract_items(id, name, unit_price_eur, quantity, total_eur, notes, created_at,
+           inventory:inventory_items(id, name, quantity, uom)),
          obligations(id, title, description, due_on, status, done_at,
            responsible:people!obligations_responsible_id_fkey(${PERSON_COLUMNS}))`,
       )
@@ -166,3 +167,9 @@ export function fetchObligations(supabase: Client, options: { responsibleId?: st
     .then(check);
 }
 export type ObligationRow = Awaited<ReturnType<typeof fetchObligations>>[number];
+
+/** Inventory items to link in-kind contract items to (editors). */
+export function fetchInventoryOptions(supabase: Client) {
+  return supabase.from("inventory_items").select("id, name, uom, location").order("name").limit(2000).then(check);
+}
+export type InventoryOption = Awaited<ReturnType<typeof fetchInventoryOptions>>[number];
