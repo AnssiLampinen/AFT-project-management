@@ -19,6 +19,13 @@ export function OrgChart({
   /** Set for members who can change the org: shows a + at the end of each row. */
   manage?: { boardUnitId: string | null } | null;
 }) {
+  // Current view, so the assign page can return to it.
+  const openChain = rows.flatMap((r) => (r.openSlug ? [r.openSlug] : [])).join(",");
+  const assignHref = (positionId: string) => {
+    const params = new URLSearchParams({ position: positionId });
+    if (openChain) params.set("open", openChain);
+    return `/org/assign?${params.toString()}`;
+  };
   return (
     <div className="space-y-4">
       {rows.map((row, level) => (
@@ -55,7 +62,13 @@ export function OrgChart({
               const people: (Holder | null)[] = card.holders.length ? card.holders : [null];
               return people.map((holder) => (
                 <li key={`${card.position.id}-${holder?.assignmentId ?? "open"}`} className="snap-start">
-                  <PersonCard card={card} holder={holder} href={href} open={open} />
+                  <PersonCard
+                    card={card}
+                    holder={holder}
+                    href={href}
+                    open={open}
+                    assignHref={manage && !holder ? assignHref(card.position.id) : null}
+                  />
                 </li>
               ));
             })}
@@ -117,24 +130,41 @@ function PersonCard({
   holder,
   href,
   open,
+  assignHref,
 }: {
   card: ChartCard;
   holder: Holder | null;
   href: string | null;
   open: boolean;
+  /** For org managers on a vacant card: the avatar becomes a + that assigns someone. */
+  assignHref: string | null;
 }) {
   const vacant = holder === null;
-  const className = cn(
-    cardBase,
-    vacant && "border-dashed border-primary/60 bg-primary/5",
-    open && "border-primary ring-2 ring-primary/30",
-    (href || holder) && interactive,
-  );
+  const name = holder ? personName(holder.person) : "Open position";
+  // Lead cards toggle their team; other filled cards open the person's profile.
+  const mainHref = href ?? (holder ? `/people/${holder.person.id}` : null);
 
-  const body = (
-    <>
+  return (
+    <div
+      className={cn(
+        cardBase,
+        vacant && "border-dashed border-primary/60 bg-primary/5",
+        open && "border-primary ring-2 ring-primary/30",
+        mainHref && "transition-colors hover:bg-muted has-[a[data-main]:focus-visible]:ring-3 has-[a[data-main]:focus-visible]:ring-ring/50",
+      )}
+    >
       {holder ? (
         <PersonAvatar person={holder.person} size="lg" className="size-16" />
+      ) : assignHref ? (
+        // Sits above the card's stretched link so both stay clickable.
+        <Link
+          href={assignHref}
+          aria-label={`Assign someone as ${card.position.title}`}
+          title="Assign someone"
+          className="relative z-10 flex size-16 items-center justify-center rounded-full border-2 border-dashed border-primary/60 bg-background text-primary transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        >
+          <Plus aria-hidden="true" className="size-7" />
+        </Link>
       ) : (
         <span
           aria-hidden="true"
@@ -144,7 +174,24 @@ function PersonCard({
         </span>
       )}
       <span className="line-clamp-2 min-h-10 text-sm leading-5 font-semibold break-words">
-        {holder ? personName(holder.person) : "Open position"}
+        {mainHref ? (
+          <Link
+            href={mainHref}
+            data-main=""
+            scroll={href ? false : undefined}
+            aria-expanded={href ? open : undefined}
+            aria-label={
+              href
+                ? `${name}, ${card.position.title}. ${open ? "Hide" : "Show"} ${card.leads?.unit.name ?? "team"}`
+                : undefined
+            }
+            className="outline-none after:absolute after:inset-0 after:rounded-xl"
+          >
+            {name}
+          </Link>
+        ) : (
+          name
+        )}
       </span>
       <span className="line-clamp-3 text-xs leading-4 break-words text-muted-foreground">
         {card.position.title}
@@ -162,31 +209,8 @@ function PersonCard({
           <ChevronDown aria-hidden="true" className={cn("size-3", open && "rotate-180")} />
         </span>
       ) : null}
-    </>
+    </div>
   );
-
-  // Lead cards toggle their team; other filled cards open the person's profile.
-  if (href) {
-    return (
-      <Link
-        href={href}
-        scroll={false}
-        aria-expanded={open}
-        aria-label={`${holder ? personName(holder.person) : "Open position"}, ${card.position.title}. ${open ? "Hide" : "Show"} ${card.leads?.unit.name ?? "team"}`}
-        className={className}
-      >
-        {body}
-      </Link>
-    );
-  }
-  if (holder) {
-    return (
-      <Link href={`/people/${holder.person.id}`} className={className}>
-        {body}
-      </Link>
-    );
-  }
-  return <div className={className}>{body}</div>;
 }
 
 /** Small + at the end of a row: add a position or subteam to the team this row shows. */

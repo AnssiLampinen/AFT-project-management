@@ -178,3 +178,29 @@ export async function quickCreateLeadTeam(
   if (linkError) return fail(`Team created, but linking it to the position failed: ${dbMessage(linkError)}`);
   backTo([...parseOpenParam(open), slug].join(","));
 }
+
+const quickAssignSchema = z.object({
+  person_id: uuid,
+  kind: z.enum(["primary", "secondary"]),
+  started_on: z.iso.date(),
+});
+
+/** Assign a member to a position from the org chart, then return to the same view. */
+export async function quickAssign(
+  positionId: string,
+  open: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const member = await getMember();
+  if (!can(member, "manage_org")) return denied;
+  const parsed = quickAssignSchema.safeParse(formObject(formData));
+  if (!uuid.safeParse(positionId).success) return fail("Invalid position.");
+  if (!parsed.success) return fail(zodMessage(parsed.error));
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("assignments").insert({ ...parsed.data, position_id: positionId });
+  if (error) return fail(dbMessage(error));
+  revalidatePath("/", "layout");
+  backTo(open);
+}
