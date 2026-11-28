@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { displayHost, filterPipeline, parsePipelineFilter, pipelineFilterQuery, seasonLabel, seasonOf } from "./meta";
+import { seasonChoices, sortObligations, displayHost, filterPipeline, parsePipelineFilter, pipelineFilterQuery, seasonLabel, seasonOf } from "./meta";
 
 describe("seasons", () => {
   it("starts in September", () => {
@@ -53,5 +53,19 @@ describe("pipeline filter", () => {
     expect(names({ ...base, scope: "mine" })).toEqual(["Alpha Oy"]);
     expect(names({ ...base, scope: "follow-up" })).toEqual(["Alpha Oy"]);
     expect(names({ ...base, q: "gam" })).toEqual(["Gamma"]);
+  });
+});
+
+describe("obligations", () => {
+  it("offers seasons around the current one", () => expect(seasonChoices(2026)).toEqual([2025, 2026, 2027, 2028]));
+  it("sorts open by due date, then closed newest first", () => {
+    const rows = [
+      { id: "done-old", status: "done" as const, due_on: null, done_at: "2026-10-01T00:00:00Z" },
+      { id: "undated", status: "todo" as const, due_on: null, done_at: null },
+      { id: "late", status: "todo" as const, due_on: "2026-12-20", done_at: null },
+      { id: "soon", status: "todo" as const, due_on: "2026-12-01", done_at: null },
+      { id: "done-new", status: "done" as const, due_on: null, done_at: "2026-11-01T00:00:00Z" },
+    ];
+    expect(sortObligations(rows).map((r) => r.id)).toEqual(["soon", "late", "undated", "done-new", "done-old"]);
   });
 });

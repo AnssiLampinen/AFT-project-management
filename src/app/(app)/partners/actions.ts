@@ -9,8 +9,11 @@ import {
   companyOwnerSchema,
   companyProfileSchema,
   companySchema,
+  contractSchema,
   interactionSchema,
   newCompanySchema,
+  obligationSchema,
+  obligationStatusSchema,
   uuid,
 } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/server";
@@ -24,7 +27,8 @@ const denied = fail("You don't have permission to change this partner.");
 const duplicateName = "A company with that name already exists.";
 
 function refresh(companyId?: string) {
-  revalidatePath("/partners");
+  revalidatePath("/partners", "layout");
+  revalidatePath("/");
   if (companyId) revalidatePath(`/partners/${companyId}`);
 }
 
@@ -227,4 +231,131 @@ export async function clearFollowUp(companyId: string): Promise<ActionState> {
   if (!data.length) return denied;
   refresh(companyId);
   return ok("Follow-up cleared.");
+}
+
+// ---------------------------------------------------------------------------
+// Contracts (editors)
+// ---------------------------------------------------------------------------
+
+export async function addContract(companyId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  await getMember();
+  const parsed = contractSchema.safeParse(formObject(formData));
+  if (!uuid.safeParse(companyId).success) return badId;
+  if (!parsed.success) return fail(zodMessage(parsed.error));
+  const supabase = await createClient();
+  const { error } = await supabase.from("contracts").insert({ ...parsed.data, company_id: companyId });
+  if (error) return fail(dbMessage(error));
+  refresh(companyId);
+  return ok("Contract added.");
+}
+
+export async function updateContract(
+  companyId: string,
+  contractId: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  await getMember();
+  const parsed = contractSchema.safeParse(formObject(formData));
+  if (!uuid.safeParse(companyId).success || !uuid.safeParse(contractId).success) return badId;
+  if (!parsed.success) return fail(zodMessage(parsed.error));
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("contracts")
+    .update(parsed.data)
+    .eq("id", contractId)
+    .eq("company_id", companyId)
+    .select("id");
+  if (error) return fail(dbMessage(error));
+  if (!data.length) return denied;
+  refresh(companyId);
+  return ok("Contract saved.");
+}
+
+export async function deleteContract(companyId: string, contractId: string): Promise<ActionState> {
+  await getMember();
+  if (!uuid.safeParse(companyId).success || !uuid.safeParse(contractId).success) return badId;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("contracts")
+    .delete()
+    .eq("id", contractId)
+    .eq("company_id", companyId)
+    .select("id");
+  if (error) return fail(dbMessage(error));
+  if (!data.length) return denied;
+  refresh(companyId);
+  return ok("Contract deleted.");
+}
+
+// ---------------------------------------------------------------------------
+// Obligations: editors manage them; the responsible person may change the status
+// (obligations_guard in the database).
+// ---------------------------------------------------------------------------
+
+export async function addObligation(
+  companyId: string,
+  contractId: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  await getMember();
+  const parsed = obligationSchema.safeParse(formObject(formData));
+  if (!uuid.safeParse(companyId).success || !uuid.safeParse(contractId).success) return badId;
+  if (!parsed.success) return fail(zodMessage(parsed.error));
+  const supabase = await createClient();
+  const { error } = await supabase.from("obligations").insert({ ...parsed.data, contract_id: contractId });
+  if (error) return fail(dbMessage(error));
+  refresh(companyId);
+  return ok("Obligation added.");
+}
+
+export async function updateObligation(
+  companyId: string,
+  obligationId: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  await getMember();
+  const parsed = obligationSchema.safeParse(formObject(formData));
+  if (!uuid.safeParse(companyId).success || !uuid.safeParse(obligationId).success) return badId;
+  if (!parsed.success) return fail(zodMessage(parsed.error));
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("obligations").update(parsed.data).eq("id", obligationId).select("id");
+  if (error) return fail(dbMessage(error));
+  if (!data.length) return denied;
+  refresh(companyId);
+  return ok("Obligation saved.");
+}
+
+/** Done / reopen / cancel. Allowed for editors and the responsible person. */
+export async function setObligationStatus(
+  companyId: string,
+  obligationId: string,
+  status: string,
+): Promise<ActionState> {
+  await getMember();
+  const parsed = obligationStatusSchema.safeParse(status);
+  if (!uuid.safeParse(companyId).success || !uuid.safeParse(obligationId).success || !parsed.success) return badId;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("obligations")
+    .update({ status: parsed.data })
+    .eq("id", obligationId)
+    .select("id");
+  if (error) return fail(dbMessage(error));
+  if (!data.length) return fail("Only the responsible person or the partnership owners can update this.");
+  refresh(companyId);
+  return ok(parsed.data === "done" ? "Marked done." : parsed.data === "todo" ? "Reopened." : "Cancelled.");
+}
+
+export async function deleteObligation(companyId: string, obligationId: string): Promise<ActionState> {
+  await getMember();
+  if (!uuid.safeParse(companyId).success || !uuid.safeParse(obligationId).success) return badId;
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("obligations").delete().eq("id", obligationId).select("id");
+  if (error) return fail(dbMessage(error));
+  if (!data.length) return denied;
+  refresh(companyId);
+  return ok("Obligation removed.");
 }

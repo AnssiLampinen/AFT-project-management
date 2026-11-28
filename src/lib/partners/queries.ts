@@ -112,7 +112,7 @@ export async function fetchCompany(supabase: Client, id: string) {
 
 /** Private part of a company page (null when RLS hides it). */
 export async function fetchCompanyPrivate(supabase: Client, id: string) {
-  const [profile, contacts, interactions] = await Promise.all([
+  const [profile, contacts, interactions, contracts] = await Promise.all([
     supabase
       .from("company_profiles")
       .select("status, drive_folder_url, notes, next_follow_up_on, updated_at")
@@ -134,6 +134,33 @@ export async function fetchCompanyPrivate(supabase: Client, id: string) {
       .order("created_at", { ascending: false })
       .limit(200)
       .then(check),
+    supabase
+      .from("contracts")
+      .select(
+        `id, season_start_year, tier, status, start_on, end_on, cash_value_eur, in_kind_value_eur, drive_url, notes,
+         obligations(id, title, description, due_on, status, done_at,
+           responsible:people!obligations_responsible_id_fkey(${PERSON_COLUMNS}))`,
+      )
+      .eq("company_id", id)
+      .order("season_start_year", { ascending: false })
+      .order("created_at", { ascending: false })
+      .then(check),
   ]);
-  return profile ? { profile, contacts, interactions } : null;
+  return profile ? { profile, contacts, interactions, contracts } : null;
 }
+
+/** Obligations the member can see (RLS: partnership team, or their own), with company. */
+export function fetchObligations(supabase: Client, options: { responsibleId?: string; openOnly: boolean }) {
+  let q = supabase.from("obligations").select(
+    `id, title, description, due_on, status, done_at,
+     responsible:people!obligations_responsible_id_fkey(${PERSON_COLUMNS}),
+     contract:contracts(id, season_start_year, company:companies(id, name, logo_url))`,
+  );
+  if (options.responsibleId) q = q.eq("responsible_id", options.responsibleId);
+  if (options.openOnly) q = q.eq("status", "todo");
+  return q
+    .order("due_on", { ascending: true, nullsFirst: false })
+    .limit(500)
+    .then(check);
+}
+export type ObligationRow = Awaited<ReturnType<typeof fetchObligations>>[number];

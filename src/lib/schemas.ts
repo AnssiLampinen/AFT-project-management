@@ -327,3 +327,32 @@ export const interactionSchema = z.object({
 });
 
 export const companyOwnerSchema = z.object({ person_id: uuid });
+
+/** Euro amount that defaults to 0 when left empty. */
+const eurOrZero = optionalEur.transform((v) => v ?? 0);
+
+export const contractSchema = z
+  .object({
+    season_start_year: z.coerce.number().int().min(2000).max(2100),
+    tier: z.enum(E.partner_tier),
+    status: z.enum(E.contract_status),
+    start_on: optionalDate,
+    end_on: optionalDate,
+    cash_value_eur: eurOrZero,
+    in_kind_value_eur: eurOrZero,
+    drive_url: optionalHttps,
+    notes: optionalText(10000),
+  })
+  .refine((c) => !c.start_on || !c.end_on || c.end_on >= c.start_on, {
+    message: "end date must be on or after the start date",
+    path: ["end_on"],
+  });
+
+export const obligationSchema = z.object({
+  title: requiredText(300),
+  description: optionalText(5000),
+  due_on: optionalDate,
+  responsible_id: optionalId,
+});
+
+export const obligationStatusSchema = z.enum(E.obligation_status);

@@ -5,6 +5,12 @@ import { ArrowLeft, ExternalLink, FolderOpen, Mail, Phone, Star, X } from "lucid
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { NativeSelect } from "@/components/native-select";
 import { PartList } from "@/components/parts/part-bits";
+import {
+  ContractFields,
+  ContractSummary,
+  ObligationFields,
+  ObligationItem,
+} from "@/components/partners/contract-bits";
 import { CompanyLogo, CompanyStatusPill, FollowUp, TierBadge } from "@/components/partners/partner-bits";
 import { PersonAvatar } from "@/components/person-avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,24 +29,36 @@ import {
   displayHost,
   seasonLabel,
   seasonOf,
+  sortObligations,
 } from "@/lib/partners/meta";
-import { fetchCompany, fetchCompanyPrivate, fetchTierMap, partnerAccess } from "@/lib/partners/queries";
+import {
+  fetchCompany,
+  fetchCompanyPrivate,
+  fetchObligations,
+  fetchTierMap,
+  partnerAccess,
+} from "@/lib/partners/queries";
 import { personName } from "@/lib/people";
 import { uuid } from "@/lib/schemas";
 import { fetchActivePeople } from "@/lib/tasks/queries";
 import { createClient } from "@/lib/supabase/server";
 import { Constants } from "@/lib/database.types";
+import { cn } from "@/lib/utils";
 import {
   addContact,
+  addContract,
+  addObligation,
   addOwner,
   clearFollowUp,
   deleteCompany,
   deleteContact,
+  deleteContract,
   deleteInteraction,
   logInteraction,
   removeOwner,
   updateCompany,
   updateContact,
+  updateContract,
 } from "../actions";
 
 export const metadata: Metadata = { title: "Partner" };
@@ -85,8 +103,12 @@ function ContactFields({ idPrefix, values = {} }: { idPrefix: string; values?: C
   );
 }
 
-export default async function PartnerPage({ params }: PageProps<"/partners/[id]">) {
+export default async function PartnerPage({ params, searchParams }: PageProps<"/partners/[id]">) {
   const { id } = await params;
+  // Reminder notifications link to ?contract= or ?obligation= to point at the item.
+  const sp = await searchParams;
+  const focusContract = typeof sp.contract === "string" ? sp.contract : null;
+  const focusObligation = typeof sp.obligation === "string" ? sp.obligation : null;
   if (!uuid.safeParse(id).success) notFound();
   const member = await getMember();
   const supabase = await createClient();
@@ -94,8 +116,9 @@ export default async function PartnerPage({ params }: PageProps<"/partners/[id]"
   const canSee = access.canSee(id);
   const canEdit = access.canEdit(id);
   const today = todayIso();
+  const season = seasonOf(today);
 
-  const [company, priv, tiers, parts, people] = await Promise.all([
+  const [company, priv, tiers, parts, people, myObligations] = await Promise.all([
     fetchCompany(supabase, id),
     canSee ? fetchCompanyPrivate(supabase, id) : null,
     fetchTierMap(supabase),
@@ -106,8 +129,11 @@ export default async function PartnerPage({ params }: PageProps<"/partners/[id]"
       .order("created_at", { ascending: false })
       .limit(200)
       .then(check),
-    access.manages ? fetchActivePeople(supabase) : [],
+    canEdit ? fetchActivePeople(supabase) : [],
+    // Someone responsible for an obligation but outside the partnership team still sees theirs.
+    canSee ? [] : fetchObligations(supabase, { responsibleId: member.person.id, openOnly: false }),
   ]);
+  const mine = sortObligations(myObligations.filter((o) => o.contract?.company?.id === id));
   if (!company) notFound();
   const tier = tiers.get(id);
   const partsValue = parts.reduce((sum, p) => sum + (p.actual_value_eur ?? 0), 0);
@@ -140,7 +166,7 @@ export default async function PartnerPage({ params }: PageProps<"/partners/[id]"
               ) : null}
             </div>
             {tier ? (
-              <p className="text-xs text-muted-foreground">Partner in {seasonLabel(seasonOf(today))}</p>
+              <p className="text-xs text-muted-foreground">Partner in {seasonLabel(season)}</p>
             ) : null}
           </div>
         </div>
@@ -240,6 +266,95 @@ export default async function PartnerPage({ params }: PageProps<"/partners/[id]"
             </dl>
             {priv.profile.notes ? (
               <p className="rounded-lg bg-muted/50 p-3 text-sm whitespace-pre-wrap break-words">{priv.profile.notes}</p>
+            ) : null}
+          </section>
+
+          <section aria-labelledby="contracts-h" className="space-y-3">
+            <h2 id="contracts-h" className="font-semibold">
+              Contracts &amp; Obligations
+            </h2>
+            {priv.contracts.length ? (
+              <ol className="space-y-4">
+                {priv.contracts.map((c) => (
+                  <li
+                    key={c.id}
+                    id={`contract-${c.id}`}
+                    className={cn("space-y-3 rounded-lg border p-3", focusContract === c.id && "ring-2 ring-primary/40")}
+                  >
+                    <ContractSummary contract={c} />
+                    {c.notes ? <p className="text-sm whitespace-pre-wrap break-words text-muted-foreground">{c.notes}</p> : null}
+                    <div className="space-y-2">
+                      <h3 className="text-sm font-medium">
+                        What we owe{" "}
+                        <span className="font-normal text-muted-foreground tabular-nums">
+                          ({c.obligations.filter((o) => o.status === "todo").length} open)
+                        </span>
+                      </h3>
+                      {c.obligations.length ? (
+                        <ul className="divide-y rounded-md border">
+                          {sortObligations(c.obligations).map((o) => (
+                            <ObligationItem
+                              key={o.id}
+                              obligation={o}
+                              companyId={id}
+                              today={today}
+                              canAct={canEdit || o.responsible?.id === member.person.id}
+                              canEdit={canEdit}
+                              people={people}
+                              highlight={focusObligation === o.id}
+                            />
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="text-sm text-muted-foreground">No obligations recorded.</p>
+                      )}
+                      {canEdit ? (
+                        <details>
+                          <summary className="cursor-pointer text-sm text-muted-foreground select-none">Add obligation</summary>
+                          <ActionForm action={addObligation.bind(null, id, c.id)} className="mt-2 space-y-3" resetOnSuccess>
+                            <ObligationFields idPrefix={`new-obl-${c.id}`} people={people} />
+                            <SubmitButton size="sm" pendingText="Adding…">
+                              Add Obligation
+                            </SubmitButton>
+                          </ActionForm>
+                        </details>
+                      ) : null}
+                    </div>
+                    {canEdit ? (
+                      <details open={focusContract === c.id || undefined}>
+                        <summary className="cursor-pointer text-xs text-muted-foreground select-none">Edit contract</summary>
+                        <div className="mt-2 space-y-3">
+                          <ActionForm action={updateContract.bind(null, id, c.id)} className="space-y-3">
+                            <ContractFields idPrefix={`contract-${c.id}`} season={season} values={c} />
+                            <SubmitButton variant="outline" size="sm">
+                              Save Contract
+                            </SubmitButton>
+                          </ActionForm>
+                          <ActionForm
+                            action={deleteContract.bind(null, id, c.id)}
+                            confirm={`Delete the ${seasonLabel(c.season_start_year)} contract and its obligations?`}
+                          >
+                            <SubmitButton variant="link" size="sm" className="h-auto px-0 text-destructive" pendingText="Deleting…">
+                              Delete contract
+                            </SubmitButton>
+                          </ActionForm>
+                        </div>
+                      </details>
+                    ) : null}
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="text-sm text-muted-foreground">No contracts yet.</p>
+            )}
+            {canEdit ? (
+              <details className="rounded-lg border">
+                <summary className="cursor-pointer px-3 py-2 text-sm font-medium select-none">Add contract</summary>
+                <ActionForm action={addContract.bind(null, id)} className="space-y-3 border-t p-3" resetOnSuccess>
+                  <ContractFields idPrefix="new-contract" season={season} />
+                  <SubmitButton pendingText="Adding…">Add Contract</SubmitButton>
+                </ActionForm>
+              </details>
             ) : null}
           </section>
 
@@ -376,6 +491,27 @@ export default async function PartnerPage({ params }: PageProps<"/partners/[id]"
             )}
           </section>
         </>
+      ) : null}
+
+      {mine.length ? (
+        <section aria-labelledby="my-obligations-h" className="space-y-3">
+          <h2 id="my-obligations-h" className="font-semibold">
+            Your Obligations to {company.name}
+          </h2>
+          <ul className="divide-y rounded-lg border">
+            {mine.map((o) => (
+              <ObligationItem
+                key={o.id}
+                obligation={o}
+                companyId={id}
+                today={today}
+                canAct
+                canEdit={false}
+                highlight={focusObligation === o.id}
+              />
+            ))}
+          </ul>
+        </section>
       ) : null}
 
       <section aria-labelledby="parts-h" className="space-y-3">

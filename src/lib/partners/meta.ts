@@ -35,6 +35,49 @@ export const TIER_LABEL: Record<PartnerTier, string> = {
   supporter: "Supporter",
 };
 
+export type ContractStatus = Database["public"]["Enums"]["contract_status"];
+export type ObligationStatus = Database["public"]["Enums"]["obligation_status"];
+
+export const CONTRACT_STATUS_LABEL: Record<ContractStatus, string> = {
+  draft: "Draft",
+  sent: "Sent",
+  signed: "Signed",
+  ended: "Ended",
+  cancelled: "Cancelled",
+};
+
+export const CONTRACT_STATUS_TONE: Record<ContractStatus, string> = {
+  draft: "bg-muted text-muted-foreground",
+  sent: "bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-200",
+  signed: "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200",
+  ended: "bg-muted text-muted-foreground",
+  cancelled: "bg-muted text-muted-foreground line-through",
+};
+
+export const OBLIGATION_STATUS_LABEL: Record<ObligationStatus, string> = {
+  todo: "To do",
+  done: "Done",
+  cancelled: "Cancelled",
+};
+
+/** Seasons to offer in a contract form: last season, this one and the next two. */
+export function seasonChoices(current: number): number[] {
+  return [current - 1, current, current + 1, current + 2];
+}
+
+/** Open obligations first (soonest due, undated last), then done/cancelled newest first. */
+export function sortObligations<T extends { status: ObligationStatus; due_on: string | null; done_at: string | null }>(
+  rows: T[],
+): T[] {
+  return [...rows].sort((a, b) => {
+    const ao = a.status === "todo" ? 0 : 1;
+    const bo = b.status === "todo" ? 0 : 1;
+    if (ao !== bo) return ao - bo;
+    if (ao === 0) return (a.due_on ?? "9999") < (b.due_on ?? "9999") ? -1 : (a.due_on ?? "9999") > (b.due_on ?? "9999") ? 1 : 0;
+    return (b.done_at ?? "") < (a.done_at ?? "") ? -1 : (b.done_at ?? "") > (a.done_at ?? "") ? 1 : 0;
+  });
+}
+
 export const INTERACTION_LABEL: Record<InteractionKind, string> = {
   email: "Email",
   call: "Call",

@@ -66,11 +66,16 @@ export default async function PartnersPage({ searchParams }: PageProps<"/partner
 
   return (
     <div className="space-y-8">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Partners</h1>
-        <p className="text-sm text-muted-foreground">
-          The companies supporting the team in {seasonLabel(season)}, and who looks after each partnership.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-semibold tracking-tight">Partners</h1>
+          <p className="text-sm text-muted-foreground">
+            The companies supporting the team in {seasonLabel(season)}, and who looks after each partnership.
+          </p>
+        </div>
+        <Button asChild variant="outline" size="lg">
+          <Link href="/partners/obligations">Obligations</Link>
+        </Button>
       </div>
 
       <section aria-labelledby="wall-h" className="space-y-4">
