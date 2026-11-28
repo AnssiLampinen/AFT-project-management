@@ -2,16 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { House, ListTodo, Network, Package, Shield, UserRound, Users } from "lucide-react";
+import { Handshake, House, ListTodo, Network, Package, Shield, UserRound, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
   { href: "/", label: "Home", icon: House },
   { href: "/tasks", label: "Tasks", icon: ListTodo },
   { href: "/parts", label: "Parts", icon: Package },
+  { href: "/partners", label: "Partners", icon: Handshake },
   { href: "/org", label: "Org", icon: Network },
   { href: "/people", label: "People", icon: Users },
-  { href: "/me", label: "Me", icon: UserRound },
+  // On phones "Me" is reached through the avatar in the header, keeping the tab bar short.
+  { href: "/me", label: "Me", icon: UserRound, desktopOnly: true },
 ] as const;
 
 const ADMIN_ITEM = { href: "/admin", label: "Admin", icon: Shield } as const;
@@ -49,7 +51,7 @@ export function AppNav({ showAdmin }: { showAdmin: boolean }) {
         className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
       >
         <ul className="flex">
-          {items.map(({ href, label, icon: Icon }) => {
+          {items.filter((item) => !("desktopOnly" in item)).map(({ href, label, icon: Icon }) => {
             const active = isActive(pathname, href);
             return (
               <li key={href} className="flex-1">

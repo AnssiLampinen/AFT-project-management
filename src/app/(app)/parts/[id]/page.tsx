@@ -408,7 +408,15 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
               <dt className="text-muted-foreground">Sourcing</dt>
               <dd>{SOURCING_LABEL[part.sourcing_method]}</dd>
               <dt className="text-muted-foreground">Partner</dt>
-              <dd className="min-w-0 truncate">{part.company?.name ?? "–"}</dd>
+              <dd className="min-w-0 truncate">
+                {part.company ? (
+                  <Link href={`/partners/${part.company.id}`} className="underline-offset-4 hover:underline">
+                    {part.company.name}
+                  </Link>
+                ) : (
+                  "–"
+                )}
+              </dd>
               <dt className="text-muted-foreground">Estimated</dt>
               <dd className="tabular-nums">{formatEur(part.estimated_cost_eur)}</dd>
               <dt className="text-muted-foreground">Actual value</dt>

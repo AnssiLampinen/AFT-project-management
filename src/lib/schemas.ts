@@ -279,3 +279,51 @@ export const partnerOwnerSchema = z.object({
   unit_id: uuid,
   person_id: uuid,
 });
+
+// ---------------------------------------------------------------------------
+// Partners (phase 4)
+// ---------------------------------------------------------------------------
+
+/** Public company fields. */
+export const companySchema = z.object({
+  name: requiredText(200),
+  website: optionalHttps.refine((v) => v === null || v.length <= 500, "link is too long"),
+  logo_url: optionalHttps,
+});
+
+/** Private pipeline fields (company_profiles). */
+export const companyProfileSchema = z.object({
+  status: z.enum(E.company_status),
+  drive_folder_url: optionalHttps,
+  notes: optionalText(20000),
+  next_follow_up_on: optionalDate,
+});
+
+export const newCompanySchema = companySchema.and(z.object({ status: z.enum(E.company_status), owner_id: optionalId }));
+
+export const companyContactSchema = z.object({
+  name: requiredText(200),
+  title: optionalText(200),
+  email: z
+    .string()
+    .trim()
+    .max(320)
+    .optional()
+    .transform((v) => (v ? v : null))
+    .pipe(z.email({ error: "use a valid email" }).nullable()),
+  phone: optionalText(50),
+  notes: optionalText(5000),
+  is_primary: z
+    .string()
+    .optional()
+    .transform((v) => v === "on"),
+});
+
+export const interactionSchema = z.object({
+  occurred_on: z.iso.date(),
+  kind: z.enum(E.interaction_kind),
+  summary: requiredText(5000),
+  next_follow_up_on: optionalDate,
+});
+
+export const companyOwnerSchema = z.object({ person_id: uuid });

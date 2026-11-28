@@ -1,0 +1,139 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/lib/database.types";
+import { can, type Member } from "@/lib/auth/session";
+import { check } from "@/lib/org/queries";
+import { PERSON_COLUMNS } from "@/lib/tasks/queries";
+import { TIER_ORDER, type PartnerTier } from "./meta";
+
+type Client = SupabaseClient<Database>;
+
+/**
+ * What the member may do with private partner data, as UI hints mirroring
+ * can_see_company() / can_edit_company() (RLS is the real check).
+ * - seeAll: manage_partners or a current board member
+ * - owned: companies the member owns (they see and edit those)
+ */
+export async function partnerAccess(supabase: Client, member: Member) {
+  const manages = can(member, "manage_partners");
+  const [{ data: board }, owned] = await Promise.all([
+    manages ? Promise.resolve({ data: true }) : supabase.rpc("is_board_member"),
+    supabase.from("company_owners").select("company_id").eq("person_id", member.person.id).then(check),
+  ]);
+  const ownedIds = new Set(owned.map((o) => o.company_id));
+  return {
+    manages,
+    seeAll: manages || board === true,
+    ownedIds,
+    /** Sees the pipeline at all. */
+    private: manages || board === true || ownedIds.size > 0,
+    canSee: (companyId: string) => manages || board === true || ownedIds.has(companyId),
+    canEdit: (companyId: string) => manages || ownedIds.has(companyId),
+  };
+}
+export type PartnerAccess = Awaited<ReturnType<typeof partnerAccess>>;
+
+const OWNERS = `owners:company_owners(person:people!company_owners_person_id_fkey(${PERSON_COLUMNS}))`;
+
+type OwnerRow = { person: { id: string; full_name: string; display_name: string | null; avatar_url: string | null } | null };
+const owners = (rows: OwnerRow[]) => rows.flatMap((o) => (o.person ? [o.person] : []));
+
+/** Current-season partners grouped by tier (visible to every member). */
+export async function fetchPartnerWall(supabase: Client, season?: number) {
+  const tiers = await supabase.rpc("partner_tiers", season === undefined ? {} : { p_season: season }).then(check);
+  if (!tiers.length) return [];
+  const companies = await supabase
+    .from("companies")
+    .select(`id, name, website, logo_url, ${OWNERS}`)
+    .in(
+      "id",
+      tiers.map((t) => t.company_id),
+    )
+    .order("name")
+    .then(check);
+  const tierOf = new Map(tiers.map((t) => [t.company_id, t.tier]));
+  return TIER_ORDER.map((tier) => ({
+    tier,
+    companies: companies
+      .filter((c) => tierOf.get(c.id) === tier)
+      .map((c) => ({ ...c, owners: owners(c.owners) })),
+  })).filter((g) => g.companies.length);
+}
+
+/** Companies with their private profile; rows the member can't see come back without one. */
+export async function fetchPipeline(supabase: Client) {
+  const rows = await supabase
+    .from("companies")
+    .select(
+      `id, name, website, logo_url,
+       profile:company_profiles(status, next_follow_up_on),
+       ${OWNERS},
+       last:interactions(occurred_on)`,
+    )
+    .order("name")
+    .order("occurred_on", { referencedTable: "interactions", ascending: false })
+    .limit(1, { referencedTable: "interactions" })
+    .limit(1000)
+    .then(check);
+  return rows.flatMap((r) => {
+    const profile = Array.isArray(r.profile) ? r.profile[0] : r.profile;
+    if (!profile) return [];
+    return [
+      {
+        id: r.id,
+        name: r.name,
+        website: r.website,
+        logo_url: r.logo_url,
+        status: profile.status,
+        next_follow_up_on: profile.next_follow_up_on,
+        owners: owners(r.owners),
+        last_contact: r.last[0]?.occurred_on ?? null,
+      },
+    ];
+  });
+}
+export type PipelineCompany = Awaited<ReturnType<typeof fetchPipeline>>[number];
+
+/** Tier per company for a season (for pipeline badges). */
+export async function fetchTierMap(supabase: Client): Promise<Map<string, PartnerTier>> {
+  const tiers = await supabase.rpc("partner_tiers", {}).then(check);
+  return new Map(tiers.map((t) => [t.company_id, t.tier]));
+}
+
+/** Public part of a company page. */
+export async function fetchCompany(supabase: Client, id: string) {
+  const row = await supabase
+    .from("companies")
+    .select(`id, name, website, logo_url, ${OWNERS}`)
+    .eq("id", id)
+    .maybeSingle()
+    .then(check);
+  return row ? { ...row, owners: owners(row.owners) } : null;
+}
+
+/** Private part of a company page (null when RLS hides it). */
+export async function fetchCompanyPrivate(supabase: Client, id: string) {
+  const [profile, contacts, interactions] = await Promise.all([
+    supabase
+      .from("company_profiles")
+      .select("status, drive_folder_url, notes, next_follow_up_on, updated_at")
+      .eq("company_id", id)
+      .maybeSingle()
+      .then(check),
+    supabase
+      .from("company_contacts")
+      .select("id, name, title, email, phone, notes, is_primary")
+      .eq("company_id", id)
+      .order("is_primary", { ascending: false })
+      .order("name")
+      .then(check),
+    supabase
+      .from("interactions")
+      .select(`id, occurred_on, kind, summary, created_at, person:people!interactions_person_id_fkey(${PERSON_COLUMNS})`)
+      .eq("company_id", id)
+      .order("occurred_on", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(200)
+      .then(check),
+  ]);
+  return profile ? { profile, contacts, interactions } : null;
+}
