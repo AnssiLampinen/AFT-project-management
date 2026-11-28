@@ -12,6 +12,9 @@ export const NOTIFICATION_TYPES: { type: NotificationType; label: string; hint: 
   { type: "part_new", label: "Parts to source", hint: "A part request is routed or handed to you." },
   { type: "position_assigned", label: "Positions", hint: "You get a new position in the org." },
   { type: "onboarding_assigned", label: "Onboarding", hint: "You get an onboarding checklist." },
+  { type: "partner_follow_up", label: "Partner follow-ups", hint: "A follow-up date you set for one of your partners." },
+  { type: "obligation_due", label: "Partner obligations", hint: "Something we owe a partner is due in a week, today or overdue." },
+  { type: "contract_ending", label: "Contracts ending", hint: "One of your partners' contracts ends within 60 days." },
 ];
 
 /** Relative time for the inbox: "just now", "5 min ago", "3 h ago", "2 d ago", then the date. */

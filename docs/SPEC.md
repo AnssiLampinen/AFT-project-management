@@ -214,7 +214,7 @@ Partnerships work: finding partners, keeping in touch, contracts per season, and
   - board members, meaning anyone holding a current position in a unit of kind `board` (read-only)
 - **Editing:** `manage_partners`, or an owner for their own companies.
 - **Obligations:** also visible to the person responsible for the obligation, even if they are outside the partnerships team, so e.g. a marketing member sees "recruiting post for X" assigned to them.
-- **All of this lives in RLS** through a helper `can_see_company(company_id)`, plus `can_edit_company(company_id)`. Public fields are exposed through a security-definer view.
+- **All of this lives in RLS** through a helper `can_see_company(company_id)`, plus `can_edit_company(company_id)`. Current tiers are exposed to all members through the security-definer function `partner_tiers(season)`, which never returns contract details.
 
 **Seasons.** A season runs **September–August** and is labelled by its start year: `season_start_year = 2026` is "2026–27". Contracts belong to a season. A company's current tier comes from its signed contract for the current season. Tier history is kept.
 
@@ -271,7 +271,7 @@ Partnerships work: finding partners, keeping in touch, contracts per season, and
   - Value per season (private group): cash, in-kind and part-request value (`actual_value_eur`) per partner and per tier, with totals.
 
 **Build steps**
-1. Schema, RLS, the public view, reminder function and cron hook.
+1. Schema, RLS, `partner_tiers()`, reminder function and cron hook.
 2. `/partners` (wall and pipeline) and `/partners/[id]`: profile, owners, contacts, interaction log, parts.
 3. Contracts and obligations, `/partners/obligations`, reminders.
 4. `/partners/report`.

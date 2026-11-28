@@ -3,8 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { dispatchPendingPush } from "@/lib/push/dispatch";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-// Daily job (vercel.json): "due tomorrow" and "overdue" notifications, then push delivery
-// for anything still pending. Vercel Cron sends `Authorization: Bearer $CRON_SECRET`.
+// Daily job (vercel.json): "due tomorrow" and "overdue" task notifications, partner reminders
+// (follow-ups, obligations, contracts ending), then push delivery for anything still pending. Vercel Cron sends `Authorization: Bearer $CRON_SECRET`.
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +25,11 @@ export async function GET(request: NextRequest) {
     console.error("create_due_notifications failed", error);
     return NextResponse.json({ error: "create_due_notifications failed" }, { status: 500 });
   }
+  const { data: partnerReminders, error: partnerError } = await supabase.rpc("create_partner_reminders");
+  if (partnerError) {
+    console.error("create_partner_reminders failed", partnerError);
+    return NextResponse.json({ error: "create_partner_reminders failed" }, { status: 500 });
+  }
   const push = await dispatchPendingPush();
-  return NextResponse.json({ created, ...push });
+  return NextResponse.json({ created, partnerReminders, ...push });
 }

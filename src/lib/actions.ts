@@ -36,6 +36,8 @@ const KNOWN_DB_ERRORS = [
   /Only onboarding managers can assign checklists/,
   /This checklist is already assigned to them/,
   /Only the done state of a step can be changed/,
+  /Only the partnership owners can change an obligation's details/,
+  /The author and company of a log entry cannot be changed/,
 ];
 
 export function dbMessage(error: { message: string; code?: string } | null): string {

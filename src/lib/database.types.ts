@@ -66,6 +66,7 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          logo_url: string | null
           name: string
           updated_at: string
           website: string | null
@@ -73,6 +74,7 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          logo_url?: string | null
           name: string
           updated_at?: string
           website?: string | null
@@ -80,11 +82,240 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          logo_url?: string | null
           name?: string
           updated_at?: string
           website?: string | null
         }
         Relationships: []
+      }
+      company_contacts: {
+        Row: {
+          company_id: string
+          created_at: string
+          email: string | null
+          id: string
+          is_primary: boolean
+          name: string
+          notes: string | null
+          phone: string | null
+          title: string | null
+          updated_at: string
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          email?: string | null
+          id?: string
+          is_primary?: boolean
+          name: string
+          notes?: string | null
+          phone?: string | null
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          email?: string | null
+          id?: string
+          is_primary?: boolean
+          name?: string
+          notes?: string | null
+          phone?: string | null
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_contacts_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      company_owners: {
+        Row: {
+          company_id: string
+          created_at: string
+          id: string
+          person_id: string
+          updated_at: string
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          id?: string
+          person_id: string
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          id?: string
+          person_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_owners_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_owners_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      company_profiles: {
+        Row: {
+          company_id: string
+          created_at: string
+          drive_folder_url: string | null
+          next_follow_up_on: string | null
+          notes: string | null
+          status: Database["public"]["Enums"]["company_status"]
+          updated_at: string
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          drive_folder_url?: string | null
+          next_follow_up_on?: string | null
+          notes?: string | null
+          status?: Database["public"]["Enums"]["company_status"]
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          drive_folder_url?: string | null
+          next_follow_up_on?: string | null
+          notes?: string | null
+          status?: Database["public"]["Enums"]["company_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_profiles_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      contracts: {
+        Row: {
+          cash_value_eur: number
+          company_id: string
+          created_at: string
+          drive_url: string | null
+          end_on: string | null
+          id: string
+          in_kind_value_eur: number
+          notes: string | null
+          season_start_year: number
+          start_on: string | null
+          status: Database["public"]["Enums"]["contract_status"]
+          tier: Database["public"]["Enums"]["partner_tier"]
+          updated_at: string
+        }
+        Insert: {
+          cash_value_eur?: number
+          company_id: string
+          created_at?: string
+          drive_url?: string | null
+          end_on?: string | null
+          id?: string
+          in_kind_value_eur?: number
+          notes?: string | null
+          season_start_year: number
+          start_on?: string | null
+          status?: Database["public"]["Enums"]["contract_status"]
+          tier: Database["public"]["Enums"]["partner_tier"]
+          updated_at?: string
+        }
+        Update: {
+          cash_value_eur?: number
+          company_id?: string
+          created_at?: string
+          drive_url?: string | null
+          end_on?: string | null
+          id?: string
+          in_kind_value_eur?: number
+          notes?: string | null
+          season_start_year?: number
+          start_on?: string | null
+          status?: Database["public"]["Enums"]["contract_status"]
+          tier?: Database["public"]["Enums"]["partner_tier"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contracts_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      interactions: {
+        Row: {
+          company_id: string
+          created_at: string
+          id: string
+          kind: Database["public"]["Enums"]["interaction_kind"]
+          occurred_on: string
+          person_id: string | null
+          summary: string
+          updated_at: string
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["interaction_kind"]
+          occurred_on?: string
+          person_id?: string | null
+          summary: string
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["interaction_kind"]
+          occurred_on?: string
+          person_id?: string | null
+          summary?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interactions_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interactions_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       inventory_items: {
         Row: {
@@ -350,6 +581,60 @@ export type Database = {
           {
             foreignKeyName: "notifications_person_id_fkey"
             columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      obligations: {
+        Row: {
+          contract_id: string
+          created_at: string
+          description: string | null
+          done_at: string | null
+          due_on: string | null
+          id: string
+          responsible_id: string | null
+          status: Database["public"]["Enums"]["obligation_status"]
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          contract_id: string
+          created_at?: string
+          description?: string | null
+          done_at?: string | null
+          due_on?: string | null
+          id?: string
+          responsible_id?: string | null
+          status?: Database["public"]["Enums"]["obligation_status"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          contract_id?: string
+          created_at?: string
+          description?: string | null
+          done_at?: string | null
+          due_on?: string | null
+          id?: string
+          responsible_id?: string | null
+          status?: Database["public"]["Enums"]["obligation_status"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obligations_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: false
+            referencedRelation: "contracts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obligations_responsible_id_fkey"
+            columns: ["responsible_id"]
             isOneToOne: false
             referencedRelation: "people"
             referencedColumns: ["id"]
@@ -1325,8 +1610,10 @@ export type Database = {
         Args: { p_person_id: string; p_template_id: string }
         Returns: string
       }
+      can_edit_company: { Args: { p_company_id: string }; Returns: boolean }
       can_edit_part_request: { Args: { p_id: string }; Returns: boolean }
       can_edit_task: { Args: { p_task_id: string }; Returns: boolean }
+      can_see_company: { Args: { p_company_id: string }; Returns: boolean }
       can_work_checklist: { Args: { p_checklist_id: string }; Returns: boolean }
       claim_push_notifications: {
         Args: { p_limit?: number }
@@ -1339,7 +1626,9 @@ export type Database = {
           url: string
         }[]
       }
+      contract_company: { Args: { p_contract_id: string }; Returns: string }
       create_due_notifications: { Args: never; Returns: number }
+      create_partner_reminders: { Args: never; Returns: number }
       current_person_id: { Args: never; Returns: string }
       has_other_active_admin: {
         Args: { excluded_person: string }
@@ -1352,6 +1641,8 @@ export type Database = {
       hook_before_user_created: { Args: { event: Json }; Returns: Json }
       is_allowed_email: { Args: { email: string }; Returns: boolean }
       is_board: { Args: never; Returns: boolean }
+      is_board_member: { Args: never; Returns: boolean }
+      is_company_owner: { Args: { p_company_id: string }; Returns: boolean }
       is_current_assignment: { Args: { ended_on: string }; Returns: boolean }
       is_member: { Args: never; Returns: boolean }
       log_task_activity: {
@@ -1368,6 +1659,15 @@ export type Database = {
         }
         Returns: undefined
       }
+      partner_tiers: {
+        Args: { p_season?: number }
+        Returns: {
+          company_id: string
+          season_start_year: number
+          tier: Database["public"]["Enums"]["partner_tier"]
+        }[]
+      }
+      season_of: { Args: { p_date: string }; Returns: number }
     }
     Enums: {
       app_permission:
@@ -1378,8 +1678,17 @@ export type Database = {
         | "manage_partners"
         | "manage_onboarding"
       assignment_kind: "primary" | "secondary"
+      company_status:
+        | "prospect"
+        | "contacted"
+        | "negotiating"
+        | "partner"
+        | "former"
+        | "declined"
       contact_field_kind: "phone" | "telegram" | "linkedin" | "other"
       contact_visibility: "only_me" | "board" | "all_members"
+      contract_status: "draft" | "sent" | "signed" | "ended" | "cancelled"
+      interaction_kind: "email" | "call" | "meeting" | "other"
       inventory_reason:
         | "received"
         | "used"
@@ -1397,6 +1706,10 @@ export type Database = {
         | "part_new"
         | "position_assigned"
         | "onboarding_assigned"
+        | "partner_follow_up"
+        | "obligation_due"
+        | "contract_ending"
+      obligation_status: "todo" | "done" | "cancelled"
       part_status:
         | "requested"
         | "sourcing"
@@ -1404,6 +1717,7 @@ export type Database = {
         | "ordered"
         | "received"
         | "cancelled"
+      partner_tier: "main" | "gold" | "silver" | "bronze" | "supporter"
       sourcing_method:
         | "undecided"
         | "partner_in_kind"
@@ -1555,8 +1869,18 @@ export const Constants = {
         "manage_onboarding",
       ],
       assignment_kind: ["primary", "secondary"],
+      company_status: [
+        "prospect",
+        "contacted",
+        "negotiating",
+        "partner",
+        "former",
+        "declined",
+      ],
       contact_field_kind: ["phone", "telegram", "linkedin", "other"],
       contact_visibility: ["only_me", "board", "all_members"],
+      contract_status: ["draft", "sent", "signed", "ended", "cancelled"],
+      interaction_kind: ["email", "call", "meeting", "other"],
       inventory_reason: [
         "received",
         "used",
@@ -1575,7 +1899,11 @@ export const Constants = {
         "part_new",
         "position_assigned",
         "onboarding_assigned",
+        "partner_follow_up",
+        "obligation_due",
+        "contract_ending",
       ],
+      obligation_status: ["todo", "done", "cancelled"],
       part_status: [
         "requested",
         "sourcing",
@@ -1584,6 +1912,7 @@ export const Constants = {
         "received",
         "cancelled",
       ],
+      partner_tier: ["main", "gold", "silver", "bronze", "supporter"],
       sourcing_method: [
         "undecided",
         "partner_in_kind",
