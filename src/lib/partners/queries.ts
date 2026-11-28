@@ -138,12 +138,14 @@ export async function fetchCompanyPrivate(supabase: Client, id: string) {
       .from("contracts")
       .select(
         `id, season_start_year, tier, status, start_on, end_on, cash_value_eur, in_kind_value_eur, drive_url, notes,
+         items:contract_items(id, name, unit_price_eur, quantity, total_eur, notes, created_at),
          obligations(id, title, description, due_on, status, done_at,
            responsible:people!obligations_responsible_id_fkey(${PERSON_COLUMNS}))`,
       )
       .eq("company_id", id)
       .order("season_start_year", { ascending: false })
       .order("created_at", { ascending: false })
+      .order("created_at", { referencedTable: "contract_items", ascending: true })
       .then(check),
   ]);
   return profile ? { profile, contacts, interactions, contracts } : null;

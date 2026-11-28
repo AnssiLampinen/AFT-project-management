@@ -22,7 +22,14 @@ import {
 import { personName } from "@/lib/people";
 import { Constants } from "@/lib/database.types";
 import { cn } from "@/lib/utils";
-import { deleteObligation, setObligationStatus, updateObligation } from "@/app/(app)/partners/actions";
+import {
+  addContractItem,
+  deleteContractItem,
+  deleteObligation,
+  setObligationStatus,
+  updateContractItem,
+  updateObligation,
+} from "@/app/(app)/partners/actions";
 
 type PersonOption = { id: string; full_name: string; display_name: string | null };
 
@@ -55,10 +62,13 @@ export function ContractFields({
   idPrefix,
   season,
   values = {},
+  hasItems = false,
 }: {
   idPrefix: string;
   season: number;
   values?: ContractValues;
+  /** In-kind value comes from the item list, so it isn't typed in. */
+  hasItems?: boolean;
 }) {
   const seasons = seasonChoices(season);
   if (values.season_start_year && !seasons.includes(values.season_start_year)) seasons.unshift(values.season_start_year);
@@ -110,10 +120,25 @@ export function ContractFields({
       </div>
       <div className="space-y-1.5">
         <Label htmlFor={`${idPrefix}-kind`}>In kind (€)</Label>
-        <Input id={`${idPrefix}-kind`} name="in_kind_value_eur" inputMode="decimal" defaultValue={eur(values.in_kind_value_eur)} placeholder="0" autoComplete="off" />
+        {hasItems ? (
+          <>
+            <Input
+              id={`${idPrefix}-kind`}
+              value={formatEur(values.in_kind_value_eur ?? 0)}
+              readOnly
+              aria-describedby={`${idPrefix}-kind-hint`}
+              className="bg-muted tabular-nums"
+            />
+            <p id={`${idPrefix}-kind-hint`} className="text-xs text-muted-foreground">
+              Sum of the in-kind items.
+            </p>
+          </>
+        ) : (
+          <Input id={`${idPrefix}-kind`} name="in_kind_value_eur" inputMode="decimal" defaultValue={eur(values.in_kind_value_eur)} placeholder="0" autoComplete="off" />
+        )}
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor={`${idPrefix}-drive`}>Signed contract link (optional)</Label>
+        <Label htmlFor={`${idPrefix}-drive`}>Contract in Drive (optional)</Label>
         <Input id={`${idPrefix}-drive`} name="drive_url" type="url" defaultValue={values.drive_url ?? ""} placeholder="https://drive.google.com/…" spellCheck={false} />
       </div>
       <div className="space-y-1.5 sm:col-span-3">
@@ -315,6 +340,141 @@ export function ContractSummary({
           </a>
         ) : null}
       </p>
+    </div>
+  );
+}
+
+export type ContractItemView = {
+  id: string;
+  name: string;
+  unit_price_eur: number;
+  quantity: number;
+  total_eur: number | null;
+  notes: string | null;
+};
+
+const qty = new Intl.NumberFormat("en-FI", { maximumFractionDigits: 3 });
+
+function ItemFields({ idPrefix, values = {} }: { idPrefix: string; values?: Partial<ContractItemView> }) {
+  return (
+    <div className="grid gap-3 sm:grid-cols-4">
+      <div className="space-y-1.5 sm:col-span-2">
+        <Label htmlFor={`${idPrefix}-name`}>Item</Label>
+        <Input
+          id={`${idPrefix}-name`}
+          name="name"
+          required
+          maxLength={300}
+          defaultValue={values.name}
+          placeholder="e.g. Battery cells, CNC machining hours…"
+          autoComplete="off"
+        />
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor={`${idPrefix}-price`}>Unit price (€)</Label>
+        <Input
+          id={`${idPrefix}-price`}
+          name="unit_price_eur"
+          inputMode="decimal"
+          defaultValue={values.unit_price_eur ? String(values.unit_price_eur) : ""}
+          placeholder="0"
+          autoComplete="off"
+        />
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor={`${idPrefix}-qty`}>Count</Label>
+        <Input
+          id={`${idPrefix}-qty`}
+          name="quantity"
+          inputMode="decimal"
+          required
+          defaultValue={values.quantity !== undefined ? String(values.quantity) : "1"}
+          autoComplete="off"
+        />
+      </div>
+      <div className="space-y-1.5 sm:col-span-4">
+        <Label htmlFor={`${idPrefix}-notes`}>Notes (optional)</Label>
+        <Input id={`${idPrefix}-notes`} name="notes" maxLength={2000} defaultValue={values.notes ?? ""} autoComplete="off" />
+      </div>
+    </div>
+  );
+}
+
+/** What the partner gives in kind: items with estimated unit price, count and total. */
+export function ContractItems({
+  companyId,
+  contractId,
+  items,
+  canEdit,
+}: {
+  companyId: string;
+  contractId: string;
+  items: ContractItemView[];
+  canEdit: boolean;
+}) {
+  if (!items.length && !canEdit) return null;
+  const total = Math.round(items.reduce((sum, i) => sum + (i.total_eur ?? 0), 0) * 100) / 100;
+  return (
+    <div className="space-y-2">
+      <h3 className="text-sm font-medium">
+        In-kind items{" "}
+        {items.length ? (
+          <span className="font-normal text-muted-foreground tabular-nums">({formatEur(total)})</span>
+        ) : null}
+      </h3>
+      {items.length ? (
+        <ul className="divide-y rounded-md border">
+          {items.map((i) => (
+            <li key={i.id} className="space-y-1 px-3 py-2">
+              <div className="flex items-baseline justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium break-words">{i.name}</p>
+                  <p className="text-xs text-muted-foreground tabular-nums">
+                    {qty.format(i.quantity)} × {formatEur(i.unit_price_eur)}
+                  </p>
+                </div>
+                <span className="shrink-0 text-sm font-medium tabular-nums">{formatEur(i.total_eur ?? 0)}</span>
+              </div>
+              {i.notes ? <p className="text-xs break-words text-muted-foreground">{i.notes}</p> : null}
+              {canEdit ? (
+                <details>
+                  <summary className="cursor-pointer text-xs text-muted-foreground select-none">Edit</summary>
+                  <div className="mt-2 space-y-3">
+                    <ActionForm action={updateContractItem.bind(null, companyId, i.id)} className="space-y-3">
+                      <ItemFields idPrefix={`item-${i.id}`} values={i} />
+                      <SubmitButton variant="outline" size="sm">
+                        Save
+                      </SubmitButton>
+                    </ActionForm>
+                    <ActionForm action={deleteContractItem.bind(null, companyId, i.id)} confirm={`Remove “${i.name}”?`}>
+                      <SubmitButton variant="link" size="sm" className="h-auto px-0 text-destructive" pendingText="…">
+                        Remove
+                      </SubmitButton>
+                    </ActionForm>
+                  </div>
+                </details>
+              ) : null}
+            </li>
+          ))}
+          <li className="flex items-baseline justify-between gap-3 bg-muted/50 px-3 py-2 text-sm font-semibold">
+            <span>Total in kind</span>
+            <span className="tabular-nums">{formatEur(total)}</span>
+          </li>
+        </ul>
+      ) : (
+        <p className="text-sm text-muted-foreground">No items listed. The in-kind value is entered on the contract.</p>
+      )}
+      {canEdit ? (
+        <details>
+          <summary className="cursor-pointer text-sm text-muted-foreground select-none">Add item</summary>
+          <ActionForm action={addContractItem.bind(null, companyId, contractId)} className="mt-2 space-y-3" resetOnSuccess>
+            <ItemFields idPrefix={`new-item-${contractId}`} />
+            <SubmitButton size="sm" pendingText="Adding…">
+              Add Item
+            </SubmitButton>
+          </ActionForm>
+        </details>
+      ) : null}
     </div>
   );
 }

@@ -213,6 +213,50 @@ export type Database = {
           },
         ]
       }
+      contract_items: {
+        Row: {
+          contract_id: string
+          created_at: string
+          id: string
+          name: string
+          notes: string | null
+          quantity: number
+          total_eur: number | null
+          unit_price_eur: number
+          updated_at: string
+        }
+        Insert: {
+          contract_id: string
+          created_at?: string
+          id?: string
+          name: string
+          notes?: string | null
+          quantity?: number
+          total_eur?: number | null
+          unit_price_eur?: number
+          updated_at?: string
+        }
+        Update: {
+          contract_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+          notes?: string | null
+          quantity?: number
+          total_eur?: number | null
+          unit_price_eur?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contract_items_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: false
+            referencedRelation: "contracts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contracts: {
         Row: {
           cash_value_eur: number

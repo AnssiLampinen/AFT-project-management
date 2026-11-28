@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { dbMessage } from "./actions";
-import { contactFieldSchema, newMemberSchema, positionSchema, profileSchema, unitSchema } from "./schemas";
+import {
+  contactFieldSchema,
+  contractItemSchema,
+  contractSchema,
+  newMemberSchema,
+  positionSchema,
+  profileSchema,
+  unitSchema,
+} from "./schemas";
 
 describe("schemas", () => {
   it("profile: empty optionals become null", () => {
@@ -42,6 +50,20 @@ describe("schemas", () => {
   it("new member: only team emails", () => {
     expect(newMemberSchema.safeParse({ email: "x@gmail.com", full_name: "X" }).success).toBe(false);
     expect(newMemberSchema.parse({ email: " X@AaltoFormulaTeam.fi ", full_name: "X" }).email).toBe("x@aaltoformulateam.fi");
+  });
+
+  it("contract: document link must be Google Drive or Docs", () => {
+    const base = { season_start_year: "2026", tier: "gold", status: "signed" };
+    expect(contractSchema.safeParse({ ...base, drive_url: "https://example.com/c.pdf" }).success).toBe(false);
+    expect(contractSchema.parse({ ...base, drive_url: "https://drive.google.com/file/d/x" }).drive_url).toBe(
+      "https://drive.google.com/file/d/x",
+    );
+    expect(contractSchema.parse({ ...base, drive_url: "" }).drive_url).toBeNull();
+  });
+
+  it("contract item: price defaults to 0, count must be positive", () => {
+    expect(contractItemSchema.parse({ name: "Cells", quantity: "2,5" })).toMatchObject({ unit_price_eur: 0, quantity: 2.5 });
+    expect(contractItemSchema.safeParse({ name: "Cells", quantity: "0" }).success).toBe(false);
   });
 });
 

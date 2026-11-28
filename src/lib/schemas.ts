@@ -331,6 +331,12 @@ export const companyOwnerSchema = z.object({ person_id: uuid });
 /** Euro amount that defaults to 0 when left empty. */
 const eurOrZero = optionalEur.transform((v) => v ?? 0);
 
+/** Optional link to a Google Drive file or Google Doc (contract documents). */
+const googleDocUrl = optionalHttps.refine(
+  (v) => v === null || /^https:\/\/(drive|docs)\.google\.com\//.test(v),
+  "use a Google Drive or Google Docs link",
+);
+
 export const contractSchema = z
   .object({
     season_start_year: z.coerce.number().int().min(2000).max(2100),
@@ -340,7 +346,7 @@ export const contractSchema = z
     end_on: optionalDate,
     cash_value_eur: eurOrZero,
     in_kind_value_eur: eurOrZero,
-    drive_url: optionalHttps,
+    drive_url: googleDocUrl,
     notes: optionalText(10000),
   })
   .refine((c) => !c.start_on || !c.end_on || c.end_on >= c.start_on, {
@@ -356,3 +362,11 @@ export const obligationSchema = z.object({
 });
 
 export const obligationStatusSchema = z.enum(E.obligation_status);
+
+/** One in-kind item on a contract: what the partner gives, estimated unit price and count. */
+export const contractItemSchema = z.object({
+  name: requiredText(300),
+  unit_price_eur: eurOrZero,
+  quantity: quantitySchema,
+  notes: optionalText(2000),
+});

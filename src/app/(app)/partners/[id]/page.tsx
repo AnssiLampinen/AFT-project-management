@@ -7,6 +7,7 @@ import { NativeSelect } from "@/components/native-select";
 import { PartList } from "@/components/parts/part-bits";
 import {
   ContractFields,
+  ContractItems,
   ContractSummary,
   ObligationFields,
   ObligationItem,
@@ -283,6 +284,7 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
                   >
                     <ContractSummary contract={c} />
                     {c.notes ? <p className="text-sm whitespace-pre-wrap break-words text-muted-foreground">{c.notes}</p> : null}
+                    <ContractItems companyId={id} contractId={c.id} items={c.items} canEdit={canEdit} />
                     <div className="space-y-2">
                       <h3 className="text-sm font-medium">
                         What we owe{" "}
@@ -325,7 +327,7 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
                         <summary className="cursor-pointer text-xs text-muted-foreground select-none">Edit contract</summary>
                         <div className="mt-2 space-y-3">
                           <ActionForm action={updateContract.bind(null, id, c.id)} className="space-y-3">
-                            <ContractFields idPrefix={`contract-${c.id}`} season={season} values={c} />
+                            <ContractFields idPrefix={`contract-${c.id}`} season={season} values={c} hasItems={c.items.length > 0} />
                             <SubmitButton variant="outline" size="sm">
                               Save Contract
                             </SubmitButton>

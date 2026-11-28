@@ -236,8 +236,12 @@ Partnerships work: finding partners, keeping in touch, contracts per season, and
 - `company_id`, `season_start_year`, `tier` (`main` | `gold` | `silver` | `bronze` | `supporter`)
 - `status`: `draft` | `sent` | `signed` | `ended` | `cancelled`
 - `start_on`, `end_on`
-- `cash_value_eur`, `in_kind_value_eur`
-- `drive_url` (signed contract), `notes`
+- `cash_value_eur`, `in_kind_value_eur` (sum of the contract items when it has any, kept by a trigger; typed in otherwise)
+- `drive_url` (contract document; Google Drive / Docs links only), `notes`
+- Contract files live in the team's Google Drive and are linked by hand for now. Uploading from the app through the service account is a later step.
+
+**contract_items** (private, like contracts) — what an in-kind partner gives
+- `contract_id`, `name`, `unit_price_eur` (estimate), `quantity`, `total_eur` (generated: unit price × quantity), `notes`
 
 **obligations** (private + responsible person) — what we owe the partner
 - `contract_id`, `title` (e.g. "logo on car", "reveal invitation", "recruiting post"), `description`

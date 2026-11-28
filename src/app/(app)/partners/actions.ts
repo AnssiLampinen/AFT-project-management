@@ -9,6 +9,7 @@ import {
   companyOwnerSchema,
   companyProfileSchema,
   companySchema,
+  contractItemSchema,
   contractSchema,
   interactionSchema,
   newCompanySchema,
@@ -286,6 +287,56 @@ export async function deleteContract(companyId: string, contractId: string): Pro
   if (!data.length) return denied;
   refresh(companyId);
   return ok("Contract deleted.");
+}
+
+// ---------------------------------------------------------------------------
+// In-kind items (editors). The database keeps the contract's in-kind value equal to their sum.
+// ---------------------------------------------------------------------------
+
+export async function addContractItem(
+  companyId: string,
+  contractId: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  await getMember();
+  const parsed = contractItemSchema.safeParse(formObject(formData));
+  if (!uuid.safeParse(companyId).success || !uuid.safeParse(contractId).success) return badId;
+  if (!parsed.success) return fail(zodMessage(parsed.error));
+  const supabase = await createClient();
+  const { error } = await supabase.from("contract_items").insert({ ...parsed.data, contract_id: contractId });
+  if (error) return fail(dbMessage(error));
+  refresh(companyId);
+  return ok("Item added.");
+}
+
+export async function updateContractItem(
+  companyId: string,
+  itemId: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  await getMember();
+  const parsed = contractItemSchema.safeParse(formObject(formData));
+  if (!uuid.safeParse(companyId).success || !uuid.safeParse(itemId).success) return badId;
+  if (!parsed.success) return fail(zodMessage(parsed.error));
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("contract_items").update(parsed.data).eq("id", itemId).select("id");
+  if (error) return fail(dbMessage(error));
+  if (!data.length) return denied;
+  refresh(companyId);
+  return ok("Item saved.");
+}
+
+export async function deleteContractItem(companyId: string, itemId: string): Promise<ActionState> {
+  await getMember();
+  if (!uuid.safeParse(companyId).success || !uuid.safeParse(itemId).success) return badId;
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("contract_items").delete().eq("id", itemId).select("id");
+  if (error) return fail(dbMessage(error));
+  if (!data.length) return denied;
+  refresh(companyId);
+  return ok("Item removed.");
 }
 
 // ---------------------------------------------------------------------------
