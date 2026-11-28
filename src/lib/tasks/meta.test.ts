@@ -37,6 +37,7 @@ describe("parseTaskFilter", () => {
       assignee: null,
       mine: false,
       q: "",
+      month: null,
     });
   });
   it("drops invalid values", () => {
@@ -44,7 +45,7 @@ describe("parseTaskFilter", () => {
     expect([f.view, f.status, f.unit, f.mine]).toEqual(["list", "open", null, false]);
   });
   it("round-trips through the query string", () => {
-    const f = parseTaskFilter({ view: "kanban", status: "blocked", unit: U, mine: "1", q: "brake" });
+    const f = parseTaskFilter({ view: "kanban", status: "blocked", unit: U, mine: "1", q: "brake", month: "2027-01" });
     const qs = new URLSearchParams(taskFilterQuery(f).slice(1));
     expect(parseTaskFilter(Object.fromEntries(qs))).toEqual(f);
   });

@@ -11,7 +11,7 @@ export const PERSON_COLUMNS = "id, full_name, display_name, avatar_url";
 
 /** Columns for task lists and boards. */
 export const TASK_LIST_SELECT = `id, title, status, priority, start_date, due_date, progress, unit_id, milestone_id,
-  parent_task_id, created_by,
+  parent_task_id, created_by, updated_at,
   unit:units(id, name, color),
   milestone:milestones(id, title),
   parent:tasks!parent_task_id(id, title),
@@ -52,6 +52,16 @@ export async function withSubtasks<T extends { id: string; parent: unknown }>(su
 
 export type TaskListItem = Awaited<ReturnType<typeof fetchTasks>>[number];
 
+export type FetchTasksOptions = {
+  /**
+   * Limit to dates in [from, to]: "due" = due date inside it (calendar), "overlap" = any
+   * part of start..due inside it, or the single date when only one is set (timeline).
+   */
+  range?: { from: string; to: string; mode: "due" | "overlap" };
+  /** Board: with the default "open" status, also include tasks done since this date (YYYY-MM-DD). */
+  doneSince?: string;
+};
+
 /**
  * Tasks matching the filter, due soonest first (no due date last).
  * `memberId` is used for the "mine" filter.
@@ -61,6 +71,7 @@ export async function fetchTasks(
   filter: TaskFilter,
   memberId: string,
   units: { id: string; parent_id: string | null }[],
+  options: FetchTasksOptions = {},
 ) {
   const assignee = filter.mine ? memberId : filter.assignee;
   let taskIds: string[] | null = null;
@@ -72,11 +83,25 @@ export async function fetchTasks(
 
   let query = supabase.from("tasks").select(TASK_LIST_SELECT);
   if (taskIds) query = query.in("id", taskIds);
-  if (filter.status === "open") query = query.not("status", "in", `(${CLOSED_STATUSES.join(",")})`);
+  if (filter.status === "open" && options.doneSince) {
+    query = query.neq("status", "cancelled").or(`status.neq.done,updated_at.gte.${options.doneSince}`);
+  } else if (filter.status === "open") query = query.not("status", "in", `(${CLOSED_STATUSES.join(",")})`);
   else if (filter.status !== "all") query = query.eq("status", filter.status);
   if (filter.unit) query = query.in("unit_id", [...descendantUnitIds(units, filter.unit)]);
   if (filter.milestone) query = query.eq("milestone_id", filter.milestone);
   if (filter.q) query = query.ilike("title", ilikePattern(filter.q));
+  const range = options.range;
+  if (range?.mode === "due") query = query.gte("due_date", range.from).lte("due_date", range.to);
+  if (range?.mode === "overlap") {
+    const { from, to } = range;
+    query = query.or(
+      [
+        `and(start_date.lte.${to},due_date.gte.${from})`,
+        `and(start_date.is.null,due_date.gte.${from},due_date.lte.${to})`,
+        `and(due_date.is.null,start_date.gte.${from},start_date.lte.${to})`,
+      ].join(","),
+    );
+  }
 
   return query
     .order("due_date", { ascending: true, nullsFirst: false })
@@ -84,6 +109,30 @@ export async function fetchTasks(
     .limit(500)
     .then(check)
     .then((rows) => withSubtasks(supabase, rows));
+}
+
+/** Dependency pairs among the given tasks (both ends in the list), for the timeline. */
+export async function fetchDependencies(supabase: Client, taskIds: string[]) {
+  if (!taskIds.length) return [];
+  const rows = await supabase
+    .from("task_dependencies")
+    .select("task_id, depends_on_task_id")
+    .in("task_id", taskIds)
+    .then(check);
+  const ids = new Set(taskIds);
+  return rows.filter((r) => ids.has(r.depends_on_task_id));
+}
+
+/** Milestones with a due date in [from, to], for the timeline and calendar. */
+export function fetchMilestonesBetween(supabase: Client, from: string, to: string) {
+  return supabase
+    .from("milestones")
+    .select("id, title, due_date, status")
+    .gte("due_date", from)
+    .lte("due_date", to)
+    .neq("status", "cancelled")
+    .order("due_date")
+    .then(check);
 }
 
 /** Members for assignee / owner pickers. */

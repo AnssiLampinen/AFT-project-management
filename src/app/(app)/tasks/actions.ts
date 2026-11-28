@@ -76,6 +76,20 @@ export async function setTaskStatus(taskId: string, _prev: ActionState, formData
   return ok("Status updated.");
 }
 
+/** Kanban move (drag or "Move to" menu). Same rules as setTaskStatus. */
+export async function moveTask(taskId: string, status: string): Promise<ActionState> {
+  await getMember();
+  const parsed = taskStatusSchema.safeParse(status);
+  if (!uuid.safeParse(taskId).success || !parsed.success) return badId;
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("tasks").update({ status: parsed.data }).eq("id", taskId).select("id");
+  if (error) return fail(dbMessage(error));
+  if (!data.length) return denied;
+  refresh(taskId);
+  return ok("Status updated.");
+}
+
 export async function deleteTask(taskId: string): Promise<ActionState> {
   await getMember();
   if (!uuid.safeParse(taskId).success) return badId;

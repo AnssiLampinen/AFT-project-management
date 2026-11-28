@@ -85,6 +85,8 @@ export type TaskFilter = {
   assignee: string | null;
   mine: boolean;
   q: string;
+  /** YYYY-MM shown by the calendar, or the first month of the timeline. Null = this month. */
+  month: string | null;
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -106,6 +108,7 @@ export function parseTaskFilter(params: Params): TaskFilter {
     assignee: id(params.assignee),
     mine: str(params.mine) === "1",
     q: (str(params.q) ?? "").trim().slice(0, 100),
+    month: /^\d{4}-(0[1-9]|1[0-2])$/.test(str(params.month) ?? "") ? (str(params.month) as string) : null,
   };
 }
 
@@ -120,6 +123,7 @@ export function taskFilterQuery(filter: TaskFilter, overrides: Partial<TaskFilte
   if (f.assignee) p.set("assignee", f.assignee);
   if (f.mine) p.set("mine", "1");
   if (f.q) p.set("q", f.q);
+  if (f.month) p.set("month", f.month);
   const s = p.toString();
   return s ? `?${s}` : "";
 }
