@@ -11,6 +11,7 @@ export const NOTIFICATION_TYPES: { type: NotificationType; label: string; hint: 
   { type: "part_status", label: "My part requests", hint: "A part you requested moves to a new status." },
   { type: "part_new", label: "Parts to source", hint: "A part request is routed or handed to you." },
   { type: "position_assigned", label: "Positions", hint: "You get a new position in the org." },
+  { type: "onboarding_assigned", label: "Onboarding", hint: "You get an onboarding checklist." },
 ];
 
 /** Relative time for the inbox: "just now", "5 min ago", "3 h ago", "2 d ago", then the date. */

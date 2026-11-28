@@ -33,6 +33,9 @@ const KNOWN_DB_ERRORS = [
   /Only the handler or a parts manager can change sourcing details/,
   /Not enough in stock/,
   /Change stock by recording a movement[^.]*/,
+  /Only onboarding managers can assign checklists/,
+  /This checklist is already assigned to them/,
+  /Only the done state of a step can be changed/,
 ];
 
 export function dbMessage(error: { message: string; code?: string } | null): string {
