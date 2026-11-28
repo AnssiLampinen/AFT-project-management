@@ -49,4 +49,4 @@ public/sw.js, public/manifest.webmanifest
 ```
 
 ## Current phase
-Phases 1 and 2 are built (Phase 2: tasks, parts, inventory, notifications/push). Next: Phase 3 — Onboarding (see `docs/SPEC.md` §9); do not start it until the maintainer says so. Pending: first Vercel deploy, then check that a non-team Google account is rejected in production and push works on phones. Update this line when a phase is finished.
+Phases 1–3 are built (2: tasks, parts, inventory, notifications/push; 3: onboarding templates and checklists, real template contents still to be written by the team). Next: Phase 4 — Partner management, starting with a design session (see `docs/SPEC.md` §9); do not start it until the maintainer says so. Pending: first Vercel deploy, then check that a non-team Google account is rejected in production and push works on phones. Update this line when a phase is finished.
