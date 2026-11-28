@@ -11,7 +11,7 @@ import { parseOpenParam } from "@/lib/org/chart";
 import { check } from "@/lib/org/queries";
 import { uuid } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/server";
-import { quickAddPosition, quickAddSubteam, quickCreateLeadTeam } from "../actions";
+import { quickAddPosition, quickAddSubteam, quickLeadAdd } from "../actions";
 
 export const metadata: Metadata = { title: "Add to Team" };
 
@@ -122,6 +122,16 @@ function suggestedTeamName(title: string): string {
   return base && base !== title ? base : `${title} Team`;
 }
 
+function TeamNameInput({ idPrefix, defaultValue }: { idPrefix: string; defaultValue: string }) {
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={`${idPrefix}-team`}>Team name</Label>
+      <Input id={`${idPrefix}-team`} name="team_name" required maxLength={100} defaultValue={defaultValue} autoComplete="off" />
+    </div>
+  );
+}
+
+/** For a lead position without a team: its team is created along with what's added. */
 async function LeadTeamForm({ positionId, open, back }: { positionId: string; open: string; back: string }) {
   const supabase = await createClient();
   const position = await supabase
@@ -131,6 +141,9 @@ async function LeadTeamForm({ positionId, open, back }: { positionId: string; op
     .maybeSingle()
     .then(check);
   if (!position?.unit) notFound();
+  const teamName = suggestedTeamName(position.title);
+  const where =
+    position.unit.kind === "board" ? "as a top-level team" : `inside ${position.unit.name}`;
 
   return (
     <div className="max-w-xl space-y-6">
@@ -139,39 +152,85 @@ async function LeadTeamForm({ positionId, open, back }: { positionId: string; op
           <ArrowLeft aria-hidden="true" className="size-4" />
           Org chart
         </Link>
-        <h1 className="text-2xl font-semibold tracking-tight text-balance">Team for {position.title}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-balance">Add to {position.title}&apos;s Team</h1>
+        {!position.leads_unit_id ? (
+          <p className="text-sm text-muted-foreground">
+            {position.title} has no team yet. Adding a position or subteam also creates the team ({where}).
+          </p>
+        ) : null}
       </div>
       {position.leads_unit_id ? (
-        <p className="text-muted-foreground">This position already leads a team.</p>
+        <p className="text-muted-foreground">
+          This position already leads a team. Use the + in that team&apos;s row in the{" "}
+          <Link href={back} className="underline underline-offset-4">
+            org chart
+          </Link>
+          .
+        </p>
       ) : (
-        <Card>
-          <CardHeader>
-            <CardTitle>New Team</CardTitle>
-            <CardDescription>
-              {position.unit.kind === "board"
-                ? `A top-level team led by ${position.title}. It opens from that card in the chart.`
-                : `A team inside ${position.unit.name}, led by ${position.title}.`}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ActionForm action={quickCreateLeadTeam.bind(null, position.id, open)} className="space-y-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="lead-team-name">Team name</Label>
-                <Input
-                  id="lead-team-name"
-                  name="name"
-                  required
-                  maxLength={100}
-                  defaultValue={suggestedTeamName(position.title)}
-                  autoComplete="off"
-                />
-              </div>
-              <SubmitButton size="lg" pendingText="Creating…">
-                Create Team
-              </SubmitButton>
+        <>
+          <Card>
+            <CardHeader>
+              <CardTitle>New Position</CardTitle>
+              <CardDescription>A role in {position.title}&apos;s team.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ActionForm action={quickLeadAdd.bind(null, position.id, open, "position")} className="space-y-4">
+                <TeamNameInput idPrefix="pos" defaultValue={teamName} />
+                <div className="space-y-1.5">
+                  <Label htmlFor="lead-pos-title">Position title</Label>
+                  <Input id="lead-pos-title" name="title" required maxLength={150} placeholder="e.g. Social Media Coordinator…" autoComplete="off" />
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="lead-pos-max">Max people (optional)</Label>
+                    <Input id="lead-pos-max" name="max_holders" type="number" inputMode="numeric" min={1} placeholder="Unlimited" />
+                  </div>
+                  <div className="flex items-center gap-2 sm:pt-6">
+                    <input id="lead-pos-lead" name="is_lead" type="checkbox" className="size-4 accent-primary" />
+                    <Label htmlFor="lead-pos-lead">Lead position</Label>
+                  </div>
+                </div>
+                <SubmitButton size="lg" pendingText="Adding…">
+                  Add Position
+                </SubmitButton>
+              </ActionForm>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>New Subteam</CardTitle>
+              <CardDescription>
+                A smaller team inside {position.title}&apos;s team. Its lead position opens it in the chart.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ActionForm action={quickLeadAdd.bind(null, position.id, open, "subteam")} className="space-y-4">
+                <TeamNameInput idPrefix="sub" defaultValue={teamName} />
+                <div className="space-y-1.5">
+                  <Label htmlFor="lead-sub-name">Subteam name</Label>
+                  <Input id="lead-sub-name" name="name" required maxLength={100} placeholder="e.g. Content…" autoComplete="off" />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="lead-sub-lead">Subteam lead title (optional)</Label>
+                  <Input id="lead-sub-lead" name="lead_title" maxLength={150} placeholder="e.g. Content Lead…" autoComplete="off" />
+                </div>
+                <SubmitButton size="lg" pendingText="Adding…">
+                  Add Subteam
+                </SubmitButton>
+              </ActionForm>
+            </CardContent>
+          </Card>
+
+          <details className="rounded-lg border">
+            <summary className="cursor-pointer px-4 py-3 text-sm font-medium select-none">Only create the team</summary>
+            <ActionForm action={quickLeadAdd.bind(null, position.id, open, "team")} className="space-y-4 border-t p-4">
+              <TeamNameInput idPrefix="only" defaultValue={teamName} />
+              <SubmitButton pendingText="Creating…">Create Team</SubmitButton>
             </ActionForm>
-          </CardContent>
-        </Card>
+          </details>
+        </>
       )}
     </div>
   );

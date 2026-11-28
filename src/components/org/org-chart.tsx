@@ -100,7 +100,7 @@ export function OrgChart({
 
           {row.pending ? (
             <p className="pb-4 text-center text-sm text-muted-foreground">
-              No team yet.{manage ? " Use + to create it." : null}
+              No team yet.{manage ? " Use + to add positions or subteams." : null}
             </p>
           ) : row.cards.length === 0 && row.unledUnits.length === 0 && !manage ? (
             <p className="pb-4 text-center text-sm text-muted-foreground">No positions yet.</p>
