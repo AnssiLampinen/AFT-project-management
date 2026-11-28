@@ -1118,6 +1118,17 @@ export type Database = {
     Functions: {
       can_edit_part_request: { Args: { p_id: string }; Returns: boolean }
       can_edit_task: { Args: { p_task_id: string }; Returns: boolean }
+      claim_push_notifications: {
+        Args: { p_limit?: number }
+        Returns: {
+          body: string
+          id: string
+          person_id: string
+          title: string
+          type: Database["public"]["Enums"]["notification_type"]
+          url: string
+        }[]
+      }
       create_due_notifications: { Args: never; Returns: number }
       current_person_id: { Args: never; Returns: string }
       has_other_active_admin: {

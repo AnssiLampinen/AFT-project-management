@@ -8,6 +8,7 @@ import { can, getMember } from "@/lib/auth/session";
 import { parseOpenParam } from "@/lib/org/chart";
 import { slugify, uniqueSlug } from "@/lib/org/slug";
 import { uuid } from "@/lib/schemas";
+import { schedulePush } from "@/lib/push/schedule";
 import { createClient } from "@/lib/supabase/server";
 
 // Quick add from the org chart. RLS (manage_org) enforces the same rule in the database.
@@ -252,6 +253,7 @@ export async function quickAssign(
   const supabase = await createClient();
   const { error } = await supabase.from("assignments").insert({ ...parsed.data, position_id: positionId });
   if (error) return fail(dbMessage(error));
+  schedulePush();
   revalidatePath("/", "layout");
   backTo(open);
 }

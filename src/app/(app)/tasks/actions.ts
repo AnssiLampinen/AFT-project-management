@@ -14,6 +14,7 @@ import {
   taskStatusSchema,
   uuid,
 } from "@/lib/schemas";
+import { schedulePush } from "@/lib/push/schedule";
 import { createClient } from "@/lib/supabase/server";
 
 // All writes run as the member: RLS (can_edit_task etc.) decides what is allowed.
@@ -23,6 +24,7 @@ const badId = fail("Invalid id.");
 const denied = fail("You can't edit this task. Only its creator, assignees and task managers can.");
 
 function refresh(taskId?: string) {
+  schedulePush();
   revalidatePath("/tasks");
   revalidatePath("/");
   if (taskId) revalidatePath(`/tasks/${taskId}`);

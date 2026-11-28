@@ -14,6 +14,7 @@ import {
   taskPartSchema,
   uuid,
 } from "@/lib/schemas";
+import { schedulePush } from "@/lib/push/schedule";
 import { createClient } from "@/lib/supabase/server";
 
 // All writes run as the member. RLS (can_edit_part_request, can_edit_task) and the
@@ -24,6 +25,7 @@ const badId = fail("Invalid id.");
 const denied = fail("You can't edit this part request. Only its requester, handler and parts managers can.");
 
 function refresh(partId?: string, taskId?: string) {
+  schedulePush();
   revalidatePath("/parts");
   revalidatePath("/");
   if (partId) revalidatePath(`/parts/${partId}`);

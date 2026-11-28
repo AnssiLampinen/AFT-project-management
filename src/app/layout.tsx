@@ -16,6 +16,8 @@ export const metadata: Metadata = {
   title: { default: "AFT Portal", template: "%s · AFT Portal" },
   description: "Internal team portal for Aalto Formula Team",
   robots: { index: false, follow: false },
+  icons: { apple: "/icons/apple-touch.png" },
+  appleWebApp: { capable: true, title: "AFT Portal", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

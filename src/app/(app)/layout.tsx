@@ -1,11 +1,19 @@
 import Link from "next/link";
+import { Bell } from "lucide-react";
 import { AppNav } from "@/components/app-nav";
 import { PersonAvatar } from "@/components/person-avatar";
 import { Button } from "@/components/ui/button";
 import { can, getMember } from "@/lib/auth/session";
+import { createClient } from "@/lib/supabase/server";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const member = await getMember();
+  const supabase = await createClient();
+  const { count } = await supabase
+    .from("notifications")
+    .select("id", { count: "exact", head: true })
+    .is("read_at", null);
+  const unread = count ?? 0;
   const showAdmin = can(member, "admin") || can(member, "manage_org");
 
   return (
@@ -31,6 +39,21 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           <div className="flex-1">
             <AppNav showAdmin={showAdmin} />
           </div>
+          <Link
+            href="/notifications"
+            aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
+            className="relative flex size-9 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
+            <Bell aria-hidden="true" className="size-5" />
+            {unread ? (
+              <span
+                aria-hidden="true"
+                className="absolute top-0.5 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[0.65rem] font-semibold text-primary-foreground tabular-nums"
+              >
+                {unread > 99 ? "99+" : unread}
+              </span>
+            ) : null}
+          </Link>
           <Link href="/me" aria-label="My profile" className="rounded-full">
             <PersonAvatar person={member.person} size="sm" />
           </Link>

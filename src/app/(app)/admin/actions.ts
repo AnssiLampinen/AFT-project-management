@@ -16,6 +16,7 @@ import {
   unitSchema,
   uuid,
 } from "@/lib/schemas";
+import { schedulePush } from "@/lib/push/schedule";
 import { createClient } from "@/lib/supabase/server";
 
 // Permission checks here give friendly errors; RLS enforces the same rules in the database.
@@ -122,6 +123,7 @@ export async function createAssignment(_prev: ActionState, formData: FormData): 
   const supabase = await createClient();
   const { error } = await supabase.from("assignments").insert(parsed.data);
   if (error) return fail(dbMessage(error));
+  schedulePush();
   refresh();
   return ok("Assigned.");
 }

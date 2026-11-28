@@ -8,7 +8,10 @@ export function isPublicPath(pathname: string): boolean {
   return (
     pathname === "/login" ||
     pathname === "/privacy" ||
-    pathname.startsWith("/auth/")
+    pathname === "/sw.js" ||
+    pathname.startsWith("/auth/") ||
+    // Checks its own CRON_SECRET bearer token.
+    pathname.startsWith("/api/cron/")
   );
 }
 
