@@ -2,7 +2,7 @@
 
 Internal team management platform for **Aalto Formula Team ry** (Formula Student team at Aalto University, ~100 members, 35–40 actively designing the car).
 
-Status: planning complete for phases 1–3. Phase 4 (partner management) needs a design session before building.
+Status: phases 1–3 built. Phase 4 (partner management) designed 2026-11 (see §7 "Partners"); building next.
 
 ---
 
@@ -78,7 +78,7 @@ Keep dependencies minimal. Prefer server components and server actions over clie
 - **Service account with domain-wide delegation**, set up once by the Workspace admin. Scopes added only when a phase needs them:
   - Phase 1: `admin.directory.user.readonly` (optional: import members/photos from Workspace directory)
   - Phase 2: `drive.metadata.readonly` (resolve pasted Drive links to file name/icon)
-  - Phase 4: `gmail.readonly` (partner email threads, impersonating the assigned owner)
+  - Phase 4 (later step): `gmail.readonly` (partner email threads; each member sees only their own mailbox)
 - Files are never uploaded to the portal. Tasks, parts, milestones and companies hold **links to Drive files/folders**. The UI shows the file name and icon by resolving the link.
 - All subteams already have access to the whole shared Drive, so the portal does **not** manage Drive permissions.
 - Service account key stored as a Vercel env var (`GOOGLE_SERVICE_ACCOUNT_JSON`), never committed.
@@ -202,18 +202,79 @@ When someone gets their first primary assignment, the UI suggests assigning matc
 
 Notification types (phase 2): assigned to a task, comment on my task, task I'm on changes status, due tomorrow / overdue (daily cron), part request status change (requester), new part request in my unit (handler), position assigned to me.
 
-### Phase 4 (partners) — sketch only, design before building
+### Partners (Phase 4, designed 2026-11 with Anssi)
 
-**companies** (full): name, website, logo, tier (`bronze` | `silver` | `gold` | `main` | `none`), status (`prospect` | `contacted` | `negotiating` | `partner` | `former` | `declined`), Drive folder link, notes.
-**company_owners**: company ↔ people (assigned partnerships people).
-**company_contacts**: name, title, email, phone, notes, is_primary.
-**contracts**: company, start/end, cash value, in-kind value, Drive link to signed contract, status.
-**obligations**: contract, title (e.g. "logo on car", "reveal invitation", "recruiting post"), due date, status, responsible person.
-**interactions**: company, date, kind (email, call, meeting), summary. Last-contact date derived from interactions + Gmail.
-Gmail: show latest threads with the company's contact emails, fetched via service account impersonating each owner. Read-only.
-Company page also lists `part_requests` with that company (what we're getting from them).
+Partnerships work: finding partners, keeping in touch, contracts per season, and the deliverables we owe partners. Wording is always "partner/partnership", never "sponsor".
 
-Partnership tiers for reference: Bronze, Silver, Gold, Main partner. Wording: "partner/partnership", never "sponsor".
+**Who sees what**
+- **All members** see each partner's name, website, logo, current tier and partnership owners (e.g. to know who to thank or whom to ask). Part requests keep showing the partner/supplier name.
+- **Private partner data** (pipeline status, notes, follow-up date, contacts, contracts and values, interaction log) is visible only to:
+  - members with `manage_partners`
+  - the company's partnership owners (only for their own companies)
+  - board members, meaning anyone holding a current position in a unit of kind `board` (read-only)
+- **Editing:** `manage_partners`, or an owner for their own companies.
+- **Obligations:** also visible to the person responsible for the obligation, even if they are outside the partnerships team, so e.g. a marketing member sees "recruiting post for X" assigned to them.
+- **All of this lives in RLS** through a helper `can_see_company(company_id)`, plus `can_edit_company(company_id)`. Public fields are exposed through a security-definer view.
+
+**Seasons.** A season runs **September–August** and is labelled by its start year: `season_start_year = 2026` is "2026–27". Contracts belong to a season. A company's current tier comes from its signed contract for the current season. Tier history is kept.
+
+**companies** (extends the Phase 2 stub; readable by all members)
+- `name`, `website`, `logo_url` (https link, e.g. a Drive or website image; no uploads)
+
+**company_profiles** (private, 1:1 with companies)
+- `status`: `prospect` | `contacted` | `negotiating` | `partner` | `former` | `declined`
+- `drive_folder_url`, `notes`
+- `next_follow_up_on` (date; the owners get a reminder that day)
+
+**company_owners** (readable by all members, written by `manage_partners`)
+- `company_id`, `person_id`
+
+**company_contacts** (private)
+- `company_id`, `name`, `title`, `email`, `phone`, `notes`, `is_primary`
+
+**contracts** (private)
+- `company_id`, `season_start_year`, `tier` (`main` | `gold` | `silver` | `bronze` | `supporter`)
+- `status`: `draft` | `sent` | `signed` | `ended` | `cancelled`
+- `start_on`, `end_on`
+- `cash_value_eur`, `in_kind_value_eur`
+- `drive_url` (signed contract), `notes`
+
+**obligations** (private + responsible person) — what we owe the partner
+- `contract_id`, `title` (e.g. "logo on car", "reveal invitation", "recruiting post"), `description`
+- `due_on`, `status` (`todo` | `done` | `cancelled`)
+- `responsible_id`, `done_at`
+- The responsible person can mark it done.
+
+**interactions** (private) — manual log
+- `company_id`, `occurred_on`, `kind` (`email` | `call` | `meeting` | `other`), `summary`, `person_id` (who logged it)
+- "Last contact" = latest interaction.
+
+**Reminders** (daily cron, new notification types)
+- `partner_follow_up`: to the owners on `next_follow_up_on`.
+- `obligation_due`: to the responsible person 7 days before and on `due_on`.
+- `contract_ending`: to the owners 60 days before `end_on` of a signed contract.
+- Each goes out at most once per item per day, respecting notification preferences.
+
+**Gmail (later, not in the first Phase 4 build).** Read-only threads with a company's contact emails. Privacy rule decided with Anssi: each member sees only threads from **their own** mailbox (the service account impersonates the viewer, never another person). Needs the `gmail.readonly` domain-wide delegation scope, added only when this is built.
+
+**Pages**
+- `/partners`
+  - Members see the partner wall: current partners grouped by tier, with logo and owners.
+  - The private group also gets the pipeline: a list and a status board, filters (status, owner, tier, season), "My companies" and "Needs follow-up".
+- `/partners/[id]`
+  - Header: name, logo, tier, owners.
+  - Private part: status, notes, next follow-up, contacts, contracts by season with obligations, interaction log.
+  - For everyone: the part requests with that company and their values.
+- `/partners/obligations`
+  - My obligations; the private group sees all of them, open first, by due date.
+- `/partners/report`
+  - Value per season (private group): cash, in-kind and part-request value (`actual_value_eur`) per partner and per tier, with totals.
+
+**Build steps**
+1. Schema, RLS, the public view, reminder function and cron hook.
+2. `/partners` (wall and pipeline) and `/partners/[id]`: profile, owners, contacts, interaction log, parts.
+3. Contracts and obligations, `/partners/obligations`, reminders.
+4. `/partners/report`.
 
 ## 8. Pages (phases 1–3)
 
@@ -259,8 +320,9 @@ Done when: a lead can plan a milestone with tasks on a timeline, assign several 
 ### Phase 3 — Onboarding
 - Templates, checklists, suggestion on first primary assignment
 
-### Phase 4 — Partner management (design session first)
-- See §7 sketch. Gmail scope added only now.
+### Phase 4 — Partner management
+- Designed 2026-11, see §7 "Partners" (access split, seasons Sep–Aug, contracts, obligations, interaction log, reminders, value report).
+- Gmail (own mailbox only) is a later step; the `gmail.readonly` scope is added only then.
 
 ### Later / maybe
 - Telegram bot as second notification channel
