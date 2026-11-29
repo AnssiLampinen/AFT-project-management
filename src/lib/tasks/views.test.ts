@@ -3,8 +3,10 @@ import {
   addMonths,
   calendarWeeks,
   daysBetween,
+  dependencyChain,
   monthLabel,
   parseMonth,
+  spanWindow,
   timelineBar,
   timelineWindow,
 } from "./views";
@@ -58,5 +60,34 @@ describe("timelineBar", () => {
   it("skips tasks outside the window or without dates", () => {
     expect(timelineBar(win, "2026-12-01", "2026-12-05")).toBeNull();
     expect(timelineBar(win, null, null)).toBeNull();
+  });
+});
+
+describe("dependency chain", () => {
+  // a -> b -> c (c waits on b, b waits on a); d waits on b; e unrelated; x waits on c
+  const edges = [
+    { task_id: "b", depends_on_task_id: "a" },
+    { task_id: "c", depends_on_task_id: "b" },
+    { task_id: "d", depends_on_task_id: "b" },
+    { task_id: "x", depends_on_task_id: "c" },
+    { task_id: "e", depends_on_task_id: "f" },
+  ];
+  it("follows every step both ways", () => {
+    const c = dependencyChain(edges, "b");
+    expect([...c.upstream].sort()).toEqual(["a"]);
+    expect([...c.downstream].sort()).toEqual(["c", "d", "x"]);
+    const a = dependencyChain(edges, "a");
+    expect([...a.upstream]).toEqual([]);
+    expect([...a.downstream].sort()).toEqual(["b", "c", "d", "x"]);
+    expect([...dependencyChain(edges, "x").upstream].sort()).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("spanWindow", () => {
+  it("covers whole months of all dates", () => {
+    const w = spanWindow(["2026-12-10", null, "2026-10-03"])!;
+    expect([w.start, w.end, w.months]).toEqual(["2026-10-01", "2026-12-31", ["2026-10", "2026-11", "2026-12"]]);
+    expect(spanWindow([null])).toBeNull();
+    expect(spanWindow(["2026-01-01", "2030-01-01"], 6)!.months).toHaveLength(6);
   });
 });

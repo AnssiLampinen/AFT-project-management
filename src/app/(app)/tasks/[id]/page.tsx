@@ -9,6 +9,7 @@ import { PersonAvatar } from "@/components/person-avatar";
 import { DueDate, PriorityText, ProgressBar, StatusPill } from "@/components/tasks/task-bits";
 import { TaskFields } from "@/components/tasks/task-fields";
 import { TaskList } from "@/components/tasks/task-list";
+import { TaskTimeline } from "@/components/tasks/task-timeline";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -26,6 +27,7 @@ import {
   TASK_LIST_SELECT,
   canEditTask,
   fetchActivePeople,
+  fetchDependencyChain,
   fetchMilestoneOptions,
   fetchUnitOptions,
   normalizeTask,
@@ -33,6 +35,7 @@ import {
 } from "@/lib/tasks/queries";
 import { createClient } from "@/lib/supabase/server";
 import { describeActivity, linkLabel } from "@/lib/tasks/format";
+import { spanWindow } from "@/lib/tasks/views";
 import {
   addAssignee,
   addComment,
@@ -63,7 +66,7 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
   if (!uuid.safeParse(id).success) notFound();
 
   const supabase = await createClient();
-  const [member, task, subtasks, deps, blocking, links, comments, activity, parts] = await Promise.all([
+  const [member, task, subtasks, deps, blocking, links, comments, activity, parts, chain] = await Promise.all([
     getMember(),
     supabase
       .from("tasks")
@@ -114,6 +117,7 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
       .eq("task_id", id)
       .order("created_at")
       .then(check),
+    fetchDependencyChain(supabase, id),
   ]);
   if (!task) notFound();
 
@@ -123,6 +127,9 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
   const today = todayIso();
   const assignees = task.assignees.flatMap((a) => (a.person ? [a.person] : []));
   const progress = taskProgress(task.progress, subtasks);
+  // Mini timeline: every task connected through dependencies, any number of steps away.
+  const chainWindow = chain.tasks.length > 1 ? spanWindow(chain.tasks.flatMap((t) => [t.start_date, t.due_date])) : null;
+  const undated = chain.tasks.filter((t) => !t.start_date && !t.due_date).length;
 
   // Only needed for editing forms.
   const [people, unitData, milestones, otherTasks, openParts] = editable
@@ -278,6 +285,28 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
             ) : (
               <p className="text-sm text-muted-foreground">None.</p>
             )}
+            {chainWindow ? (
+              <div className="space-y-2">
+                <h3 className="text-sm font-medium">
+                  Connected tasks{" "}
+                  <span className="font-normal text-muted-foreground tabular-nums">({chain.tasks.length - 1})</span>
+                </h3>
+                <TaskTimeline
+                  tasks={chain.tasks}
+                  dependencies={chain.edges}
+                  milestones={[]}
+                  win={chainWindow}
+                  today={today}
+                  focusId={task.id}
+                />
+                {undated ? (
+                  <p className="text-xs text-muted-foreground">
+                    {undated} connected {undated === 1 ? "task has" : "tasks have"} no dates and {undated === 1 ? "isn't" : "aren't"}{" "}
+                    shown.
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
             {editable ? (
               <ActionForm action={addDependency.bind(null, task.id)} className="flex flex-wrap items-end gap-2" resetOnSuccess>
                 <div className="min-w-0 flex-1 space-y-1.5">

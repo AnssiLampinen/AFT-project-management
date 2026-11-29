@@ -119,3 +119,41 @@ export function timelineBar(
 export function parseMonth(value: string | null | undefined, today: string): string {
   return value && MONTH_RE.test(value) ? value : monthOf(today);
 }
+
+/** Whole months covering every given date (YYYY-MM-DD), at most `max` months. Null without dates. */
+export function spanWindow(dates: (string | null | undefined)[], max = 24): TimelineWindow | null {
+  const known = dates.filter((d): d is string => !!d).sort();
+  if (!known.length) return null;
+  const first = monthOf(known[0]!);
+  const last = monthOf(known[known.length - 1]!);
+  const count = (Number(last.slice(0, 4)) - Number(first.slice(0, 4))) * 12 + Number(last.slice(5)) - Number(first.slice(5)) + 1;
+  return timelineWindow(first, Math.min(Math.max(count, 1), max));
+}
+
+type DependencyEdge = { task_id: string; depends_on_task_id: string };
+
+/**
+ * Every task `id` waits on, directly or through other tasks (upstream), and every task that
+ * waits on it (downstream).
+ */
+export function dependencyChain(edges: DependencyEdge[], id: string) {
+  const walk = (from: (e: DependencyEdge) => string, to: (e: DependencyEdge) => string) => {
+    const next = new Map<string, string[]>();
+    for (const e of edges) next.set(from(e), [...(next.get(from(e)) ?? []), to(e)]);
+    const seen = new Set<string>();
+    const stack = [id];
+    while (stack.length) {
+      for (const n of next.get(stack.pop()!) ?? []) {
+        if (n !== id && !seen.has(n)) {
+          seen.add(n);
+          stack.push(n);
+        }
+      }
+    }
+    return seen;
+  };
+  return {
+    upstream: walk((e) => e.task_id, (e) => e.depends_on_task_id),
+    downstream: walk((e) => e.depends_on_task_id, (e) => e.task_id),
+  };
+}

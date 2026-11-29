@@ -123,6 +123,47 @@ export async function fetchDependencies(supabase: Client, taskIds: string[]) {
   return rows.filter((r) => ids.has(r.depends_on_task_id));
 }
 
+/**
+ * Every task connected to `taskId` through dependencies, in both directions and over any
+ * number of steps, with the edges between them (for the mini timeline on a task page).
+ */
+export async function fetchDependencyChain(supabase: Client, taskId: string, maxTasks = 200) {
+  const edges = new Map<string, { task_id: string; depends_on_task_id: string }>();
+  const ids = new Set([taskId]);
+  let frontier = [taskId];
+  while (frontier.length && ids.size < maxTasks) {
+    const list = frontier.join(",");
+    const rows = await supabase
+      .from("task_dependencies")
+      .select("task_id, depends_on_task_id")
+      .or(`task_id.in.(${list}),depends_on_task_id.in.(${list})`)
+      .then(check);
+    const next: string[] = [];
+    for (const r of rows) {
+      edges.set(`${r.task_id}>${r.depends_on_task_id}`, r);
+      for (const n of [r.task_id, r.depends_on_task_id]) {
+        if (!ids.has(n) && ids.size < maxTasks) {
+          ids.add(n);
+          next.push(n);
+        }
+      }
+    }
+    frontier = next;
+  }
+  if (ids.size === 1) return { tasks: [], edges: [] };
+  const tasks = await supabase
+    .from("tasks")
+    .select(TASK_LIST_SELECT)
+    .in("id", [...ids])
+    .then(check)
+    .then((rows) => withSubtasks(supabase, rows));
+  const visible = new Set(tasks.map((t) => t.id));
+  return {
+    tasks,
+    edges: [...edges.values()].filter((e) => visible.has(e.task_id) && visible.has(e.depends_on_task_id)),
+  };
+}
+
 /** Milestones with a due date in [from, to], for the timeline and calendar. */
 export function fetchMilestonesBetween(supabase: Client, from: string, to: string) {
   return supabase
