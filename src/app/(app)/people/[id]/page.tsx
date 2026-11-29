@@ -158,7 +158,7 @@ export default async function PersonPage({ params }: PageProps<"/people/[id]">) 
                         confirm={`Remove “${c.title}” from ${name}? Their progress is lost.`}
                       >
                         <SubmitButton variant="link" size="sm" className="h-auto px-0 text-xs text-muted-foreground" pendingText="Removing…">
-                          Remove checklist
+                          Remove Checklist
                         </SubmitButton>
                       </ActionForm>
                     ) : null

@@ -146,7 +146,7 @@ export default async function UncontactedPage({ searchParams }: PageProps<"/part
             </div>
             <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor="new-website">Website (optional)</Label>
-              <Input id="new-website" name="website" type="url" placeholder="https://…" spellCheck={false} />
+              <Input id="new-website" name="website" type="url" placeholder="https://…" spellCheck={false} autoComplete="off" />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor="new-about">What could they help with? (optional)</Label>

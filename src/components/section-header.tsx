@@ -45,7 +45,7 @@ export function SectionHeader({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-balance">{title}</h1>
         {action}
       </div>
       <nav aria-label={`${title} sections`} className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">

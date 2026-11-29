@@ -107,6 +107,7 @@ export function ItemFields({
       <div className="space-y-1.5">
         <Label htmlFor="item-link">Datasheet or spec link (optional)</Label>
         <Input
+          autoComplete="off"
           id="item-link"
           name="link_url"
           type="url"

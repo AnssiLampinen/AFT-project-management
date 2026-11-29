@@ -216,7 +216,7 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
         )}
         {access.manages ? (
           <details>
-            <summary className="cursor-pointer text-sm text-muted-foreground select-none">Add owner</summary>
+            <summary className="cursor-pointer text-sm text-muted-foreground select-none">Add Owner</summary>
             <ActionForm action={addOwner.bind(null, id)} className="mt-2 flex flex-wrap items-end gap-2" resetOnSuccess>
               <div className="min-w-0 flex-1 space-y-1.5">
                 <Label htmlFor="owner-person">Member</Label>
@@ -254,7 +254,7 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
                     {canEdit ? (
                       <ActionForm action={clearFollowUp.bind(null, id)}>
                         <SubmitButton variant="link" size="sm" className="h-auto px-0" pendingText="…">
-                          Mark done
+                          Mark Done
                         </SubmitButton>
                       </ActionForm>
                     ) : null}
@@ -338,7 +338,7 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
                       )}
                       {canEdit ? (
                         <details>
-                          <summary className="cursor-pointer text-sm text-muted-foreground select-none">Add obligation</summary>
+                          <summary className="cursor-pointer text-sm text-muted-foreground select-none">Add Obligation</summary>
                           <ActionForm action={addObligation.bind(null, id, c.id)} className="mt-2 space-y-3" resetOnSuccess>
                             <ObligationFields idPrefix={`new-obl-${c.id}`} people={people} />
                             <SubmitButton size="sm" pendingText="Adding…">
@@ -350,7 +350,7 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
                     </div>
                     {canEdit ? (
                       <details open={focusContract === c.id || undefined}>
-                        <summary className="cursor-pointer text-xs text-muted-foreground select-none">Edit contract</summary>
+                        <summary className="cursor-pointer text-xs text-muted-foreground select-none">Edit Contract</summary>
                         <div className="mt-2 space-y-3">
                           <ActionForm action={updateContract.bind(null, id, c.id)} className="space-y-3">
                             <ContractFields idPrefix={`contract-${c.id}`} season={season} values={c} hasItems={c.items.length > 0} />
@@ -363,7 +363,7 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
                             confirm={`Delete the ${seasonLabel(c.season_start_year)} contract and its obligations?`}
                           >
                             <SubmitButton variant="link" size="sm" className="h-auto px-0 text-destructive" pendingText="Deleting…">
-                              Delete contract
+                              Delete Contract
                             </SubmitButton>
                           </ActionForm>
                         </div>
@@ -377,7 +377,7 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
             )}
             {canEdit ? (
               <details className="rounded-lg border">
-                <summary className="cursor-pointer px-3 py-2 text-sm font-medium select-none">Add contract</summary>
+                <summary className="cursor-pointer px-3 py-2 text-sm font-medium select-none">Add Contract</summary>
                 <ActionForm action={addContract.bind(null, id)} className="space-y-3 border-t p-3" resetOnSuccess>
                   <ContractFields idPrefix="new-contract" season={season} />
                   <SubmitButton pendingText="Adding…">Add Contract</SubmitButton>
@@ -421,7 +421,7 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
                     {c.notes ? <p className="text-sm whitespace-pre-wrap break-words text-muted-foreground">{c.notes}</p> : null}
                     {canEdit ? (
                       <details>
-                        <summary className="cursor-pointer text-xs text-muted-foreground select-none">Edit contact</summary>
+                        <summary className="cursor-pointer text-xs text-muted-foreground select-none">Edit Contact</summary>
                         <div className="mt-2 space-y-3">
                           <ActionForm action={updateContact.bind(null, id, c.id)} className="space-y-3">
                             <ContactFields idPrefix={`contact-${c.id}`} values={c} />
@@ -431,7 +431,7 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
                           </ActionForm>
                           <ActionForm action={deleteContact.bind(null, id, c.id)} confirm={`Remove ${c.name}?`}>
                             <SubmitButton variant="link" size="sm" className="h-auto px-0 text-destructive" pendingText="Removing…">
-                              Remove contact
+                              Remove Contact
                             </SubmitButton>
                           </ActionForm>
                         </div>
@@ -445,7 +445,7 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
             )}
             {canEdit ? (
               <details className="rounded-lg border">
-                <summary className="cursor-pointer px-3 py-2 text-sm font-medium select-none">Add contact</summary>
+                <summary className="cursor-pointer px-3 py-2 text-sm font-medium select-none">Add Contact</summary>
                 <ActionForm action={addContact.bind(null, id)} className="space-y-3 border-t p-3" resetOnSuccess>
                   <ContactFields idPrefix="new-contact" />
                   <SubmitButton pendingText="Adding…">Add Contact</SubmitButton>
@@ -460,7 +460,7 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
             </h2>
             {canEdit ? (
               <details className="rounded-lg border">
-                <summary className="cursor-pointer px-3 py-2 text-sm font-medium select-none">Log contact</summary>
+                <summary className="cursor-pointer px-3 py-2 text-sm font-medium select-none">Log Contact</summary>
                 <div className="border-t p-3">
                   <ActionForm action={logInteraction.bind(null, id)} className="grid gap-3 sm:grid-cols-2" resetOnSuccess>
                     <div className="space-y-1.5">
@@ -573,7 +573,7 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="edit-website">Website (optional)</Label>
-                <Input id="edit-website" name="website" type="url" defaultValue={company.website ?? ""} placeholder="https://…" spellCheck={false} />
+                <Input id="edit-website" name="website" type="url" defaultValue={company.website ?? ""} placeholder="https://…" spellCheck={false} autoComplete="off" />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="edit-field">Field (optional)</Label>
@@ -598,11 +598,11 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="edit-logo">Logo image link (optional)</Label>
-                <Input id="edit-logo" name="logo_url" type="url" defaultValue={company.logo_url ?? ""} placeholder="https://…/logo.png" spellCheck={false} />
+                <Input id="edit-logo" name="logo_url" type="url" defaultValue={company.logo_url ?? ""} placeholder="https://…/logo.png" spellCheck={false} autoComplete="off" />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="edit-drive">Drive folder (optional)</Label>
-                <Input id="edit-drive" name="drive_folder_url" type="url" defaultValue={priv.profile.drive_folder_url ?? ""} placeholder="https://drive.google.com/…" spellCheck={false} />
+                <Input id="edit-drive" name="drive_folder_url" type="url" defaultValue={priv.profile.drive_folder_url ?? ""} placeholder="https://drive.google.com/…" spellCheck={false} autoComplete="off" />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="edit-follow-up">Next follow-up (optional)</Label>

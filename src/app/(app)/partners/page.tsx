@@ -233,7 +233,7 @@ export default async function PartnersPage({ searchParams }: PageProps<"/partner
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="new-website">Website (optional)</Label>
-                    <Input id="new-website" name="website" type="url" placeholder="https://…" spellCheck={false} />
+                    <Input id="new-website" name="website" type="url" placeholder="https://…" spellCheck={false} autoComplete="off" />
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="new-field">Field (optional)</Label>

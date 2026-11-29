@@ -283,7 +283,7 @@ function UnitFields({
       </div>
       <div className="space-y-1.5">
         <Label htmlFor={id("sort")}>Sort order</Label>
-        <Input id={id("sort")} name="sort_order" type="number" inputMode="numeric" defaultValue={unit?.sort_order ?? 0} />
+        <Input id={id("sort")} name="sort_order" type="number" inputMode="numeric" defaultValue={unit?.sort_order ?? 0} autoComplete="off" />
       </div>
       <div className="space-y-1.5">
         <Label htmlFor={id("color")}>Color (optional)</Label>
@@ -356,6 +356,7 @@ function PositionFields({
       <div className="space-y-1.5">
         <Label htmlFor={id("max")}>Max holders (empty = unlimited)</Label>
         <Input
+          autoComplete="off"
           id={id("max")}
           name="max_holders"
           type="number"
@@ -366,7 +367,7 @@ function PositionFields({
       </div>
       <div className="space-y-1.5">
         <Label htmlFor={id("sort")}>Sort order</Label>
-        <Input id={id("sort")} name="sort_order" type="number" inputMode="numeric" defaultValue={position?.sort_order ?? 0} />
+        <Input id={id("sort")} name="sort_order" type="number" inputMode="numeric" defaultValue={position?.sort_order ?? 0} autoComplete="off" />
       </div>
       {fixed ? null : (
       <div className="flex items-center gap-2 sm:col-span-2">

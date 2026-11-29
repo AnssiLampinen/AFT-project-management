@@ -63,7 +63,7 @@ export default async function OrgAddPage({ searchParams }: PageProps<"/org/add">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="pos-max">Max people (optional)</Label>
-                <Input id="pos-max" name="max_holders" type="number" inputMode="numeric" min={1} placeholder="Unlimited" />
+                <Input id="pos-max" name="max_holders" type="number" inputMode="numeric" min={1} placeholder="Unlimited" autoComplete="off" />
               </div>
               <div className="flex items-center gap-2 sm:pt-6">
                 <input id="pos-lead" name="is_lead" type="checkbox" className="size-4 accent-primary" />
@@ -184,7 +184,7 @@ async function LeadTeamForm({ positionId, open, back }: { positionId: string; op
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-1.5">
                     <Label htmlFor="lead-pos-max">Max people (optional)</Label>
-                    <Input id="lead-pos-max" name="max_holders" type="number" inputMode="numeric" min={1} placeholder="Unlimited" />
+                    <Input id="lead-pos-max" name="max_holders" type="number" inputMode="numeric" min={1} placeholder="Unlimited" autoComplete="off" />
                   </div>
                   <div className="flex items-center gap-2 sm:pt-6">
                     <input id="lead-pos-lead" name="is_lead" type="checkbox" className="size-4 accent-primary" />
@@ -224,7 +224,7 @@ async function LeadTeamForm({ positionId, open, back }: { positionId: string; op
           </Card>
 
           <details className="rounded-lg border">
-            <summary className="cursor-pointer px-4 py-3 text-sm font-medium select-none">Only create the team</summary>
+            <summary className="cursor-pointer px-4 py-3 text-sm font-medium select-none">Only Create the Team</summary>
             <ActionForm action={quickLeadAdd.bind(null, position.id, open, "team")} className="space-y-4 border-t p-4">
               <TeamNameInput idPrefix="only" defaultValue={teamName} />
               <SubmitButton pendingText="Creating…">Create Team</SubmitButton>

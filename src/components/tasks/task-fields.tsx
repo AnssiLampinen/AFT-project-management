@@ -101,6 +101,7 @@ export function TaskFields({
       <div className="space-y-1.5">
         <Label htmlFor="progress">Progress % (optional)</Label>
         <Input
+          autoComplete="off"
           id="progress"
           name="progress"
           type="number"
@@ -119,7 +120,7 @@ export function TaskFields({
           name="estimated_hours"
           inputMode="decimal"
           defaultValue={values?.estimated_hours ?? ""}
-          placeholder="e.g. 20"
+          placeholder="e.g. 20…"
           autoComplete="off"
         />
       </div>

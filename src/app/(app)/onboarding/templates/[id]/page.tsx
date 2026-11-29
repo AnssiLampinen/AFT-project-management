@@ -57,6 +57,7 @@ function StepFields({
       <div className="space-y-1.5">
         <Label htmlFor={`${idPrefix}-link`}>Link (optional)</Label>
         <Input
+          autoComplete="off"
           id={`${idPrefix}-link`}
           name="link_url"
           type="url"
@@ -172,7 +173,7 @@ export default async function TemplatePage({ params }: PageProps<"/onboarding/te
                   </div>
                 </div>
                 <details className="ml-8">
-                  <summary className="cursor-pointer text-xs text-muted-foreground select-none">Edit step</summary>
+                  <summary className="cursor-pointer text-xs text-muted-foreground select-none">Edit Step</summary>
                   <ActionForm action={updateStep.bind(null, template.id, s.id)} className="mt-2 space-y-3">
                     <StepFields idPrefix={`step-${s.id}`} values={s} />
                     <SubmitButton variant="outline" size="sm">

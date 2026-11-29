@@ -124,6 +124,7 @@ export function ContractFields({
         {hasItems ? (
           <>
             <Input
+              autoComplete="off"
               id={`${idPrefix}-kind`}
               value={formatEur(values.in_kind_value_eur ?? 0)}
               readOnly
@@ -140,7 +141,7 @@ export function ContractFields({
       </div>
       <div className="space-y-1.5">
         <Label htmlFor={`${idPrefix}-drive`}>Contract in Drive (optional)</Label>
-        <Input id={`${idPrefix}-drive`} name="drive_url" type="url" defaultValue={values.drive_url ?? ""} placeholder="https://drive.google.com/…" spellCheck={false} />
+        <Input id={`${idPrefix}-drive`} name="drive_url" type="url" defaultValue={values.drive_url ?? ""} placeholder="https://drive.google.com/…" spellCheck={false} autoComplete="off" />
       </div>
       <div className="space-y-1.5 sm:col-span-3">
         <Label htmlFor={`${idPrefix}-notes`}>Notes (optional)</Label>
@@ -282,7 +283,7 @@ export function ObligationItem({
               {o.status === "todo" ? (
                 <ActionForm action={setObligationStatus.bind(null, companyId, o.id, "cancelled")}>
                   <SubmitButton variant="link" size="sm" className="h-auto px-0 text-muted-foreground" pendingText="…">
-                    Cancel obligation
+                    Cancel Obligation
                   </SubmitButton>
                 </ActionForm>
               ) : null}
@@ -550,7 +551,7 @@ export function ContractItems({
       )}
       {canEdit ? (
         <details>
-          <summary className="cursor-pointer text-sm text-muted-foreground select-none">Add item</summary>
+          <summary className="cursor-pointer text-sm text-muted-foreground select-none">Add Item</summary>
           <ActionForm action={addContractItem.bind(null, companyId, contractId)} className="mt-2 space-y-3" resetOnSuccess>
             <ItemFields idPrefix={`new-item-${contractId}`} inventory={inventory} />
             <p className="text-xs text-muted-foreground">

@@ -338,7 +338,7 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
                       {sourcing && !current ? (
                         <ActionForm action={setCurrentSupplier.bind(null, part.id, s.company.id)}>
                           <SubmitButton variant="outline" size="sm" pendingText="…">
-                            Make current
+                            Make Current
                           </SubmitButton>
                         </ActionForm>
                       ) : null}
@@ -390,7 +390,7 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
             )}
             {editable ? (
               <details>
-                <summary className="cursor-pointer text-sm text-muted-foreground select-none">Add a possible supplier</summary>
+                <summary className="cursor-pointer text-sm text-muted-foreground select-none">Add Supplier</summary>
                 <ActionForm action={addSupplier.bind(null, part.id)} className="mt-2 grid gap-3 sm:grid-cols-2" resetOnSuccess>
                   <div className="space-y-1.5">
                     <Label htmlFor="sup-company">Company</Label>
@@ -544,7 +544,7 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
               <ActionForm action={addPartLink.bind(null, part.id)} className="grid gap-2 sm:grid-cols-[2fr_1fr_auto] sm:items-end" resetOnSuccess>
                 <div className="space-y-1.5">
                   <Label htmlFor="link-url">Link</Label>
-                  <Input id="link-url" name="url" type="url" required placeholder="https://drive.google.com/…" spellCheck={false} />
+                  <Input id="link-url" name="url" type="url" required placeholder="https://drive.google.com/…" spellCheck={false} autoComplete="off" />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="link-title">Name (optional)</Label>

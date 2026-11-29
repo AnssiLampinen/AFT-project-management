@@ -434,7 +434,7 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
               <ActionForm action={addLink.bind(null, task.id)} className="grid gap-2 sm:grid-cols-[2fr_1fr_auto] sm:items-end" resetOnSuccess>
                 <div className="space-y-1.5">
                   <Label htmlFor="link-url">Link</Label>
-                  <Input id="link-url" name="url" type="url" required placeholder="https://drive.google.com/…" spellCheck={false} />
+                  <Input id="link-url" name="url" type="url" required placeholder="https://drive.google.com/…" spellCheck={false} autoComplete="off" />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="link-title">Name (optional)</Label>

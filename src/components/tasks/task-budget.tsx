@@ -109,7 +109,7 @@ export function TaskBudgetSection({
           <p className="text-xs text-muted-foreground">Only you and task managers see your entries; everyone sees the total.</p>
         )}
         <details className="rounded-lg border">
-          <summary className="cursor-pointer px-3 py-2 text-sm font-medium select-none">Log hours</summary>
+          <summary className="cursor-pointer px-3 py-2 text-sm font-medium select-none">Log Hours</summary>
           <ActionForm
             action={logHours.bind(null, taskId)}
             className="grid gap-3 border-t p-3 sm:grid-cols-[10rem_7rem_1fr]"
@@ -121,7 +121,7 @@ export function TaskBudgetSection({
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="te-hours">Hours</Label>
-              <Input id="te-hours" name="hours" required inputMode="decimal" placeholder="e.g. 2.5" autoComplete="off" />
+              <Input id="te-hours" name="hours" required inputMode="decimal" placeholder="e.g. 2.5…" autoComplete="off" />
             </div>
             {managesTasks ? (
               <div className="space-y-1.5">
@@ -202,7 +202,7 @@ export function TaskBudgetSection({
         )}
         {editable ? (
           <details className="rounded-lg border">
-            <summary className="cursor-pointer px-3 py-2 text-sm font-medium select-none">Add cost</summary>
+            <summary className="cursor-pointer px-3 py-2 text-sm font-medium select-none">Add Cost</summary>
             <ActionForm action={addCostItem.bind(null, taskId)} className="space-y-3 border-t p-3" resetOnSuccess>
               <CostFields idPrefix="new-cost" />
               <SubmitButton size="sm" pendingText="Adding…">
