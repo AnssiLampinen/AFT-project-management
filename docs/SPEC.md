@@ -319,6 +319,7 @@ Responsive: everything must work on a phone (members will mostly check tasks on 
 **Navigation**
 - Main nav (top bar on desktop, tab bar on phones): Home, Tasks, Parts, Partners, Team. Admin is added on desktop for admins and org managers.
 - Section tabs under one header: Parts (Requests, Inventory); Team (People, Org, Open Positions, Onboarding); Partners (Overview, Not Contacted, Obligations, Report for the private group); Admin (People, Units & Positions; `/admin` opens People).
+- **Portal onboarding**: `/guide` (Team > Portal Guide) explains how the portal works, topic by topic, with a "Mark Guide as Read" button. Home shows a "Getting Started" card until its steps are done or hidden: read the guide, add a bio or join date, turn on push, log first hours. State per member in `portal_intro` (own row only). Team-specific onboarding stays in the checklist templates.
 - The avatar opens `/me`, which also holds notification settings, Admin (for phones) and Sign Out.
 - Home shows what needs the member: owed obligations, open onboarding, parts waiting for them (handlers), my tasks.
 - List pages: one filter row that shows "Active" when filters differ from the defaults and the result count. Detail pages keep a back link; add/edit forms are collapsed until opened.

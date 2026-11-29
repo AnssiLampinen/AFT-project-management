@@ -17,7 +17,7 @@ const ITEMS = [
 const ADMIN_ITEM = { href: "/admin", label: "Admin", icon: Users, desktopOnly: true } as const;
 
 // Sections that live under another nav item.
-const ALIASES: Record<string, string[]> = { "/parts": ["/inventory"], "/people": ["/org", "/onboarding"] };
+const ALIASES: Record<string, string[]> = { "/parts": ["/inventory"], "/people": ["/org", "/onboarding", "/guide"] };
 
 function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";

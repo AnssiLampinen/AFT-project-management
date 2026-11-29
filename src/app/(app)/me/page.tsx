@@ -48,6 +48,9 @@ export default async function MePage() {
           <Button asChild variant="outline">
             <Link href="/notifications/settings">Notifications</Link>
           </Button>
+          <Button asChild variant="outline">
+            <Link href="/guide">Portal Guide</Link>
+          </Button>
           {showAdmin ? (
             <Button asChild variant="outline">
               <Link href="/admin">Admin</Link>

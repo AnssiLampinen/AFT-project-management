@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { GettingStarted } from "@/components/getting-started";
+import { fetchIntroState, introSteps, showIntro } from "@/lib/portal-intro";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { can, getMember } from "@/lib/auth/session";
 import { PartList } from "@/components/parts/part-bits";
@@ -33,6 +35,7 @@ export default async function DashboardPage() {
       : [],
   ]);
   const openChecklists = checklists.filter((c) => !c.completed_at);
+  const intro = await fetchIntroState(supabase, member.person);
   const current = [...mine.primary, ...mine.secondary];
 
   return (
@@ -56,6 +59,8 @@ export default async function DashboardPage() {
           </AlertDescription>
         </Alert>
       ) : null}
+
+      {showIntro(intro) ? <GettingStarted steps={introSteps(intro)} /> : null}
 
       {myObligations.length ? (
         <section aria-labelledby="my-obligations-h" className="space-y-3 rounded-lg border p-4">
