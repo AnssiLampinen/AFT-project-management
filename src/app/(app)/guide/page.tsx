@@ -84,7 +84,7 @@ export default function GuidePage() {
               <b>Log your hours</b> in the task&apos;s Hours &amp; Budget section. Only you and task managers see your entries; everyone
               sees the total. Estimated hours are set in Edit Task, and other costs are listed there too.
             </li>
-            <li>In the timeline, hover over a task to highlight the tasks it waits on and the tasks waiting on it.</li>
+            <li>In the timeline, each bar fills up as the task gets done. Hover over a task to draw the tasks it waits on and the tasks waiting on it.</li>
           </ul>
         </Topic>
 
