@@ -12,21 +12,25 @@ import { inventoryFilterQuery, isLow, parseInventoryFilter } from "@/lib/invento
 import { fetchCategories, fetchItems } from "@/lib/inventory/queries";
 import { formatQuantity } from "@/lib/parts/meta";
 import { fetchUnitOptions } from "@/lib/tasks/queries";
+import { fetchMyTeamId } from "@/lib/people-queries";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Inventory" };
 
 export default async function InventoryPage({ searchParams }: PageProps<"/inventory">) {
-  const filter = parseInventoryFilter(await searchParams);
+  const params = await searchParams;
   const supabase = await createClient();
-  const [, { units, options: unitOptions }, categories] = await Promise.all([
-    getMember(),
+  const member = await getMember();
+  const [{ units, options: unitOptions }, categories, myTeam] = await Promise.all([
     fetchUnitOptions(supabase),
     fetchCategories(supabase),
+    fetchMyTeamId(supabase, member.person.id),
   ]);
+  // Start on the member's own team; ?unit=all shows every team.
+  const filter = parseInventoryFilter(params.unit === undefined && myTeam ? { ...params, unit: myTeam } : params);
   const items = await fetchItems(supabase, filter, units);
-  const filtered = !!(filter.unit || filter.category || filter.q);
+  const filtered = filter.unit !== myTeam || !!(filter.category || filter.q);
 
   return (
     <div className="space-y-6">
@@ -83,8 +87,8 @@ export default async function InventoryPage({ searchParams }: PageProps<"/invent
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="unit">Team</Label>
-            <NativeSelect id="unit" name="unit" defaultValue={filter.unit ?? ""}>
-              <option value="">All teams</option>
+            <NativeSelect id="unit" name="unit" defaultValue={filter.unit ?? "all"}>
+              <option value="all">All teams</option>
               {unitOptions.map((u) => (
                 <option key={u.id} value={u.id}>
                   {u.label}

@@ -178,7 +178,7 @@ export default async function PersonPage({ params }: PageProps<"/people/[id]">) 
             Open Tasks <span className="text-sm font-normal text-muted-foreground tabular-nums">({tasks.length})</span>
           </h2>
           {tasks.length ? (
-            <Link href={`/tasks?assignee=${person.id}`} className="text-sm underline-offset-4 hover:underline">
+            <Link href={`/tasks?mine=0&assignee=${person.id}`} className="text-sm underline-offset-4 hover:underline">
               View in Tasks
             </Link>
           ) : null}

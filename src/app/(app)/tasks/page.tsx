@@ -78,11 +78,11 @@ export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
     range ? fetchMilestonesBetween(supabase, range.from, range.to) : [],
   ]);
 
-  const filtered = taskFilterQuery({ ...filter, view: "list", month: null }) !== "";
+  const filtered = taskFilterQuery({ ...filter, view: "list", month: null, mine: true }) !== "";
   const managesTasks = can(member, "manage_tasks");
   const quick = [
-    { label: "Everyone", href: `/tasks${taskFilterQuery(filter, { mine: false, assignee: null })}`, active: !filter.mine },
     { label: "Mine", href: `/tasks${taskFilterQuery(filter, { mine: true, assignee: null })}`, active: filter.mine },
+    { label: "Everyone", href: `/tasks${taskFilterQuery(filter, { mine: false, assignee: null })}`, active: !filter.mine },
   ];
 
   return (
@@ -143,7 +143,7 @@ export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
 
       <FilterPanel active={filtered} count={`${tasks.length} ${tasks.length === 1 ? "task" : "tasks"}`}>
         <FilterForm className="grid gap-3 border-t p-3 sm:grid-cols-2 lg:grid-cols-3">
-          {filter.mine ? <input type="hidden" name="mine" value="1" /> : null}
+          {filter.mine ? null : <input type="hidden" name="mine" value="0" />}
           {filter.view !== "list" ? <input type="hidden" name="view" value={filter.view} /> : null}
           {filter.month ? <input type="hidden" name="month" value={filter.month} /> : null}
           <div className="space-y-1.5">

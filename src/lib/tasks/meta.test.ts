@@ -35,17 +35,17 @@ describe("parseTaskFilter", () => {
       unit: null,
       milestone: null,
       assignee: null,
-      mine: false,
+      mine: true,
       q: "",
       month: null,
     });
   });
   it("drops invalid values", () => {
     const f = parseTaskFilter({ view: "x", status: "bogus", unit: "nope", mine: "yes" });
-    expect([f.view, f.status, f.unit, f.mine]).toEqual(["list", "open", null, false]);
+    expect([f.view, f.status, f.unit, f.mine]).toEqual(["list", "open", null, true]);
   });
   it("round-trips through the query string", () => {
-    const f = parseTaskFilter({ view: "kanban", status: "blocked", unit: U, mine: "1", q: "brake", month: "2027-01" });
+    const f = parseTaskFilter({ view: "kanban", status: "blocked", unit: U, mine: "0", q: "brake", month: "2027-01" });
     const qs = new URLSearchParams(taskFilterQuery(f).slice(1));
     expect(parseTaskFilter(Object.fromEntries(qs))).toEqual(f);
   });

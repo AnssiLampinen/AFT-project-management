@@ -49,3 +49,42 @@ export async function fetchPersonAssignments(supabase: Client, personId: string)
     experience: all.filter((a) => !isCurrent(a)),
   };
 }
+
+/**
+ * The team a member belongs to: the top unit below the board above their primary position
+ * (a subteam member gets the whole team). Null for board-only members and people without a
+ * primary position. Used to start lists on "my team".
+ */
+export async function fetchMyTeamId(supabase: Client, personId: string): Promise<string | null> {
+  return (await fetchMyUnits(supabase, personId)).teamId;
+}
+
+/** The unit of a member's primary position and the team above it (see fetchMyTeamId). */
+export async function fetchMyUnits(
+  supabase: Client,
+  personId: string,
+): Promise<{ unitId: string | null; teamId: string | null }> {
+  const today = todayIso();
+  const [assignments, units] = await Promise.all([
+    supabase
+      .from("assignments")
+      .select("started_on, position:positions(unit_id)")
+      .eq("person_id", personId)
+      .eq("kind", "primary")
+      .or(`ended_on.is.null,ended_on.gte.${today}`)
+      .order("started_on")
+      .limit(1)
+      .then(check),
+    supabase.from("units").select("id, parent_id, kind").then(check),
+  ]);
+  const byId = new Map(units.map((u) => [u.id, u]));
+  const own = byId.get(assignments[0]?.position?.unit_id ?? "");
+  if (!own || own.kind === "board") return { unitId: own?.id ?? null, teamId: null };
+  let unit = own;
+  for (let i = 0; i < 20; i++) {
+    const parent = unit.parent_id ? byId.get(unit.parent_id) : undefined;
+    if (!parent || parent.kind === "board") break;
+    unit = parent;
+  }
+  return { unitId: own.id, teamId: unit.id };
+}

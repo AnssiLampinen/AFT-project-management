@@ -322,6 +322,7 @@ Responsive: everything must work on a phone (members will mostly check tasks on 
 - **Portal onboarding**: `/guide` (Team > Portal Guide) explains how the portal works, topic by topic, with a "Mark Guide as Read" button. Home shows a "Getting Started" card until its steps are done or hidden: read the guide, add a bio or join date, turn on push, log first hours. State per member in `portal_intro` (own row only). Team-specific onboarding stays in the checklist templates.
 - The avatar opens `/me`, which also holds notification settings, Admin (for phones) and Sign Out.
 - Home shows what needs the member: owed obligations, open onboarding, parts waiting for them (handlers), my tasks.
+- **Personal defaults**: every list opens on what concerns the member. Tasks: Mine (`mine=0` shows everyone). Parts: Waiting for Me for handlers, My Requests for others. Partners pipeline: My Companies for owners. Obligations: Mine. Inventory and People: the member's team (`unit=all` shows every team; `fetchMyTeamId`). Org chart: opened down to the member's unit (`open=` closes all).
 - List pages: one filter row that shows "Active" when filters differ from the defaults and the result count. Detail pages keep a back link; add/edit forms are collapsed until opened.
 
 ## 9. Phases

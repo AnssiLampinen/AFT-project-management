@@ -143,7 +143,7 @@ export default async function DashboardPage() {
             My Tasks{" "}
             <span className="text-sm font-normal text-muted-foreground tabular-nums">({myTasks.length} open)</span>
           </h2>
-          <Link href="/tasks?mine=1" className="text-sm underline-offset-4 hover:underline">
+          <Link href="/tasks" className="text-sm underline-offset-4 hover:underline">
             View all
           </Link>
         </div>

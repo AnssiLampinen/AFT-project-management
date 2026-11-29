@@ -106,7 +106,8 @@ export function parseTaskFilter(params: Params): TaskFilter {
     unit: id(params.unit),
     milestone: id(params.milestone),
     assignee: id(params.assignee),
-    mine: str(params.mine) === "1",
+    // Default: the member's own tasks. mine=0 shows everyone's.
+    mine: str(params.mine) !== "0",
     q: (str(params.q) ?? "").trim().slice(0, 100),
     month: /^\d{4}-(0[1-9]|1[0-2])$/.test(str(params.month) ?? "") ? (str(params.month) as string) : null,
   };
@@ -121,7 +122,7 @@ export function taskFilterQuery(filter: TaskFilter, overrides: Partial<TaskFilte
   if (f.unit) p.set("unit", f.unit);
   if (f.milestone) p.set("milestone", f.milestone);
   if (f.assignee) p.set("assignee", f.assignee);
-  if (f.mine) p.set("mine", "1");
+  if (!f.mine) p.set("mine", "0");
   if (f.q) p.set("q", f.q);
   if (f.month) p.set("month", f.month);
   const s = p.toString();

@@ -19,7 +19,7 @@ export function introSteps(s: IntroState): IntroStep[] {
     { key: "guide", label: "Read the portal guide", href: "/guide", done: s.guideRead },
     { key: "profile", label: "Add a bio or your join date to your profile", href: "/me", done: s.profileFilled },
     { key: "push", label: "Turn on notifications on your phone", href: "/notifications/settings", done: s.pushOn },
-    { key: "hours", label: "Log your first hours on a task", href: "/tasks?mine=1", done: s.loggedHours },
+    { key: "hours", label: "Log your first hours on a task", href: "/tasks", done: s.loggedHours },
   ];
 }
 

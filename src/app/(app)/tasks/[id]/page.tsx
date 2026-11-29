@@ -185,7 +185,7 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
           <PriorityText priority={task.priority} />
           <DueDate due={task.due_date} status={task.status} today={today} className="text-sm" />
           {task.unit ? (
-            <Link href={`/tasks?unit=${task.unit.id}`} className="text-muted-foreground hover:underline">
+            <Link href={`/tasks?mine=0&unit=${task.unit.id}`} className="text-muted-foreground hover:underline">
               {task.unit.name}
             </Link>
           ) : null}

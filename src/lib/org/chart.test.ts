@@ -81,7 +81,7 @@ describe("toggleHref", () => {
     expect(toggleHref(rows, 1, "data")).toBe("/org?open=electrical,data");
   });
   it("closes an open unit", () => {
-    expect(toggleHref(rows, 0, "electrical")).toBe("/org");
+    expect(toggleHref(rows, 0, "electrical")).toBe("/org?open=");
     expect(toggleHref(rows, 1, "battery")).toBe("/org?open=electrical");
   });
 });

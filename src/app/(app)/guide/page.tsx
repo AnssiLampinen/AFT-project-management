@@ -70,6 +70,11 @@ export default async function GuidePage() {
               notifications.
             </li>
             <li>
+              Lists start on what is yours: your tasks, your part requests (or the ones waiting for you), your partner
+              companies, and your team&apos;s people, stock and place in the org chart. Switch to All or Everyone when you need
+              the rest.
+            </li>
+            <li>
               Lists have a <b>Filters</b> row. Filters apply as soon as you change them, and the address keeps them, so you can
               bookmark or share a filtered list.
             </li>
@@ -79,7 +84,7 @@ export default async function GuidePage() {
         <Topic id="tasks">
           <ul>
             <li>
-              <Link href="/tasks?mine=1">My tasks</Link> lists what is assigned to you. Switch between List, Kanban, Timeline and
+              <Link href="/tasks">My tasks</Link> lists what is assigned to you. Switch between List, Kanban, Timeline and
               Calendar with the tabs.
             </li>
             <li>A task can have several assignees, subtasks, dependencies (&ldquo;waits on&rdquo;), linked parts, links and comments.</li>

@@ -12,6 +12,7 @@ import { check, fetchOrg } from "@/lib/org/queries";
 import { flattenPositions, flattenUnits } from "@/lib/org/tree";
 import { filterDirectory } from "@/lib/people-filter";
 import { personName } from "@/lib/people";
+import { fetchMyTeamId } from "@/lib/people-queries";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "People" };
@@ -21,12 +22,11 @@ const str = (v: string | string[] | undefined) => (typeof v === "string" ? v : u
 export default async function PeoplePage({ searchParams }: PageProps<"/people">) {
   const params = await searchParams;
   const q = str(params.q) ?? "";
-  const unitId = str(params.unit) ?? "";
   const positionId = str(params.position) ?? "";
 
   const supabase = await createClient();
-  const [, org, people] = await Promise.all([
-    getMember(),
+  const member = await getMember();
+  const [org, people, myTeam] = await Promise.all([
     fetchOrg(supabase),
     supabase
       .from("people")
@@ -34,7 +34,11 @@ export default async function PeoplePage({ searchParams }: PageProps<"/people">)
       .is("removed_at", null)
       .order("full_name")
       .then(check),
+    fetchMyTeamId(supabase, member.person.id),
   ]);
+  // Start on the member's own team; ?unit=all (or picking a position) shows everyone.
+  const unitParam = str(params.unit);
+  const unitId = unitParam === undefined ? (positionId ? "" : (myTeam ?? "")) : unitParam === "all" ? "" : unitParam;
 
   const flat = flattenPositions(org.tree);
   const positionUnit = new Map(org.positions.map((p) => [p.id, p.unit_id]));
@@ -58,7 +62,7 @@ export default async function PeoplePage({ searchParams }: PageProps<"/people">)
     label: path.map((u) => u.name).join(" › "),
   }));
 
-  const filtered = Boolean(q || unitId || positionId);
+  const filtered = Boolean(q || positionId || unitId !== (myTeam ?? ""));
 
   return (
     <div className="space-y-6">
@@ -79,8 +83,8 @@ export default async function PeoplePage({ searchParams }: PageProps<"/people">)
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="unit">Unit</Label>
-          <NativeSelect id="unit" name="unit" defaultValue={unitId}>
-            <option value="">All units</option>
+          <NativeSelect id="unit" name="unit" defaultValue={unitId || "all"}>
+            <option value="all">All units</option>
             {unitOptions.map((u) => (
               <option key={u.id} value={u.id}>
                 {u.label}

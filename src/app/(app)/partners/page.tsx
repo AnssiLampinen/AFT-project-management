@@ -41,9 +41,9 @@ import { createCompany } from "./actions";
 export const metadata: Metadata = { title: "Partners" };
 
 const SCOPES: { scope: PipelineScope; label: string }[] = [
-  { scope: "all", label: "All" },
   { scope: "mine", label: "My Companies" },
   { scope: "follow-up", label: "Needs Follow-up" },
+  { scope: "all", label: "All" },
 ];
 
 export default async function PartnersPage({ searchParams }: PageProps<"/partners">) {
@@ -61,8 +61,8 @@ export default async function PartnersPage({ searchParams }: PageProps<"/partner
     access.manages ? fetchCompanyFields(supabase) : [],
   ]);
 
-  // Owners who don't see everything start on their own companies.
-  const filter = parsePipelineFilter(await searchParams, access.seeAll ? "all" : "mine");
+  // Anyone who owns partnerships starts on their own companies.
+  const filter = parsePipelineFilter(await searchParams, access.ownedIds.size ? "mine" : "all");
   const shown = filterPipeline(pipeline, filter, member.person.id, today);
   const owners = [...new Map(pipeline.flatMap((c) => c.owners).map((o) => [o.id, o])).values()].sort((a, b) =>
     personName(a).localeCompare(personName(b)),

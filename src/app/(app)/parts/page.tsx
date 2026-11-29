@@ -30,9 +30,9 @@ export default async function PartsPage({ searchParams }: PageProps<"/parts">) {
   const supabase = await createClient();
   const member = await getMember();
   const me = member.person.id;
-  // Partnership people (handlers) start on their own queue.
+  // Everyone starts on what is theirs: handlers on their queue, others on their requests.
   const handlesParts = can(member, "manage_parts") || (await isPartnerOwner(supabase, me));
-  const filter = parsePartFilter(await searchParams, handlesParts ? "waiting" : "all");
+  const filter = parsePartFilter(await searchParams, handlesParts ? "waiting" : "mine");
 
   const [{ units, options: unitOptions }, people] = await Promise.all([
     fetchUnitOptions(supabase),

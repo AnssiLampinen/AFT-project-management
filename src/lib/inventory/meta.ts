@@ -97,7 +97,8 @@ export function parseInventoryFilter(params: Params): InventoryFilter {
 export function inventoryFilterQuery(filter: InventoryFilter, overrides: Partial<InventoryFilter> = {}): string {
   const f = { ...filter, ...overrides };
   const p = new URLSearchParams();
-  if (f.unit) p.set("unit", f.unit);
+  // "all" keeps the list from falling back to the member's own team.
+  p.set("unit", f.unit ?? "all");
   if (f.category) p.set("category", f.category);
   if (f.low) p.set("low", "1");
   if (f.q) p.set("q", f.q);

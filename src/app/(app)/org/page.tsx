@@ -6,7 +6,8 @@ import { OrgChart } from "@/components/org/org-chart";
 import { can, getMember } from "@/lib/auth/session";
 import { fetchOrg } from "@/lib/org/queries";
 import { buildChart, parseOpenParam } from "@/lib/org/chart";
-import { flattenPositions } from "@/lib/org/tree";
+import { flattenPositions, flattenUnits } from "@/lib/org/tree";
+import { fetchMyUnits } from "@/lib/people-queries";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
@@ -17,7 +18,15 @@ export default async function OrgPage({ searchParams }: PageProps<"/org">) {
   const listView = view === "list";
   const supabase = await createClient();
   // Member check and data load run in parallel; RLS protects the data either way.
-  const [member, { tree }] = await Promise.all([getMember(), fetchOrg(supabase)]);
+  const member = await getMember();
+  const [{ tree }, mine] = await Promise.all([fetchOrg(supabase), fetchMyUnits(supabase, member.person.id)]);
+  // Without ?open=, the chart opens down to the member's own unit.
+  const myChain =
+    flattenUnits(tree)
+      .find((u) => u.unit.id === mine.unitId)
+      ?.path.filter((u) => u.kind !== "board")
+      .map((u) => u.slug) ?? [];
+  const openSlugs = open === undefined ? myChain : parseOpenParam(open);
   const manage = can(member, "manage_org")
     ? { boardUnitId: tree.find((n) => n.unit.kind === "board")?.unit.id ?? null }
     : null;
@@ -42,7 +51,7 @@ export default async function OrgPage({ searchParams }: PageProps<"/org">) {
       ) : (
         // Break out of the page's max width so wide levels fit without scrolling.
         <div className="mx-[calc(50%-50vw)] px-2 sm:px-4">
-          <OrgChart rows={buildChart(tree, parseOpenParam(open))} manage={manage} />
+          <OrgChart rows={buildChart(tree, openSlugs)} manage={manage} />
         </div>
       )}
     </div>
