@@ -11,8 +11,10 @@ import { getMember } from "@/lib/auth/session";
 import { todayIso } from "@/lib/dates";
 import {
   ACTIVE,
+  BOARD_STATUSES,
   COMPANY_STATUS_LABEL,
   PIPELINE,
+  customCols,
   TIER_LABEL,
   displayHost,
   filterPipeline,
@@ -64,13 +66,8 @@ export default async function PartnersPage({ searchParams }: PageProps<"/partner
   const owners = [...new Map(pipeline.flatMap((c) => c.owners).map((o) => [o.id, o])).values()].sort((a, b) =>
     personName(a).localeCompare(personName(b)),
   );
-  // Former and declined companies only appear in the list view.
-  const columns = (filter.status === "all" ? PIPELINE : filter.status === "active" ? ACTIVE : [filter.status]).filter(
-    (s) => s !== "former" && s !== "declined",
-  );
-  const board = filter.view === "board" && columns.length > 0;
-  const visible = board ? shown.filter((c) => columns.includes(c.status)) : shown;
-  const filtered = filter.status !== "active" || !!filter.owner || !!filter.q;
+  const board = filter.view === "board";
+  const filtered = (board ? customCols(filter.cols) : filter.status !== "active") || !!filter.owner || !!filter.q;
 
   return (
     <div className="space-y-8">
@@ -184,18 +181,40 @@ export default async function PartnersPage({ searchParams }: PageProps<"/partner
                 <Label htmlFor="q">Search</Label>
                 <Input id="q" name="q" type="search" defaultValue={filter.q} placeholder="Company name…" autoComplete="off" />
               </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="status">Status</Label>
-                <NativeSelect id="status" name="status" defaultValue={filter.status}>
-                  <option value="active">Active (contacted, negotiating, partner)</option>
-                  <option value="all">All</option>
-                  {PIPELINE.map((s) => (
-                    <option key={s} value={s}>
-                      {COMPANY_STATUS_LABEL[s]}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </div>
+              {board ? (
+                <fieldset className="space-y-1.5 sm:col-span-2 lg:col-span-1">
+                  <legend className="text-sm font-medium">Columns</legend>
+                  {/* Always sent, so unchecking everything isn't read as "use the default". */}
+                  <input type="hidden" name="cols" value="" />
+                  <div className="flex flex-wrap gap-x-4 gap-y-2 pt-1">
+                    {BOARD_STATUSES.map((s) => (
+                      <label key={s} className="flex items-center gap-2 text-sm">
+                        <input
+                          type="checkbox"
+                          name="cols"
+                          value={s}
+                          defaultChecked={filter.cols.includes(s)}
+                          className="size-4 accent-primary"
+                        />
+                        {COMPANY_STATUS_LABEL[s]}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              ) : (
+                <div className="space-y-1.5">
+                  <Label htmlFor="status">Status</Label>
+                  <NativeSelect id="status" name="status" defaultValue={filter.status}>
+                    <option value="active">Active (contacted, negotiating, partner)</option>
+                    <option value="all">All</option>
+                    {PIPELINE.map((s) => (
+                      <option key={s} value={s}>
+                        {COMPANY_STATUS_LABEL[s]}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </div>
+              )}
               <div className="space-y-1.5">
                 <Label htmlFor="owner">Owner</Label>
                 <NativeSelect id="owner" name="owner" defaultValue={filter.owner ?? ""}>
@@ -213,7 +232,9 @@ export default async function PartnersPage({ searchParams }: PageProps<"/partner
                 </Button>
                 {filtered ? (
                   <Button asChild variant="ghost" size="lg">
-                    <Link href={`/partners${pipelineFilterQuery(filter, { status: "active", owner: null, q: "" })}`}>Clear</Link>
+                    <Link href={`/partners${pipelineFilterQuery(filter, { status: "active", cols: [...ACTIVE], owner: null, q: "" })}`}>
+                      Clear
+                    </Link>
                   </Button>
                 ) : null}
               </div>
@@ -221,13 +242,14 @@ export default async function PartnersPage({ searchParams }: PageProps<"/partner
           </details>
 
           <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
-            {visible.length} {visible.length === 1 ? "company" : "companies"}
+            {shown.length} {shown.length === 1 ? "company" : "companies"}
           </p>
-          {filter.view === "board" && !board ? (
-            <p className="text-sm text-muted-foreground">Former and declined companies are shown as a list.</p>
-          ) : null}
           {board ? (
-            <PipelineBoard companies={visible} columns={columns} today={today} />
+            filter.cols.length ? (
+              <PipelineBoard companies={shown} columns={filter.cols} today={today} />
+            ) : (
+              <p className="text-sm text-muted-foreground">Tick at least one column in Filters.</p>
+            )
           ) : (
             <PipelineList companies={shown} tiers={tiers} today={today} />
           )}

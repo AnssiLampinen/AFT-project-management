@@ -106,7 +106,7 @@ export function displayHost(url: string): string {
 }
 
 // ---------------------------------------------------------------------------
-// Pipeline filter (?view=&scope=&status=&owner=&q=)
+// Pipeline filter (?view=&scope=&status=&cols=&owner=&q=)
 // ---------------------------------------------------------------------------
 
 export const PIPELINE_SCOPES = ["all", "mine", "follow-up"] as const;
@@ -115,8 +115,10 @@ export type PipelineScope = (typeof PIPELINE_SCOPES)[number];
 export type PipelineFilter = {
   view: "list" | "board";
   scope: PipelineScope;
-  /** "active" hides not contacted (own page), former and declined. */
+  /** List view. "active" hides not contacted (own page), former and declined. */
   status: CompanyStatus | "active" | "all";
+  /** Board view: the status columns to show (checkboxes). */
+  cols: CompanyStatus[];
   owner: string | null;
   q: string;
 };
@@ -132,11 +134,18 @@ export function parsePipelineFilter(params: Params, defaultScope: PipelineScope)
   const statusRaw = first(params.status);
   const status =
     statusRaw === "all" ? "all" : (PIPELINE.find((s) => s === statusRaw) ?? "active");
+  // The form always sends an empty `cols` so "nothing checked" differs from "not given".
+  const colsRaw = params.cols === undefined ? null : [params.cols].flat();
+  const cols = colsRaw ? BOARD_STATUSES.filter((s) => colsRaw.includes(s)) : [...ACTIVE];
   const ownerRaw = first(params.owner);
   const owner = ownerRaw && UUID_RE.test(ownerRaw) ? ownerRaw : null;
   const q = (first(params.q) ?? "").trim().slice(0, 100);
-  return { view, scope, status, owner, q };
+  return { view, scope, status, cols, owner, q };
 }
+
+/** True when the board shows other columns than the default (contacted, negotiating, partner). */
+export const customCols = (cols: readonly CompanyStatus[]) =>
+  cols.length !== ACTIVE.length || cols.some((s) => !ACTIVE.includes(s));
 
 export function pipelineFilterQuery(filter: PipelineFilter, overrides: Partial<PipelineFilter> = {}): string {
   const f = { ...filter, ...overrides };
@@ -144,6 +153,10 @@ export function pipelineFilterQuery(filter: PipelineFilter, overrides: Partial<P
   if (f.view !== "list") p.set("view", f.view);
   p.set("scope", f.scope);
   if (f.status !== "active") p.set("status", f.status);
+  if (customCols(f.cols)) {
+    if (f.cols.length) for (const s of f.cols) p.append("cols", s);
+    else p.set("cols", "");
+  }
   if (f.owner) p.set("owner", f.owner);
   if (f.q) p.set("q", f.q);
   return `?${p.toString()}`;
@@ -151,6 +164,9 @@ export function pipelineFilterQuery(filter: PipelineFilter, overrides: Partial<P
 
 /** Statuses shown in the default pipeline view. Not contacted companies have their own page. */
 export const ACTIVE: readonly CompanyStatus[] = ["contacted", "negotiating", "partner"];
+
+/** Statuses that can be board columns. Former and declined only appear in the list view. */
+export const BOARD_STATUSES: readonly CompanyStatus[] = ["prospect", "contacted", "negotiating", "partner"];
 
 type PipelineRow = {
   name: string;
@@ -165,8 +181,12 @@ export function filterPipeline<T extends PipelineRow>(rows: T[], f: PipelineFilt
   return rows.filter((r) => {
     if (f.scope === "mine" && !r.owners.some((o) => o.id === me)) return false;
     if (f.scope === "follow-up" && !(r.next_follow_up_on && r.next_follow_up_on <= today)) return false;
-    if (f.status === "active" && !ACTIVE.includes(r.status)) return false;
-    if (f.status !== "active" && f.status !== "all" && r.status !== f.status) return false;
+    if (f.view === "board") {
+      if (!f.cols.includes(r.status)) return false;
+    } else {
+      if (f.status === "active" && !ACTIVE.includes(r.status)) return false;
+      if (f.status !== "active" && f.status !== "all" && r.status !== f.status) return false;
+    }
     if (f.owner && !r.owners.some((o) => o.id === f.owner)) return false;
     if (q && !r.name.toLowerCase().includes(q)) return false;
     return true;
