@@ -174,3 +174,68 @@
     scroll-behavior: auto !important;
   }
 }
+/* Whole-team org tree: nested levels joined by connector lines. */
+.org-level {
+  display: flex;
+  justify-content: center;
+  position: relative;
+  padding-top: 1.5rem;
+}
+.org-level.org-root {
+  padding-top: 0;
+  gap: 3rem;
+}
+.org-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  padding: 1.5rem 0.5rem 0;
+}
+/* Half of the bar above each node, left and right, plus the drop into it. */
+.org-node::before,
+.org-node::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 1.5rem;
+  border-top: 2px solid var(--color-border);
+}
+.org-node::before {
+  right: 50%;
+}
+.org-node::after {
+  left: 50%;
+  border-left: 2px solid var(--color-border);
+}
+.org-node:first-child::before,
+.org-node:last-child::after {
+  border-top: 0;
+}
+.org-node:last-child:not(:first-child)::before {
+  border-right: 2px solid var(--color-border);
+  border-top-right-radius: 0.5rem;
+}
+.org-node:last-child:not(:first-child)::after {
+  border-left: 0;
+}
+.org-node:first-child:not(:last-child)::after {
+  border-top-left-radius: 0.5rem;
+}
+/* The line down from a box to the bar of its branches. */
+.org-node > .org-level::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 1.5rem;
+  border-left: 2px solid var(--color-border);
+}
+.org-root > .org-node {
+  padding-top: 0;
+}
+.org-root > .org-node::before,
+.org-root > .org-node::after {
+  display: none;
+}

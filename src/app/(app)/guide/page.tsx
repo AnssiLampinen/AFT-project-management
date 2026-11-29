@@ -124,7 +124,8 @@ export default function GuidePage() {
           <ul>
             <li>
               <Link href="/people">People</Link> is the member directory. <Link href="/org">Org</Link> shows units, positions and
-              who holds them.
+              who holds them. Its <Link href="/org?view=tree">Tree</Link> view shows the whole team at once, with your own position
+              highlighted; drag to move and scroll or pinch to zoom.
             </li>
             <li>
               Every team has a default &ldquo;Member&rdquo; position for people without a specific role. Board members
