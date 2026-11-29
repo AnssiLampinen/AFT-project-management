@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { GettingStarted } from "@/components/getting-started";
 import { fetchIntroState, introSteps, showIntro } from "@/lib/portal-intro";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -94,14 +95,16 @@ export default async function DashboardPage() {
       ) : null}
 
       {openChecklists.length ? (
-        <section aria-labelledby="my-onboarding-h" className="space-y-3 rounded-lg border p-4">
-          <div className="flex items-baseline justify-between gap-2">
+        <Link
+          href="/onboarding"
+          aria-labelledby="my-onboarding-h"
+          className="block space-y-3 rounded-lg border p-4 transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        >
+          <div className="flex items-center justify-between gap-2">
             <h2 id="my-onboarding-h" className="text-lg font-semibold">
               My Onboarding
             </h2>
-            <Link href="/onboarding" className="text-sm underline-offset-4 hover:underline">
-              Open checklist
-            </Link>
+            <ChevronRight aria-hidden="true" className="size-4 text-muted-foreground" />
           </div>
           <ul className="space-y-3">
             {openChecklists.map((c) => {
@@ -119,7 +122,7 @@ export default async function DashboardPage() {
               );
             })}
           </ul>
-        </section>
+        </Link>
       ) : null}
 
       {waitingParts.length ? (
