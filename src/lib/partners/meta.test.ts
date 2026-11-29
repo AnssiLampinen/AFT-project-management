@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { buildReport, seasonRange, seasonChoices, sortObligations, displayHost, filterPipeline, parsePipelineFilter, pipelineFilterQuery, seasonLabel, seasonOf } from "./meta";
+import {
+  buildReport,
+  displayHost,
+  filterPipeline,
+  groupByField,
+  parsePipelineFilter,
+  pipelineFilterQuery,
+  seasonChoices,
+  seasonLabel,
+  seasonOf,
+  seasonRange,
+  sortObligations,
+} from "./meta";
 
 describe("seasons", () => {
   it("starts in September", () => {
@@ -48,11 +60,12 @@ describe("pipeline filter", () => {
     ];
     const base = parsePipelineFilter({}, "all");
     const names = (f: typeof base) => filterPipeline(rows, f, me, "2026-11-28").map((r) => r.name);
-    expect(names(base)).toEqual(["Alpha Oy", "Gamma"]);
+    expect(names(base)).toEqual(["Alpha Oy"]);
     expect(names({ ...base, status: "all" })).toEqual(["Alpha Oy", "Beta Ab", "Gamma"]);
     expect(names({ ...base, scope: "mine" })).toEqual(["Alpha Oy"]);
     expect(names({ ...base, scope: "follow-up" })).toEqual(["Alpha Oy"]);
-    expect(names({ ...base, q: "gam" })).toEqual(["Gamma"]);
+    expect(names({ ...base, status: "all", q: "gam" })).toEqual(["Gamma"]);
+    expect(names({ ...base, status: "prospect" })).toEqual(["Gamma"]);
   });
 });
 
@@ -100,4 +113,21 @@ describe("buildReport", () => {
     expect(r.pending).toBe(10000);
   });
   it("season range", () => expect(seasonRange(2026)).toEqual({ from: "2026-09-01", to: "2027-08-31" }));
+});
+
+describe("groupByField", () => {
+  it("groups case-insensitively, A–Z, no field last", () => {
+    const rows = [
+      { name: "Zeta", field: "machining" },
+      { name: "Alpha", field: null },
+      { name: "Beta", field: "Machining" },
+      { name: "Gamma", field: "Electronics" },
+      { name: "Delta", field: "  " },
+    ];
+    expect(groupByField(rows).map((g) => [g.field, g.companies.map((c) => c.name)])).toEqual([
+      ["Electronics", ["Gamma"]],
+      ["machining", ["Beta", "Zeta"]],
+      [null, ["Alpha", "Delta"]],
+    ]);
+  });
 });

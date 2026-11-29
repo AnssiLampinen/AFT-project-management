@@ -15,6 +15,7 @@ import {
   newCompanySchema,
   obligationSchema,
   obligationStatusSchema,
+  uncontactedCompanySchema,
   uuid,
 } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/server";
@@ -56,6 +57,18 @@ export async function createCompany(_prev: ActionState, formData: FormData): Pro
   }
   refresh();
   redirect(`/partners/${data.id}`);
+}
+
+/** Any member may add a company to the uncontacted list (starts as 'prospect'). */
+export async function addUncontactedCompany(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await getMember();
+  const parsed = uncontactedCompanySchema.safeParse(formObject(formData));
+  if (!parsed.success) return fail(zodMessage(parsed.error));
+  const supabase = await createClient();
+  const { error } = await supabase.from("companies").insert(parsed.data);
+  if (error) return fail(error.code === "23505" ? duplicateName : dbMessage(error));
+  refresh();
+  return ok(`${parsed.data.name} added.`);
 }
 
 /** Name, links (public) and pipeline fields (private) in one form. */

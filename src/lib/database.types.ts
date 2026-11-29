@@ -64,7 +64,10 @@ export type Database = {
       }
       companies: {
         Row: {
+          about: string | null
           created_at: string
+          created_by: string | null
+          field: string | null
           id: string
           logo_url: string | null
           name: string
@@ -72,7 +75,10 @@ export type Database = {
           website: string | null
         }
         Insert: {
+          about?: string | null
           created_at?: string
+          created_by?: string | null
+          field?: string | null
           id?: string
           logo_url?: string | null
           name: string
@@ -80,14 +86,25 @@ export type Database = {
           website?: string | null
         }
         Update: {
+          about?: string | null
           created_at?: string
+          created_by?: string | null
+          field?: string | null
           id?: string
           logo_url?: string | null
           name?: string
           updated_at?: string
           website?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "companies_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       company_contacts: {
         Row: {
@@ -1729,6 +1746,12 @@ export type Database = {
         }[]
       }
       season_of: { Args: { p_date: string }; Returns: number }
+      uncontacted_company_ids: {
+        Args: never
+        Returns: {
+          company_id: string
+        }[]
+      }
     }
     Enums: {
       app_permission:

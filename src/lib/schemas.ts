@@ -289,7 +289,12 @@ export const companySchema = z.object({
   name: requiredText(200),
   website: optionalHttps.refine((v) => v === null || v.length <= 500, "link is too long"),
   logo_url: optionalHttps,
+  field: optionalText(100),
+  about: optionalText(2000),
 });
+
+/** A company any member can add to the uncontacted list. */
+export const uncontactedCompanySchema = companySchema.omit({ logo_url: true });
 
 /** Private pipeline fields (company_profiles). */
 export const companyProfileSchema = z.object({

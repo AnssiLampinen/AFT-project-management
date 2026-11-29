@@ -34,6 +34,7 @@ import {
 } from "@/lib/partners/meta";
 import {
   fetchCompany,
+  fetchCompanyFields,
   fetchCompanyPrivate,
   fetchInventoryOptions,
   fetchObligations,
@@ -120,7 +121,7 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
   const today = todayIso();
   const season = seasonOf(today);
 
-  const [company, priv, tiers, parts, people, myObligations, inventory] = await Promise.all([
+  const [company, priv, tiers, parts, people, myObligations, inventory, fields] = await Promise.all([
     fetchCompany(supabase, id),
     canSee ? fetchCompanyPrivate(supabase, id) : null,
     fetchTierMap(supabase),
@@ -135,6 +136,7 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
     // Someone responsible for an obligation but outside the partnership team still sees theirs.
     canSee ? [] : fetchObligations(supabase, { responsibleId: member.person.id, openOnly: false }),
     canEdit ? fetchInventoryOptions(supabase) : [],
+    canEdit ? fetchCompanyFields(supabase) : [],
   ]);
   const mine = sortObligations(myObligations.filter((o) => o.contract?.company?.id === id));
   if (!company) notFound();
@@ -156,6 +158,11 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
             <div className="flex flex-wrap items-center gap-2">
               {tier ? <TierBadge tier={tier} /> : null}
               {priv ? <CompanyStatusPill status={priv.profile.status} /> : null}
+              {company.field ? (
+                <span className="inline-flex h-5 items-center rounded-full border px-2 text-xs text-muted-foreground">
+                  {company.field}
+                </span>
+              ) : null}
               {company.website ? (
                 <a
                   href={company.website}
@@ -171,6 +178,7 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
             {tier ? (
               <p className="text-xs text-muted-foreground">Partner in {seasonLabel(season)}</p>
             ) : null}
+            {company.about ? <p className="text-sm whitespace-pre-wrap break-words">{company.about}</p> : null}
           </div>
         </div>
       </div>
@@ -552,6 +560,27 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
               <div className="space-y-1.5">
                 <Label htmlFor="edit-website">Website (optional)</Label>
                 <Input id="edit-website" name="website" type="url" defaultValue={company.website ?? ""} placeholder="https://…" spellCheck={false} />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="edit-field">Field (optional)</Label>
+                <Input
+                  id="edit-field"
+                  name="field"
+                  maxLength={100}
+                  list="company-fields"
+                  defaultValue={company.field ?? ""}
+                  placeholder="e.g. Machining…"
+                  autoComplete="off"
+                />
+                <datalist id="company-fields">
+                  {fields.map((f) => (
+                    <option key={f} value={f} />
+                  ))}
+                </datalist>
+              </div>
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label htmlFor="edit-about">What could they help with? (optional, visible to all members)</Label>
+                <Textarea id="edit-about" name="about" rows={2} maxLength={2000} defaultValue={company.about ?? ""} />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="edit-logo">Logo image link (optional)</Label>

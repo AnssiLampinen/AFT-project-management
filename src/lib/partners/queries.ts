@@ -103,7 +103,7 @@ export async function fetchTierMap(supabase: Client): Promise<Map<string, Partne
 export async function fetchCompany(supabase: Client, id: string) {
   const row = await supabase
     .from("companies")
-    .select(`id, name, website, logo_url, ${OWNERS}`)
+    .select(`id, name, website, logo_url, field, about, ${OWNERS}`)
     .eq("id", id)
     .maybeSingle()
     .then(check);
@@ -173,3 +173,27 @@ export function fetchInventoryOptions(supabase: Client) {
   return supabase.from("inventory_items").select("id, name, uom, location").order("name").limit(2000).then(check);
 }
 export type InventoryOption = Awaited<ReturnType<typeof fetchInventoryOptions>>[number];
+
+/** Companies nobody has contacted yet (visible to all members; status via a definer function). */
+export async function fetchUncontacted(supabase: Client) {
+  const [ids, companies] = await Promise.all([
+    supabase.rpc("uncontacted_company_ids").then(check),
+    supabase
+      .from("companies")
+      .select("id, name, website, logo_url, field, about, created_at, creator:people!companies_created_by_fkey(id, full_name, display_name)")
+      .order("name")
+      .limit(5000)
+      .then(check),
+  ]);
+  const open = new Set(ids.map((r) => r.company_id));
+  return companies.filter((c) => open.has(c.id));
+}
+export type UncontactedCompany = Awaited<ReturnType<typeof fetchUncontacted>>[number];
+
+/** Fields already in use, for suggestions. */
+export async function fetchCompanyFields(supabase: Client) {
+  const rows = await supabase.from("companies").select("field").not("field", "is", null).then(check);
+  const seen = new Map<string, string>();
+  for (const r of rows) if (r.field && !seen.has(r.field.toLowerCase())) seen.set(r.field.toLowerCase(), r.field);
+  return [...seen.values()].sort((a, b) => a.localeCompare(b));
+}

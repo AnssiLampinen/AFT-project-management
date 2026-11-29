@@ -5,7 +5,7 @@ export type PartnerTier = Database["public"]["Enums"]["partner_tier"];
 export type InteractionKind = Database["public"]["Enums"]["interaction_kind"];
 
 export const COMPANY_STATUS_LABEL: Record<CompanyStatus, string> = {
-  prospect: "Prospect",
+  prospect: "Not contacted",
   contacted: "Contacted",
   negotiating: "Negotiating",
   partner: "Partner",
@@ -115,7 +115,7 @@ export type PipelineScope = (typeof PIPELINE_SCOPES)[number];
 export type PipelineFilter = {
   view: "list" | "board";
   scope: PipelineScope;
-  /** "active" hides former and declined. */
+  /** "active" hides not contacted (own page), former and declined. */
   status: CompanyStatus | "active" | "all";
   owner: string | null;
   q: string;
@@ -149,6 +149,9 @@ export function pipelineFilterQuery(filter: PipelineFilter, overrides: Partial<P
   return `?${p.toString()}`;
 }
 
+/** Statuses shown in the default pipeline view. Not contacted companies have their own page. */
+export const ACTIVE: readonly CompanyStatus[] = ["contacted", "negotiating", "partner"];
+
 type PipelineRow = {
   name: string;
   status: CompanyStatus;
@@ -162,7 +165,7 @@ export function filterPipeline<T extends PipelineRow>(rows: T[], f: PipelineFilt
   return rows.filter((r) => {
     if (f.scope === "mine" && !r.owners.some((o) => o.id === me)) return false;
     if (f.scope === "follow-up" && !(r.next_follow_up_on && r.next_follow_up_on <= today)) return false;
-    if (f.status === "active" && (r.status === "former" || r.status === "declined")) return false;
+    if (f.status === "active" && !ACTIVE.includes(r.status)) return false;
     if (f.status !== "active" && f.status !== "all" && r.status !== f.status) return false;
     if (f.owner && !r.owners.some((o) => o.id === f.owner)) return false;
     if (q && !r.name.toLowerCase().includes(q)) return false;
@@ -251,4 +254,23 @@ export function buildReport(contracts: ReportContract[], parts: ReportPart[]) {
     partners: groups.filter((g) => g.tier !== null).reduce((n, g) => n + g.rows.length, 0),
     pending: round(pending),
   };
+}
+
+// ---------------------------------------------------------------------------
+// Uncontacted companies
+// ---------------------------------------------------------------------------
+
+/** Group companies by field (case-insensitive), fields A–Z, companies without a field last. */
+export function groupByField<T extends { name: string; field: string | null }>(rows: T[]) {
+  const groups = new Map<string, { field: string | null; companies: T[] }>();
+  for (const r of rows) {
+    const field = r.field?.trim() || null;
+    const key = field ? field.toLowerCase() : "";
+    const g = groups.get(key) ?? { field, companies: [] };
+    g.companies.push(r);
+    groups.set(key, g);
+  }
+  return [...groups.values()]
+    .map((g) => ({ ...g, companies: g.companies.sort((a, b) => a.name.localeCompare(b.name)) }))
+    .sort((a, b) => (a.field === null ? 1 : b.field === null ? -1 : a.field.localeCompare(b.field)));
 }

@@ -220,9 +220,11 @@ Partnerships work: finding partners, keeping in touch, contracts per season, and
 
 **companies** (extends the Phase 2 stub; readable by all members)
 - `name`, `website`, `logo_url` (https link, e.g. a Drive or website image; no uploads)
+- `field` (industry, free text with suggestions from existing values), `about` (what they could help with), `created_by`
+- Any member may add a company; it starts as `prospect` ("Not contacted"). Editing stays with `manage_parts` / partner editors.
 
 **company_profiles** (private, 1:1 with companies)
-- `status`: `prospect` | `contacted` | `negotiating` | `partner` | `former` | `declined`
+- `status`: `prospect` | `contacted` | `negotiating` | `partner` | `former` | `declined` (`prospect` is shown as "Not contacted")
 - `drive_folder_url`, `notes`
 - `next_follow_up_on` (date; the owners get a reminder that day)
 
@@ -270,6 +272,9 @@ Partnerships work: finding partners, keeping in touch, contracts per season, and
   - Header: name, logo, tier, owners.
   - Private part: status, notes, next follow-up, contacts, contracts by season with obligations, interaction log.
   - For everyone: the part requests with that company and their values.
+- `/partners/uncontacted` ("Not Contacted", all members)
+  - Companies with status `prospect`, grouped by field, with search and a field filter. Anyone can add one (name, field, website, what they could help with). Membership in the list comes from the security-definer `uncontacted_company_ids()`, which exposes no other pipeline data.
+  - The default pipeline view ("Active") shows only contacted, negotiating and partner.
 - `/partners/obligations`
   - My obligations; the private group sees all of them, open first, by due date.
 - `/partners/report`

@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { getMember } from "@/lib/auth/session";
 import { todayIso } from "@/lib/dates";
 import {
+  ACTIVE,
   COMPANY_STATUS_LABEL,
   PIPELINE,
   TIER_LABEL,
@@ -21,7 +22,13 @@ import {
   seasonOf,
   type PipelineScope,
 } from "@/lib/partners/meta";
-import { fetchPartnerWall, fetchPipeline, fetchTierMap, partnerAccess } from "@/lib/partners/queries";
+import {
+  fetchCompanyFields,
+  fetchPartnerWall,
+  fetchPipeline,
+  fetchTierMap,
+  partnerAccess,
+} from "@/lib/partners/queries";
 import { personName } from "@/lib/people";
 import { fetchActivePeople } from "@/lib/tasks/queries";
 import { createClient } from "@/lib/supabase/server";
@@ -43,11 +50,12 @@ export default async function PartnersPage({ searchParams }: PageProps<"/partner
   const today = todayIso();
   const season = seasonOf(today);
 
-  const [wall, pipeline, tiers, people] = await Promise.all([
+  const [wall, pipeline, tiers, people, fields] = await Promise.all([
     fetchPartnerWall(supabase),
     access.private ? fetchPipeline(supabase) : [],
     access.private ? fetchTierMap(supabase) : new Map(),
     access.manages ? fetchActivePeople(supabase) : [],
+    access.manages ? fetchCompanyFields(supabase) : [],
   ]);
 
   // Owners who don't see everything start on their own companies.
@@ -60,7 +68,7 @@ export default async function PartnersPage({ searchParams }: PageProps<"/partner
     filter.status === "all"
       ? PIPELINE
       : filter.status === "active"
-        ? PIPELINE.filter((s) => s !== "former" && s !== "declined")
+        ? ACTIVE
         : [filter.status];
   const filtered = filter.status !== "active" || !!filter.owner || !!filter.q;
 
@@ -74,6 +82,9 @@ export default async function PartnersPage({ searchParams }: PageProps<"/partner
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline" size="lg">
+            <Link href="/partners/uncontacted">Not Contacted</Link>
+          </Button>
           <Button asChild variant="outline" size="lg">
             <Link href="/partners/obligations">Obligations</Link>
           </Button>
@@ -176,7 +187,7 @@ export default async function PartnersPage({ searchParams }: PageProps<"/partner
               <div className="space-y-1.5">
                 <Label htmlFor="status">Status</Label>
                 <NativeSelect id="status" name="status" defaultValue={filter.status}>
-                  <option value="active">Active (not former or declined)</option>
+                  <option value="active">Active (contacted, negotiating, partner)</option>
                   <option value="all">All</option>
                   {PIPELINE.map((s) => (
                     <option key={s} value={s}>
@@ -232,6 +243,15 @@ export default async function PartnersPage({ searchParams }: PageProps<"/partner
                   <div className="space-y-1.5">
                     <Label htmlFor="new-website">Website (optional)</Label>
                     <Input id="new-website" name="website" type="url" placeholder="https://…" spellCheck={false} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="new-field">Field (optional)</Label>
+                    <Input id="new-field" name="field" maxLength={100} list="company-fields" placeholder="e.g. Machining…" autoComplete="off" />
+                    <datalist id="company-fields">
+                      {fields.map((f) => (
+                        <option key={f} value={f} />
+                      ))}
+                    </datalist>
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="new-status">Status</Label>
