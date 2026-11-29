@@ -9,6 +9,7 @@ import { TaskTimeline } from "@/components/tasks/task-timeline";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FilterForm, FilterPanel } from "@/components/filter-form";
 import { can, getMember } from "@/lib/auth/session";
 import { Constants } from "@/lib/database.types";
 import { todayIso } from "@/lib/dates";
@@ -140,14 +141,14 @@ export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
         </ul>
       </nav>
 
-      <details className="group rounded-lg border sm:open:pb-0" open={filtered || undefined}>
+      <FilterPanel className="group rounded-lg border sm:open:pb-0" defaultOpen={filtered}>
         <summary className="cursor-pointer list-none px-3 py-2 text-sm font-medium select-none [&::-webkit-details-marker]:hidden">
           Filters{filtered ? " (active)" : ""}
           <span aria-hidden="true" className="ml-1 inline-block transition-transform group-open:rotate-90">
             ›
           </span>
         </summary>
-        <form role="search" className="grid gap-3 border-t p-3 sm:grid-cols-2 lg:grid-cols-3">
+        <FilterForm className="grid gap-3 border-t p-3 sm:grid-cols-2 lg:grid-cols-3">
           {filter.mine ? <input type="hidden" name="mine" value="1" /> : null}
           {filter.view !== "list" ? <input type="hidden" name="view" value={filter.view} /> : null}
           {filter.month ? <input type="hidden" name="month" value={filter.month} /> : null}
@@ -203,9 +204,6 @@ export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
             </div>
           ) : null}
           <div className="flex items-end gap-2">
-            <Button type="submit" size="lg">
-              Apply
-            </Button>
             {filtered ? (
               <Button asChild variant="ghost" size="lg">
                 <Link
@@ -216,8 +214,8 @@ export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
               </Button>
             ) : null}
           </div>
-        </form>
-      </details>
+        </FilterForm>
+      </FilterPanel>
 
       {filter.view === "timeline" || filter.view === "calendar" ? (
         <MonthNav filter={filter} month={month} today={today} />

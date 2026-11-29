@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/native-select";
+import { FilterForm } from "@/components/filter-form";
 import { getMember } from "@/lib/auth/session";
 import { check, fetchOrg } from "@/lib/org/queries";
 import { flattenPositions, flattenUnits } from "@/lib/org/tree";
@@ -62,7 +63,7 @@ export default async function PeoplePage({ searchParams }: PageProps<"/people">)
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold tracking-tight">People</h1>
 
-      <form role="search" className="grid gap-3 sm:grid-cols-[1fr_auto_auto_auto] sm:items-end">
+      <FilterForm className="grid gap-3 sm:grid-cols-[1fr_auto_auto_auto] sm:items-end">
         <div className="space-y-1.5">
           <Label htmlFor="q">Search</Label>
           <Input
@@ -98,16 +99,13 @@ export default async function PeoplePage({ searchParams }: PageProps<"/people">)
           </NativeSelect>
         </div>
         <div className="flex gap-2">
-          <Button type="submit" size="lg">
-            Filter
-          </Button>
           {filtered ? (
             <Button asChild variant="ghost" size="lg">
               <Link href="/people">Clear</Link>
             </Button>
           ) : null}
         </div>
-      </form>
+      </FilterForm>
 
       <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
         {results.length} {results.length === 1 ? "person" : "people"}

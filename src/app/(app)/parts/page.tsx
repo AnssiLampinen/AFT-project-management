@@ -7,6 +7,7 @@ import { PartsTabs } from "@/components/parts/parts-tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FilterForm, FilterPanel } from "@/components/filter-form";
 import { can, getMember } from "@/lib/auth/session";
 import { Constants } from "@/lib/database.types";
 import { todayIso } from "@/lib/dates";
@@ -75,14 +76,14 @@ export default async function PartsPage({ searchParams }: PageProps<"/parts">) {
         ))}
       </nav>
 
-      <details className="group rounded-lg border" open={filtered || undefined}>
+      <FilterPanel className="group rounded-lg border" defaultOpen={filtered}>
         <summary className="cursor-pointer list-none px-3 py-2 text-sm font-medium select-none [&::-webkit-details-marker]:hidden">
           Filters{filtered ? " (active)" : ""}
           <span aria-hidden="true" className="ml-1 inline-block transition-transform group-open:rotate-90">
             ›
           </span>
         </summary>
-        <form role="search" className="grid gap-3 border-t p-3 sm:grid-cols-2 lg:grid-cols-4">
+        <FilterForm className="grid gap-3 border-t p-3 sm:grid-cols-2 lg:grid-cols-4">
           <input type="hidden" name="scope" value={filter.scope} />
           <div className="space-y-1.5">
             <Label htmlFor="q">Search</Label>
@@ -125,17 +126,14 @@ export default async function PartsPage({ searchParams }: PageProps<"/parts">) {
             </div>
           ) : null}
           <div className="flex items-end gap-2">
-            <Button type="submit" size="lg">
-              Apply
-            </Button>
             {filtered ? (
               <Button asChild variant="ghost" size="lg">
                 <Link href={`/parts?scope=${filter.scope}`}>Clear</Link>
               </Button>
             ) : null}
           </div>
-        </form>
-      </details>
+        </FilterForm>
+      </FilterPanel>
 
       <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
         {parts.length} {parts.length === 1 ? "request" : "requests"}

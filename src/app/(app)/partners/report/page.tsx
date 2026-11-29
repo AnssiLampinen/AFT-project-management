@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/native-select";
+import { FilterForm } from "@/components/filter-form";
 import { getMember } from "@/lib/auth/session";
 import { todayIso } from "@/lib/dates";
 import { check } from "@/lib/org/queries";
@@ -68,7 +68,7 @@ export default async function PartnerReportPage({ searchParams }: PageProps<"/pa
         </p>
       </div>
 
-      <form className="flex flex-wrap items-end gap-2">
+      <FilterForm className="flex flex-wrap items-end gap-2">
         <div className="space-y-1.5">
           <Label htmlFor="season">Season</Label>
           <NativeSelect id="season" name="season" defaultValue={season} className="w-36">
@@ -79,10 +79,7 @@ export default async function PartnerReportPage({ searchParams }: PageProps<"/pa
             ))}
           </NativeSelect>
         </div>
-        <Button type="submit" variant="outline">
-          Show
-        </Button>
-      </form>
+      </FilterForm>
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[

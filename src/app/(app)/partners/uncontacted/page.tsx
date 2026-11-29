@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { FilterForm } from "@/components/filter-form";
 import { displayHost, groupByField } from "@/lib/partners/meta";
 import { fetchCompanyFields, fetchUncontacted } from "@/lib/partners/queries";
 import { personName } from "@/lib/people";
@@ -51,7 +52,7 @@ export default async function UncontactedPage({ searchParams }: PageProps<"/part
         </p>
       </div>
 
-      <form role="search" className="grid gap-3 sm:grid-cols-[1fr_14rem_auto] sm:items-end">
+      <FilterForm className="grid gap-3 sm:grid-cols-[1fr_14rem_auto] sm:items-end">
         <div className="space-y-1.5">
           <Label htmlFor="q">Search</Label>
           <Input id="q" name="q" type="search" defaultValue={q} placeholder="Name, field or note…" autoComplete="off" />
@@ -69,16 +70,13 @@ export default async function UncontactedPage({ searchParams }: PageProps<"/part
           </NativeSelect>
         </div>
         <div className="flex gap-2">
-          <Button type="submit" variant="outline">
-            Apply
-          </Button>
           {filtered ? (
             <Button asChild variant="ghost">
               <Link href="/partners/uncontacted">Clear</Link>
             </Button>
           ) : null}
         </div>
-      </form>
+      </FilterForm>
 
       <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
         {shown.length} {shown.length === 1 ? "company" : "companies"}
