@@ -204,6 +204,16 @@ export const partSourcingSchema = z.object({
 });
 
 export const partStatusSchema = z.enum(E.part_status);
+
+/** A candidate supplier: an existing company or a new one by name, with an optional quote. */
+export const partSupplierSchema = z
+  .object({
+    company_id: optionalId,
+    new_company: optionalText(200),
+    quoted_unit_price_eur: optionalEur,
+    note: optionalText(1000),
+  })
+  .refine((v) => v.company_id || v.new_company, { message: "pick a company or type a new one", path: ["company_id"] });
 export const taskPartSchema = z.object({ part_request_id: uuid });
 export const partTaskSchema = z.object({ task_id: uuid });
 

@@ -9,6 +9,7 @@ import {
   newPartRequestSchema,
   partRequestSchema,
   partSourcingSchema,
+  partSupplierSchema,
   optionalDate,
   partStatusSchema,
   partTaskSchema,
@@ -82,16 +83,9 @@ export async function updateSourcing(partId: string, _prev: ActionState, formDat
 
   const supabase = await createClient();
   if (new_company) {
-    const created = await supabase.from("companies").insert({ name: new_company }).select("id").single();
-    if (created.error?.code === "23505") {
-      // Already exists (names are unique ignoring case): use that one.
-      const existing = await supabase.from("companies").select("id").ilike("name", new_company).limit(1);
-      fields.company_id = existing.data?.[0]?.id ?? fields.company_id;
-    } else if (created.error) {
-      return fail(`Could not add the company: ${dbMessage(created.error)}`);
-    } else {
-      fields.company_id = created.data.id;
-    }
+    const company = await ensureCompany(supabase, new_company);
+    if ("error" in company) return fail(company.error);
+    fields.company_id = company.id;
   }
 
   const { data, error } = await supabase.from("part_requests").update(fields).eq("id", partId).select("id");
@@ -99,6 +93,79 @@ export async function updateSourcing(partId: string, _prev: ActionState, formDat
   if (!data.length) return denied;
   refresh(partId);
   return ok("Sourcing saved.");
+}
+
+/** Find a company by name (names are unique ignoring case) or create it. */
+async function ensureCompany(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  name: string,
+): Promise<{ id: string } | { error: string }> {
+  const created = await supabase.from("companies").insert({ name }).select("id").single();
+  if (!created.error) return { id: created.data.id };
+  if (created.error.code === "23505") {
+    const existing = await supabase.from("companies").select("id").ilike("name", name).limit(1);
+    if (existing.data?.[0]) return { id: existing.data[0].id };
+  }
+  return { error: `Could not add the company: ${dbMessage(created.error)}` };
+}
+
+// ---------------------------------------------------------------------------
+// Candidate suppliers: requester, handler and parts managers add or remove them;
+// the handler / a parts manager picks the current one.
+// ---------------------------------------------------------------------------
+
+export async function addSupplier(partId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  await getMember();
+  const parsed = partSupplierSchema.safeParse(formObject(formData));
+  if (!uuid.safeParse(partId).success) return badId;
+  if (!parsed.success) return fail(zodMessage(parsed.error));
+  const { new_company, company_id, ...fields } = parsed.data;
+
+  const supabase = await createClient();
+  let companyId = company_id;
+  if (new_company) {
+    const company = await ensureCompany(supabase, new_company);
+    if ("error" in company) return fail(company.error);
+    companyId = company.id;
+  }
+  const { error } = await supabase
+    .from("part_suppliers")
+    .insert({ ...fields, part_request_id: partId, company_id: companyId! });
+  if (error) return fail(error.code === "23505" ? "That company is already on the list." : dbMessage(error));
+  refresh(partId);
+  return ok("Supplier added.");
+}
+
+export async function removeSupplier(partId: string, supplierId: string): Promise<ActionState> {
+  await getMember();
+  if (!uuid.safeParse(partId).success || !uuid.safeParse(supplierId).success) return badId;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("part_suppliers")
+    .delete()
+    .eq("id", supplierId)
+    .eq("part_request_id", partId)
+    .select("id");
+  if (error) return fail(dbMessage(error));
+  if (!data.length) return denied;
+  refresh(partId);
+  return ok("Supplier removed.");
+}
+
+/** Make a candidate the current supplier (handler / parts manager, enforced by the guard). */
+export async function setCurrentSupplier(partId: string, companyId: string): Promise<ActionState> {
+  await getMember();
+  if (!uuid.safeParse(partId).success || !uuid.safeParse(companyId).success) return badId;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("part_requests")
+    .update({ company_id: companyId })
+    .eq("id", partId)
+    .select("id");
+  if (error) return fail(dbMessage(error));
+  if (!data.length) return denied;
+  refresh(partId);
+  return ok("Current supplier changed.");
 }
 
 /** One-click move to the next status (handler / parts manager). */

@@ -164,6 +164,7 @@ A part request is its own object: a "ticket" saying the team needs a certain par
 - Generated totals: `estimated_total_eur`, `actual_total_eur`, `paid_total_eur`, and `partner_value_eur` = (actual − paid) × quantity when a company is set; this is what the partner gave and what partner reporting counts
 - `expected_on` (estimated arrival, set by the handler or a parts manager, e.g. when marking it ordered). Lists show "Arrives …", turn red when overdue and amber when it lands after `needed_by`.
 - links via `part_links` (Drive specs, CAD, datasheets, supplier pages)
+- **part_suppliers**: candidate / alternative suppliers per part (`company_id`, `quoted_unit_price_eur`, `note`, `added_by`). Requester, handler and parts managers add or remove them; the handler or a parts manager makes one current (`company_id` on the part). The current supplier is always kept on the list by a trigger.
 
 Views:
 - **Parts board** (filter by unit, status, handler). Default for partnership people: "Requests waiting for me".

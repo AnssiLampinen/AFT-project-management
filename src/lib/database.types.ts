@@ -1056,6 +1056,61 @@ export type Database = {
           },
         ]
       }
+      part_suppliers: {
+        Row: {
+          added_by: string | null
+          company_id: string
+          created_at: string
+          id: string
+          note: string | null
+          part_request_id: string
+          quoted_unit_price_eur: number | null
+          updated_at: string
+        }
+        Insert: {
+          added_by?: string | null
+          company_id: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          part_request_id: string
+          quoted_unit_price_eur?: number | null
+          updated_at?: string
+        }
+        Update: {
+          added_by?: string | null
+          company_id?: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          part_request_id?: string
+          quoted_unit_price_eur?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "part_suppliers_added_by_fkey"
+            columns: ["added_by"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "part_suppliers_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "part_suppliers_part_request_id_fkey"
+            columns: ["part_request_id"]
+            isOneToOne: false
+            referencedRelation: "part_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       people: {
         Row: {
           avatar_url: string | null

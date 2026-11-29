@@ -35,6 +35,9 @@ import {
   deletePart,
   linkTask,
   removePartLink,
+  addSupplier,
+  removeSupplier,
+  setCurrentSupplier,
   setPartStatus,
   unlinkTaskPart,
   updatePart,
@@ -48,7 +51,7 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
   if (!uuid.safeParse(id).success) notFound();
 
   const supabase = await createClient();
-  const [member, part, links, tasks, stock] = await Promise.all([
+  const [member, part, links, tasks, stock, suppliers] = await Promise.all([
     getMember(),
     supabase
       .from("part_requests")
@@ -69,6 +72,12 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
       .eq("part_request_id", id)
       .order("created_at")
       .then(check),
+    supabase
+      .from("part_suppliers")
+      .select("id, quoted_unit_price_eur, note, company:companies(id, name, website)")
+      .eq("part_request_id", id)
+      .order("created_at")
+      .then(check),
   ]);
   if (!part) notFound();
 
@@ -82,7 +91,7 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
 
   const [people, companies, unitData, openTasks] = await Promise.all([
     sourcing ? fetchActivePeople(supabase) : [],
-    sourcing ? fetchCompanies(supabase) : [],
+    editable ? fetchCompanies(supabase) : [],
     editable ? fetchUnitOptions(supabase) : { options: [] },
     editable
       ? supabase
@@ -260,7 +269,7 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
                     </p>
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="src-company">Partner or supplier</Label>
+                    <Label htmlFor="src-company">Current supplier</Label>
                     <NativeSelect id="src-company" name="company_id" defaultValue={part.company?.id ?? ""}>
                       <option value="">None yet</option>
                       {companies.map((c) => (
@@ -283,6 +292,98 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
               </ActionForm>
             </section>
           ) : null}
+
+          <section aria-labelledby="suppliers-h" className="space-y-3">
+            <h2 id="suppliers-h" className="text-lg font-semibold">
+              Suppliers
+            </h2>
+            {suppliers.length ? (
+              <ul className="divide-y rounded-lg border">
+                {suppliers.map((s) => {
+                  if (!s.company) return null;
+                  const current = s.company.id === part.company?.id;
+                  return (
+                    <li key={s.id} className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2", current && "bg-primary/5")}>
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <p className="flex flex-wrap items-center gap-2 text-sm">
+                          <Link href={`/partners/${s.company.id}`} className="font-medium break-words hover:underline">
+                            {s.company.name}
+                          </Link>
+                          {current ? (
+                            <span className="inline-flex h-5 items-center rounded-full bg-primary px-2 text-xs font-medium text-primary-foreground">
+                              Current
+                            </span>
+                          ) : null}
+                        </p>
+                        {s.quoted_unit_price_eur !== null || s.note ? (
+                          <p className="text-xs break-words text-muted-foreground">
+                            {s.quoted_unit_price_eur !== null ? (
+                              <span className="tabular-nums">Quote {formatEur(s.quoted_unit_price_eur)} / unit</span>
+                            ) : null}
+                            {s.quoted_unit_price_eur !== null && s.note ? " · " : null}
+                            {s.note}
+                          </p>
+                        ) : null}
+                      </div>
+                      {sourcing && !current ? (
+                        <ActionForm action={setCurrentSupplier.bind(null, part.id, s.company.id)}>
+                          <SubmitButton variant="outline" size="sm" pendingText="…">
+                            Make current
+                          </SubmitButton>
+                        </ActionForm>
+                      ) : null}
+                      {editable && !current ? (
+                        <ActionForm action={removeSupplier.bind(null, part.id, s.id)} confirm={`Remove ${s.company.name} from the list?`}>
+                          <SubmitButton variant="ghost" size="icon-sm" aria-label={`Remove ${s.company.name}`} pendingText="…">
+                            <X aria-hidden="true" />
+                          </SubmitButton>
+                        </ActionForm>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground">No suppliers listed yet.</p>
+            )}
+            {editable ? (
+              <details>
+                <summary className="cursor-pointer text-sm text-muted-foreground select-none">Add a possible supplier</summary>
+                <ActionForm action={addSupplier.bind(null, part.id)} className="mt-2 grid gap-3 sm:grid-cols-2" resetOnSuccess>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="sup-company">Company</Label>
+                    <NativeSelect id="sup-company" name="company_id" defaultValue="">
+                      <option value="">Pick a company…</option>
+                      {companies
+                        .filter((c) => !suppliers.some((s) => s.company?.id === c.id))
+                        .map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name}
+                          </option>
+                        ))}
+                    </NativeSelect>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="sup-new">Or a new company</Label>
+                    <Input id="sup-new" name="new_company" maxLength={200} placeholder="Company name…" autoComplete="off" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="sup-quote">Quoted unit price € (optional)</Label>
+                    <Input id="sup-quote" name="quoted_unit_price_eur" inputMode="decimal" placeholder="0.00" autoComplete="off" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="sup-note">Note (optional)</Label>
+                    <Input id="sup-note" name="note" maxLength={1000} placeholder="Lead time, contact…" autoComplete="off" />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <SubmitButton size="sm" pendingText="Adding…">
+                      Add Supplier
+                    </SubmitButton>
+                  </div>
+                </ActionForm>
+              </details>
+            ) : null}
+          </section>
 
           {part.status === "received" || stock.length ? (
             <section aria-labelledby="stock-h" className="space-y-3">
