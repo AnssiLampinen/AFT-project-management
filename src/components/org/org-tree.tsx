@@ -160,7 +160,8 @@ function PersonCard({
         card,
         !holder && "border-dashed border-primary/60 bg-primary/5",
         // Neutral, so it never clashes with the team colour on top.
-        mine && "shadow-md ring-1 ring-foreground/30",
+        // The border itself (not a ring) so nothing draws above the team colour on top.
+        mine && "border-foreground/40 shadow-md",
         holder && "transition-colors hover:bg-muted has-[a[data-main]:focus-visible]:ring-3 has-[a[data-main]:focus-visible]:ring-ring/50",
       )}
       style={teamEdge(color)}
