@@ -962,6 +962,7 @@ export type Database = {
           created_at: string
           description: string | null
           estimated_cost_eur: number | null
+          expected_on: string | null
           handler_id: string | null
           id: string
           name: string
@@ -979,6 +980,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           estimated_cost_eur?: number | null
+          expected_on?: string | null
           handler_id?: string | null
           id?: string
           name: string
@@ -996,6 +998,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           estimated_cost_eur?: number | null
+          expected_on?: string | null
           handler_id?: string | null
           id?: string
           name?: string

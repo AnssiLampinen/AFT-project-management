@@ -15,7 +15,7 @@ const optionalText = (max: number) =>
 
 const requiredText = (max: number) => z.string().trim().min(1, "required").max(max);
 
-const optionalDate = z
+export const optionalDate = z
   .string()
   .optional()
   .transform((v) => (v ? v : null))
@@ -197,6 +197,7 @@ export const partSourcingSchema = z.object({
   company_id: optionalId,
   new_company: optionalText(200),
   actual_value_eur: optionalEur,
+  expected_on: optionalDate,
 });
 
 export const partStatusSchema = z.enum(E.part_status);

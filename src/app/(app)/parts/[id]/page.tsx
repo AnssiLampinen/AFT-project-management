@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Check, ExternalLink, PackagePlus, X } from "lucide-react";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { NativeSelect } from "@/components/native-select";
-import { NeededBy, PartStatusPill } from "@/components/parts/part-bits";
+import { Arrival, NeededBy, PartStatusPill } from "@/components/parts/part-bits";
 import { PartFields } from "@/components/parts/part-fields";
 import { PersonAvatar } from "@/components/person-avatar";
 import { StatusPill } from "@/components/tasks/task-bits";
@@ -113,6 +113,7 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
           <PartStatusPill status={part.status} />
           <NeededBy date={part.needed_by} status={part.status} today={todayIso()} />
+          <Arrival expected={part.expected_on} needed={part.needed_by} status={part.status} today={todayIso()} />
           {part.unit ? (
             <Link href={`/parts?scope=all&unit=${part.unit.id}`} className="text-muted-foreground hover:underline">
               {part.unit.name}
@@ -157,7 +158,13 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
                   Sourcing
                 </h2>
                 {next ? (
-                  <ActionForm action={setPartStatus.bind(null, part.id, next)}>
+                  <ActionForm action={setPartStatus.bind(null, part.id, next)} className="flex flex-wrap items-end gap-2">
+                    {next === "ordered" ? (
+                      <div className="space-y-1.5">
+                        <Label htmlFor="next-expected">Expected arrival (optional)</Label>
+                        <Input id="next-expected" name="expected_on" type="date" defaultValue={part.expected_on ?? ""} />
+                      </div>
+                    ) : null}
                     <SubmitButton pendingText="Saving…">Mark as {PART_STATUS_LABEL[next]}</SubmitButton>
                   </ActionForm>
                 ) : null}
@@ -194,6 +201,10 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
                         </option>
                       ))}
                     </NativeSelect>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="src-expected">Expected arrival (optional)</Label>
+                    <Input id="src-expected" name="expected_on" type="date" defaultValue={part.expected_on ?? ""} />
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="src-value">Actual value € (optional)</Label>
@@ -421,6 +432,8 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
               <dd className="tabular-nums">{formatEur(part.estimated_cost_eur)}</dd>
               <dt className="text-muted-foreground">Actual value</dt>
               <dd className="tabular-nums">{formatEur(part.actual_value_eur)}</dd>
+              <dt className="text-muted-foreground">Expected arrival</dt>
+              <dd className="tabular-nums">{part.expected_on ? formatDate(part.expected_on) : "–"}</dd>
               <dt className="text-muted-foreground">Requested</dt>
               <dd className="tabular-nums">{formatDate(part.created_at.slice(0, 10))}</dd>
             </dl>

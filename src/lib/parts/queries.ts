@@ -9,7 +9,7 @@ import { CLOSED_PART_STATUSES, type PartFilter } from "./meta";
 type Client = SupabaseClient<Database>;
 
 /** Columns for part lists. */
-export const PART_LIST_SELECT = `id, name, quantity, status, sourcing_method, needed_by, estimated_cost_eur,
+export const PART_LIST_SELECT = `id, name, quantity, status, sourcing_method, needed_by, expected_on, estimated_cost_eur,
   actual_value_eur, unit_id, requested_by, handler_id, created_at,
   unit:units(id, name, color),
   company:companies(id, name),

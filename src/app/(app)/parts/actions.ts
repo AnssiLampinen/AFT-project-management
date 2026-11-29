@@ -9,6 +9,7 @@ import {
   newPartRequestSchema,
   partRequestSchema,
   partSourcingSchema,
+  optionalDate,
   partStatusSchema,
   partTaskSchema,
   taskPartSchema,
@@ -101,15 +102,23 @@ export async function updateSourcing(partId: string, _prev: ActionState, formDat
 }
 
 /** One-click move to the next status (handler / parts manager). */
-export async function setPartStatus(partId: string, status: string): Promise<ActionState> {
+/** Quick status step. "Ordered" may come with an expected arrival date from the form. */
+export async function setPartStatus(
+  partId: string,
+  status: string,
+  _prev?: ActionState,
+  formData?: FormData,
+): Promise<ActionState> {
   await getMember();
   const parsed = partStatusSchema.safeParse(status);
   if (!uuid.safeParse(partId).success || !parsed.success) return badId;
+  const expected = optionalDate.safeParse(formData?.get("expected_on") ?? undefined);
+  if (!expected.success) return fail("Use a valid expected arrival date.");
 
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("part_requests")
-    .update({ status: parsed.data })
+    .update(parsed.data === "ordered" && expected.data ? { status: parsed.data, expected_on: expected.data } : { status: parsed.data })
     .eq("id", partId)
     .select("id");
   if (error) return fail(dbMessage(error));

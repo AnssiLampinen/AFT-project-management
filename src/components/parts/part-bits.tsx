@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarClock } from "lucide-react";
+import { CalendarClock, Truck } from "lucide-react";
 import { PersonAvatar } from "@/components/person-avatar";
 import { formatDate } from "@/lib/dates";
 import {
@@ -44,6 +44,41 @@ export function NeededBy({ date, status, today }: { date: string | null; status:
   );
 }
 
+/**
+ * Estimated arrival of an ordered part. Warns when it is overdue, or when it lands after
+ * the date the part is needed by.
+ */
+export function Arrival({
+  expected,
+  needed,
+  status,
+  today,
+}: {
+  expected: string | null;
+  needed?: string | null;
+  status: PartStatus;
+  today: string;
+}) {
+  if (!expected || isPartClosed(status)) return null;
+  const overdue = expected < today;
+  const tooLate = !overdue && !!needed && expected > needed;
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1 text-xs whitespace-nowrap tabular-nums text-muted-foreground",
+        overdue && "font-medium text-destructive",
+        tooLate && "font-medium text-amber-700 dark:text-amber-400",
+      )}
+      title={tooLate ? "Arrives after the date it's needed by" : undefined}
+    >
+      <Truck aria-hidden="true" className="size-3.5" />
+      {overdue ? "Overdue · expected " : "Arrives "}
+      {formatDate(expected)}
+      {tooLate ? " · after needed date" : ""}
+    </span>
+  );
+}
+
 /** Compact rows of part requests. */
 export function PartList({
   parts,
@@ -72,6 +107,7 @@ export function PartList({
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <PartStatusPill status={p.status} />
                 <NeededBy date={p.needed_by} status={p.status} today={today} />
+                <Arrival expected={p.expected_on} needed={p.needed_by} status={p.status} today={today} />
                 {p.unit ? (
                   <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                     <span

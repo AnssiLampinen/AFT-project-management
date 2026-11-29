@@ -161,6 +161,7 @@ A part request is its own object: a "ticket" saying the team needs a certain par
 - `handler_id` (partnerships person currently working on it; defaults to the unit's `unit_partner_owners` person)
 - `company_id` (nullable; fk companies, phase 4 table but create it in phase 2 as a minimal stub: `name`, `website`)
 - `actual_value_eur` (value of what we got, for partner reporting)
+- `expected_on` (estimated arrival, set by the handler or a parts manager, e.g. when marking it ordered). Lists show "Arrives …", turn red when overdue and amber when it lands after `needed_by`.
 - links via `part_links` (Drive specs, CAD, datasheets, supplier pages)
 
 Views:

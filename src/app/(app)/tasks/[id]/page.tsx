@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink, Plus, X } from "lucide-react";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { NativeSelect } from "@/components/native-select";
-import { NeededBy, PartStatusPill } from "@/components/parts/part-bits";
+import { Arrival, NeededBy, PartStatusPill } from "@/components/parts/part-bits";
 import { PersonAvatar } from "@/components/person-avatar";
 import { DueDate, PriorityText, ProgressBar, StatusPill } from "@/components/tasks/task-bits";
 import { TaskFields } from "@/components/tasks/task-fields";
@@ -113,7 +113,7 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
       .then(check),
     supabase
       .from("task_parts")
-      .select("id, part:part_requests(id, name, status, quantity, needed_by)")
+      .select("id, part:part_requests(id, name, status, quantity, needed_by, expected_on)")
       .eq("task_id", id)
       .order("created_at")
       .then(check),
@@ -354,6 +354,7 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
                       ) : null}
                       <PartStatusPill status={p.part.status} />
                       <NeededBy date={p.part.needed_by} status={p.part.status} today={today} />
+                      <Arrival expected={p.part.expected_on} needed={p.part.needed_by} status={p.part.status} today={today} />
                       {editable ? (
                         <ActionForm action={unlinkTaskPart.bind(null, p.id)} className="ml-auto">
                           <SubmitButton variant="ghost" size="icon-sm" aria-label={`Unlink ${p.part.name}`} pendingText="…">
