@@ -21,7 +21,6 @@ import {
   SOURCING_LABEL,
   formatEur,
   formatQuantity,
-  nextPartStatus,
 } from "@/lib/parts/meta";
 import { PART_LIST_SELECT, canEditPart, canSourcePart, fetchCompanies } from "@/lib/parts/queries";
 import { personName } from "@/lib/people";
@@ -79,7 +78,6 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
   const sourcing = canSourcePart(part, me, managesParts);
   const canAddCompany = managesParts || can(member, "manage_partners");
   const deletable = managesParts || (part.requested_by === me && part.status === "requested");
-  const next = sourcing ? nextPartStatus(part.status) : null;
   const flowIndex = PART_FLOW.indexOf(part.status);
 
   const [people, companies, unitData, openTasks] = await Promise.all([
@@ -129,21 +127,34 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
             const done = i < flowIndex;
             const current = i === flowIndex;
             return (
-              <li key={s} className="min-w-0 flex-1 space-y-1.5" aria-current={current ? "step" : undefined}>
-                <span
-                  aria-hidden="true"
-                  className={cn("block h-1.5 rounded-full", done || current ? "bg-primary" : "bg-muted")}
-                />
-                <span
-                  className={cn(
-                    "flex items-center gap-1 truncate text-xs",
-                    current ? "font-semibold" : "text-muted-foreground",
-                  )}
-                >
-                  {done ? <Check aria-hidden="true" className="size-3 shrink-0" /> : null}
-                  {PART_STATUS_LABEL[s]}
-                  {done ? <span className="sr-only"> (done)</span> : null}
-                </span>
+              <li key={s} className="min-w-0 flex-1" aria-current={current ? "step" : undefined}>
+                {/* Handlers and parts managers can jump to any step, forwards or back. */}
+                <ActionForm action={setPartStatus.bind(null, part.id, s)}>
+                  <button
+                    type="submit"
+                    disabled={!sourcing || current}
+                    title={sourcing && !current ? `Set status to ${PART_STATUS_LABEL[s]}` : undefined}
+                    className="group w-full space-y-1.5 rounded-md text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 enabled:cursor-pointer disabled:cursor-default"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "block h-1.5 rounded-full transition-colors",
+                        done || current ? "bg-primary" : "bg-muted group-enabled:group-hover:bg-primary/40",
+                      )}
+                    />
+                    <span
+                      className={cn(
+                        "flex items-center gap-1 truncate text-xs",
+                        current ? "font-semibold" : "text-muted-foreground group-enabled:group-hover:text-foreground",
+                      )}
+                    >
+                      {done ? <Check aria-hidden="true" className="size-3 shrink-0" /> : null}
+                      {PART_STATUS_LABEL[s]}
+                      {done ? <span className="sr-only"> (done)</span> : null}
+                    </span>
+                  </button>
+                </ActionForm>
               </li>
             );
           })}
@@ -158,17 +169,6 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
                 <h2 id="sourcing-h" className="text-lg font-semibold">
                   Sourcing
                 </h2>
-                {next ? (
-                  <ActionForm action={setPartStatus.bind(null, part.id, next)} className="flex flex-wrap items-end gap-2">
-                    {next === "ordered" ? (
-                      <div className="space-y-1.5">
-                        <Label htmlFor="next-expected">Expected arrival (optional)</Label>
-                        <DateInput id="next-expected" name="expected_on" defaultValue={part.expected_on ?? ""} />
-                      </div>
-                    ) : null}
-                    <SubmitButton pendingText="Saving…">Mark as {PART_STATUS_LABEL[next]}</SubmitButton>
-                  </ActionForm>
-                ) : null}
               </div>
               <ActionForm action={updateSourcing.bind(null, part.id)} className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
