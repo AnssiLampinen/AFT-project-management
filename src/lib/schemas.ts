@@ -184,7 +184,7 @@ export const partRequestSchema = z.object({
   quantity: quantitySchema,
   unit_id: uuid,
   needed_by: optionalDate,
-  estimated_cost_eur: optionalEur,
+  estimated_unit_price_eur: optionalEur,
 });
 
 export const newPartRequestSchema = partRequestSchema.and(z.object({ task_id: optionalId }));
@@ -196,7 +196,8 @@ export const partSourcingSchema = z.object({
   handler_id: optionalId,
   company_id: optionalId,
   new_company: optionalText(200),
-  actual_value_eur: optionalEur,
+  actual_unit_price_eur: optionalEur,
+  paid_unit_price_eur: optionalEur,
   expected_on: optionalDate,
 });
 

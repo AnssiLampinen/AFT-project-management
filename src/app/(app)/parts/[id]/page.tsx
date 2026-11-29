@@ -208,15 +208,34 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
                     <DateInput id="src-expected" name="expected_on" defaultValue={part.expected_on ?? ""} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="src-value">Actual value € (optional)</Label>
+                    <Label htmlFor="src-actual">Actual unit price € (optional)</Label>
                     <Input
-                      id="src-value"
-                      name="actual_value_eur"
+                      id="src-actual"
+                      name="actual_unit_price_eur"
                       inputMode="decimal"
-                      defaultValue={part.actual_value_eur ?? ""}
+                      defaultValue={part.actual_unit_price_eur ?? ""}
                       placeholder="0.00"
+                      aria-describedby="src-actual-hint"
                       autoComplete="off"
                     />
+                    <p id="src-actual-hint" className="text-xs text-muted-foreground">
+                      What one unit is really worth (list price).
+                    </p>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="src-paid">Unit price we paid € (optional)</Label>
+                    <Input
+                      id="src-paid"
+                      name="paid_unit_price_eur"
+                      inputMode="decimal"
+                      defaultValue={part.paid_unit_price_eur ?? ""}
+                      placeholder="0.00"
+                      aria-describedby="src-paid-hint"
+                      autoComplete="off"
+                    />
+                    <p id="src-paid-hint" className="text-xs text-muted-foreground">
+                      Empty counts as 0 for partner in kind, as full price otherwise.
+                    </p>
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="src-company">Partner or supplier</Label>
@@ -430,9 +449,25 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
                 )}
               </dd>
               <dt className="text-muted-foreground">Estimated</dt>
-              <dd className="tabular-nums">{formatEur(part.estimated_cost_eur)}</dd>
-              <dt className="text-muted-foreground">Actual value</dt>
-              <dd className="tabular-nums">{formatEur(part.actual_value_eur)}</dd>
+              <dd className="tabular-nums">
+                <PriceLine unit={part.estimated_unit_price_eur} total={part.estimated_total_eur} quantity={part.quantity} />
+              </dd>
+              <dt className="text-muted-foreground">Actual</dt>
+              <dd className="tabular-nums">
+                <PriceLine unit={part.actual_unit_price_eur} total={part.actual_total_eur} quantity={part.quantity} />
+              </dd>
+              <dt className="text-muted-foreground">Paid</dt>
+              <dd className="tabular-nums">
+                <PriceLine unit={part.paid_unit_price_eur} total={part.paid_total_eur} quantity={part.quantity} />
+              </dd>
+              {part.company ? (
+                <>
+                  <dt className="text-muted-foreground">Partner gave</dt>
+                  <dd className="font-medium tabular-nums">
+                    {part.partner_value_eur !== null ? formatEur(part.partner_value_eur) : "–"}
+                  </dd>
+                </>
+              ) : null}
               <dt className="text-muted-foreground">Expected arrival</dt>
               <dd className="tabular-nums">{part.expected_on ? formatDate(part.expected_on) : "–"}</dd>
               <dt className="text-muted-foreground">Requested</dt>
@@ -465,5 +500,16 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
         </details>
       ) : null}
     </div>
+  );
+}
+
+/** "€2.50 × 4 = €10.00", or just the unit price for a single unit, or "–". */
+function PriceLine({ unit, total, quantity }: { unit: number | null; total: number | null; quantity: number }) {
+  if (unit === null) return <>–</>;
+  if (quantity === 1) return <>{formatEur(unit)}</>;
+  return (
+    <>
+      {formatEur(unit)} × {formatQuantity(quantity)} = {formatEur(total ?? 0)}
+    </>
   );
 }

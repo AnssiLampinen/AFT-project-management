@@ -209,7 +209,7 @@ type ReportContract = {
   cash_value_eur: number;
   in_kind_value_eur: number;
 };
-type ReportPart = { company: { id: string; name: string } | null; actual_value_eur: number | null };
+type ReportPart = { company: { id: string; name: string } | null; partner_value_eur: number | null };
 
 export type ReportRow = { id: string; name: string; cash: number; inKind: number; parts: number; total: number };
 export type ReportGroup = { tier: PartnerTier | null; rows: ReportRow[]; cash: number; inKind: number; parts: number; total: number };
@@ -220,7 +220,7 @@ const PENDING: readonly ContractStatus[] = ["draft", "sent"];
 /**
  * Season value per partner, grouped by tier (best signed tier that season). Signed and
  * ended contracts count; drafts and sent ones are reported separately as "pending".
- * Part request values (actual_value_eur) are added to their company; companies with parts
+ * What partners gave through part requests (partner_value_eur) is added to their company; companies with parts
  * but no signed contract land in the `tier: null` group.
  */
 export function buildReport(contracts: ReportContract[], parts: ReportPart[]) {
@@ -247,8 +247,8 @@ export function buildReport(contracts: ReportContract[], parts: ReportPart[]) {
     if (r.tier === null || TIER_ORDER.indexOf(k.tier) < TIER_ORDER.indexOf(r.tier)) r.tier = k.tier;
   }
   for (const p of parts) {
-    if (!p.company || !p.actual_value_eur) continue;
-    row(p.company).parts += p.actual_value_eur;
+    if (!p.company || !p.partner_value_eur) continue;
+    row(p.company).parts += p.partner_value_eur;
   }
   const round = (n: number) => Math.round(n * 100) / 100;
   for (const r of rows.values()) {

@@ -9,8 +9,10 @@ import { CLOSED_PART_STATUSES, type PartFilter } from "./meta";
 type Client = SupabaseClient<Database>;
 
 /** Columns for part lists. */
-export const PART_LIST_SELECT = `id, name, quantity, status, sourcing_method, needed_by, expected_on, estimated_cost_eur,
-  actual_value_eur, unit_id, requested_by, handler_id, created_at,
+export const PART_LIST_SELECT = `id, name, quantity, status, sourcing_method, needed_by, expected_on,
+  estimated_unit_price_eur, actual_unit_price_eur, paid_unit_price_eur,
+  estimated_total_eur, actual_total_eur, paid_total_eur, partner_value_eur,
+  unit_id, requested_by, handler_id, created_at,
   unit:units(id, name, color),
   company:companies(id, name),
   requester:people!part_requests_requested_by_fkey(${PERSON_COLUMNS}),

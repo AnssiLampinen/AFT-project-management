@@ -957,16 +957,21 @@ export type Database = {
       }
       part_requests: {
         Row: {
-          actual_value_eur: number | null
+          actual_total_eur: number | null
+          actual_unit_price_eur: number | null
           company_id: string | null
           created_at: string
           description: string | null
-          estimated_cost_eur: number | null
+          estimated_total_eur: number | null
+          estimated_unit_price_eur: number | null
           expected_on: string | null
           handler_id: string | null
           id: string
           name: string
           needed_by: string | null
+          paid_total_eur: number | null
+          paid_unit_price_eur: number | null
+          partner_value_eur: number | null
           quantity: number
           requested_by: string | null
           sourcing_method: Database["public"]["Enums"]["sourcing_method"]
@@ -975,16 +980,21 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          actual_value_eur?: number | null
+          actual_total_eur?: number | null
+          actual_unit_price_eur?: number | null
           company_id?: string | null
           created_at?: string
           description?: string | null
-          estimated_cost_eur?: number | null
+          estimated_total_eur?: number | null
+          estimated_unit_price_eur?: number | null
           expected_on?: string | null
           handler_id?: string | null
           id?: string
           name: string
           needed_by?: string | null
+          paid_total_eur?: number | null
+          paid_unit_price_eur?: number | null
+          partner_value_eur?: number | null
           quantity?: number
           requested_by?: string | null
           sourcing_method?: Database["public"]["Enums"]["sourcing_method"]
@@ -993,16 +1003,21 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          actual_value_eur?: number | null
+          actual_total_eur?: number | null
+          actual_unit_price_eur?: number | null
           company_id?: string | null
           created_at?: string
           description?: string | null
-          estimated_cost_eur?: number | null
+          estimated_total_eur?: number | null
+          estimated_unit_price_eur?: number | null
           expected_on?: string | null
           handler_id?: string | null
           id?: string
           name?: string
           needed_by?: string | null
+          paid_total_eur?: number | null
+          paid_unit_price_eur?: number | null
+          partner_value_eur?: number | null
           quantity?: number
           requested_by?: string | null
           sourcing_method?: Database["public"]["Enums"]["sourcing_method"]

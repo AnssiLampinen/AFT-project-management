@@ -109,10 +109,10 @@ describe("buildReport", () => {
         { company: C, tier: "main", status: "cancelled", cash_value_eur: 5000, in_kind_value_eur: 0 },
       ],
       [
-        { company: B, actual_value_eur: 0.2 },
-        { company: C, actual_value_eur: 50 },
-        { company: null, actual_value_eur: 99 },
-        { company: A, actual_value_eur: null },
+        { company: B, partner_value_eur: 0.2 },
+        { company: C, partner_value_eur: 50 },
+        { company: null, partner_value_eur: 99 },
+        { company: A, partner_value_eur: null },
       ],
     );
     expect(r.groups.map((g) => [g.tier, g.rows.map((x) => x.name), g.total])).toEqual([

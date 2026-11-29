@@ -40,9 +40,9 @@ export default async function PartnerReportPage({ searchParams }: PageProps<"/pa
     // Part requests created during the season that came from a company.
     supabase
       .from("part_requests")
-      .select("actual_value_eur, company:companies(id, name)")
+      .select("partner_value_eur, company:companies(id, name)")
       .not("company_id", "is", null)
-      .not("actual_value_eur", "is", null)
+      .not("partner_value_eur", "is", null)
       .gte("created_at", `${from}T00:00:00Z`)
       .lte("created_at", `${to}T23:59:59Z`)
       .limit(5000)

@@ -10,7 +10,7 @@ type Values = {
   quantity?: number;
   unit_id?: string | null;
   needed_by?: string | null;
-  estimated_cost_eur?: number | null;
+  estimated_unit_price_eur?: number | null;
 };
 
 /** Request fields shared by the new and edit forms. */
@@ -76,12 +76,12 @@ export function PartFields({
           <DateInput id="part-needed" name="needed_by" defaultValue={values.needed_by ?? ""} />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="part-cost">Estimated cost € (optional)</Label>
+          <Label htmlFor="part-cost">Estimated unit price € (optional)</Label>
           <Input
             id="part-cost"
-            name="estimated_cost_eur"
+            name="estimated_unit_price_eur"
             inputMode="decimal"
-            defaultValue={values.estimated_cost_eur ?? ""}
+            defaultValue={values.estimated_unit_price_eur ?? ""}
             placeholder="0.00"
             autoComplete="off"
           />

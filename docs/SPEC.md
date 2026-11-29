@@ -155,12 +155,13 @@ A part request is its own object: a "ticket" saying the team needs a certain par
 
 **part_requests**
 - `name`, `description`/spec, `quantity`, `unit_id` (requesting team), `requested_by`
-- `needed_by` (date), `estimated_cost_eur` (numeric, nullable)
+- `needed_by` (date), `estimated_unit_price_eur` (requester's estimate per unit)
 - `status`: `requested` → `sourcing` → `secured` → `ordered` → `received` (+ `cancelled`)
 - `sourcing_method`: `undecided` | `partner_in_kind` | `partner_discount` | `purchase` | `in_house`
 - `handler_id` (partnerships person currently working on it; defaults to the unit's `unit_partner_owners` person)
 - `company_id` (nullable; fk companies, phase 4 table but create it in phase 2 as a minimal stub: `name`, `website`)
-- `actual_value_eur` (value of what we got, for partner reporting)
+- Sourcing prices per unit (handler / parts manager): `actual_unit_price_eur` (what one unit is really worth) and `paid_unit_price_eur` (what we paid; empty = 0 for partner in kind, full price otherwise)
+- Generated totals: `estimated_total_eur`, `actual_total_eur`, `paid_total_eur`, and `partner_value_eur` = (actual − paid) × quantity when a company is set; this is what the partner gave and what partner reporting counts
 - `expected_on` (estimated arrival, set by the handler or a parts manager, e.g. when marking it ordered). Lists show "Arrives …", turn red when overdue and amber when it lands after `needed_by`.
 - links via `part_links` (Drive specs, CAD, datasheets, supplier pages)
 
@@ -279,7 +280,7 @@ Partnerships work: finding partners, keeping in touch, contracts per season, and
 - `/partners/obligations`
   - My obligations; the private group sees all of them, open first, by due date.
 - `/partners/report`
-  - Value per season (private group): cash, in-kind and part-request value (`actual_value_eur`) per partner and per tier, with totals.
+  - Value per season (private group): cash, in-kind and part-request partner value (`partner_value_eur`) per partner and per tier, with totals.
 
 **Build steps**
 1. Schema, RLS, `partner_tiers()`, reminder function and cron hook.

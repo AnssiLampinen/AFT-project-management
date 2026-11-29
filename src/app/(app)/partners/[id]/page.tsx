@@ -143,7 +143,7 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
   const mine = sortObligations(myObligations.filter((o) => o.contract?.company?.id === id));
   if (!company) notFound();
   const tier = tiers.get(id);
-  const partsValue = parts.reduce((sum, p) => sum + (p.actual_value_eur ?? 0), 0);
+  const partsValue = parts.reduce((sum, p) => sum + (p.partner_value_eur ?? 0), 0);
   // In-kind part requests from this partner, by the season they were requested in (as in the report).
   const inKindParts = (season: number) => {
     const { from, to } = seasonRange(season);

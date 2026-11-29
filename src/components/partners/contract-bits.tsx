@@ -363,12 +363,12 @@ export type InKindPart = {
   name: string;
   quantity: number;
   status: PartStatus;
-  actual_value_eur: number | null;
-  estimated_cost_eur: number | null;
+  partner_value_eur: number | null;
+  estimated_total_eur: number | null;
 };
 
-/** Value of an in-kind part: the actual value, else the estimate. */
-const partValue = (p: InKindPart) => p.actual_value_eur ?? p.estimated_cost_eur ?? 0;
+/** What the partner gave for an in-kind part: computed from the prices, else the estimate. */
+const partValue = (p: InKindPart) => p.partner_value_eur ?? p.estimated_total_eur ?? 0;
 
 const qty = new Intl.NumberFormat("en-FI", { maximumFractionDigits: 3 });
 
@@ -532,10 +532,10 @@ export function ContractItems({
                   <span className="block text-xs text-muted-foreground">{PART_STATUS_LABEL[p.status]}</span>
                 </span>
                 <span className="shrink-0 text-sm font-medium tabular-nums">
-                  {p.actual_value_eur === null && p.estimated_cost_eur !== null ? (
+                  {p.partner_value_eur === null && p.estimated_total_eur !== null ? (
                     <span className="mr-1 text-xs font-normal text-muted-foreground">est.</span>
                   ) : null}
-                  {p.actual_value_eur === null && p.estimated_cost_eur === null ? "–" : formatEur(partValue(p))}
+                  {p.partner_value_eur === null && p.estimated_total_eur === null ? "–" : formatEur(partValue(p))}
                 </span>
               </Link>
             </li>

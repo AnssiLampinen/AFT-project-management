@@ -81,23 +81,25 @@ export function Arrival({
 }
 
 /**
- * Value of an order: the actual value, else the estimate (marked "est."). In-kind parts are
- * labelled, since their value counts towards the partner.
+ * Value of an order: the actual total, else the estimate (marked "est."), and what the
+ * partner gave when a partner was involved.
  */
 function PartValue({
   part: p,
 }: {
-  part: { sourcing_method: PartListItem["sourcing_method"]; actual_value_eur: number | null; estimated_cost_eur: number | null };
+  part: { actual_total_eur: number | null; estimated_total_eur: number | null; partner_value_eur: number | null };
 }) {
-  const value = p.actual_value_eur ?? p.estimated_cost_eur;
+  const value = p.actual_total_eur ?? p.estimated_total_eur;
   if (value === null) return null;
   return (
     <span className="flex flex-col items-end text-right leading-tight">
       <span className="text-sm font-medium tabular-nums">
-        {p.actual_value_eur === null ? <span className="mr-1 text-xs font-normal text-muted-foreground">est.</span> : null}
+        {p.actual_total_eur === null ? <span className="mr-1 text-xs font-normal text-muted-foreground">est.</span> : null}
         {formatEur(value)}
       </span>
-      {p.sourcing_method === "partner_in_kind" ? <span className="text-xs text-muted-foreground">In kind</span> : null}
+      {p.partner_value_eur ? (
+        <span className="text-xs text-muted-foreground tabular-nums">Partner {formatEur(p.partner_value_eur)}</span>
+      ) : null}
     </span>
   );
 }
