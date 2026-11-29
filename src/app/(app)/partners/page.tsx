@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
+import { SectionHeader, partnerTabs } from "@/components/section-header";
 import Link from "next/link";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { NativeSelect } from "@/components/native-select";
 import { CompanyLogo, PipelineBoard, PipelineList } from "@/components/partners/partner-bits";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FilterForm, FilterPanel } from "@/components/filter-form";
@@ -71,32 +71,12 @@ export default async function PartnersPage({ searchParams }: PageProps<"/partner
   const filtered = (board ? customCols(filter.cols) : filter.status !== "active") || !!filter.owner || !!filter.q;
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Partners</h1>
-          <p className="text-sm text-muted-foreground">
-            The companies supporting the team in {seasonLabel(season)}, and who looks after each partnership.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button asChild variant="outline" size="lg">
-            <Link href="/partners/uncontacted">Not Contacted</Link>
-          </Button>
-          <Button asChild variant="outline" size="lg">
-            <Link href="/partners/obligations">Obligations</Link>
-          </Button>
-          {access.private ? (
-            <Button asChild variant="outline" size="lg">
-              <Link href="/partners/report">Report</Link>
-            </Button>
-          ) : null}
-        </div>
-      </div>
+    <div className="space-y-6">
+      <SectionHeader title="Partners" tabs={partnerTabs(access.private)} active="overview" />
 
       <section aria-labelledby="wall-h" className="space-y-4">
         <h2 id="wall-h" className="text-lg font-semibold">
-          Partners {seasonLabel(season)}
+          Season {seasonLabel(season)}
         </h2>
         {wall.length ? (
           wall.map((group) => (
@@ -168,13 +148,7 @@ export default async function PartnersPage({ searchParams }: PageProps<"/partner
             ))}
           </nav>
 
-          <FilterPanel className="group rounded-lg border" defaultOpen={filtered}>
-            <summary className="cursor-pointer list-none px-3 py-2 text-sm font-medium select-none [&::-webkit-details-marker]:hidden">
-              Filters{filtered ? " (active)" : ""}
-              <span aria-hidden="true" className="ml-1 inline-block transition-transform group-open:rotate-90">
-                ›
-              </span>
-            </summary>
+          <FilterPanel active={filtered} count={`${shown.length} ${shown.length === 1 ? "company" : "companies"}`}>
             <FilterForm className="grid gap-3 border-t p-3 sm:grid-cols-2 lg:grid-cols-4">
               <input type="hidden" name="scope" value={filter.scope} />
               {filter.view === "board" ? <input type="hidden" name="view" value="board" /> : null}
@@ -238,10 +212,6 @@ export default async function PartnersPage({ searchParams }: PageProps<"/partner
               </div>
             </FilterForm>
           </FilterPanel>
-
-          <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
-            {shown.length} {shown.length === 1 ? "company" : "companies"}
-          </p>
           {board ? (
             filter.cols.length ? (
               <PipelineBoard companies={shown} columns={filter.cols} today={today} />
@@ -253,11 +223,9 @@ export default async function PartnersPage({ searchParams }: PageProps<"/partner
           )}
 
           {access.manages ? (
-            <Card>
-              <CardHeader>
-                <CardTitle>Add Company</CardTitle>
-              </CardHeader>
-              <CardContent>
+            <details className="rounded-lg border">
+              <summary className="cursor-pointer px-4 py-3 font-medium select-none">Add Company</summary>
+              <div className="border-t p-4">
                 <ActionForm action={createCompany} className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-1.5">
                     <Label htmlFor="new-name">Name</Label>
@@ -303,8 +271,8 @@ export default async function PartnersPage({ searchParams }: PageProps<"/partner
                     </SubmitButton>
                   </div>
                 </ActionForm>
-              </CardContent>
-            </Card>
+              </div>
+            </details>
           ) : null}
         </section>
       ) : null}

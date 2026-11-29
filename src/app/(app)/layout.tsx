@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Bell } from "lucide-react";
 import { AppNav } from "@/components/app-nav";
 import { PersonAvatar } from "@/components/person-avatar";
-import { Button } from "@/components/ui/button";
 import { can, getMember } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
@@ -54,14 +53,9 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
               </span>
             ) : null}
           </Link>
-          <Link href="/me" aria-label="My profile" className="rounded-full">
+          <Link href="/me" aria-label="My profile and settings" className="rounded-full">
             <PersonAvatar person={member.person} size="sm" />
           </Link>
-          <form action="/auth/signout" method="post">
-            <Button type="submit" variant="ghost" size="sm">
-              Sign Out
-            </Button>
-          </form>
         </div>
       </header>
       <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-24 md:pb-10">

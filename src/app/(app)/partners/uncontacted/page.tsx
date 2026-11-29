@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import { SectionHeader, partnerTabs } from "@/components/section-header";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { NativeSelect } from "@/components/native-select";
 import { CompanyLogo } from "@/components/partners/partner-bits";
@@ -11,7 +11,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { FilterForm } from "@/components/filter-form";
 import { displayHost, groupByField } from "@/lib/partners/meta";
-import { fetchCompanyFields, fetchUncontacted } from "@/lib/partners/queries";
+import { fetchCompanyFields, fetchUncontacted, partnerAccess } from "@/lib/partners/queries";
+import { getMember } from "@/lib/auth/session";
 import { personName } from "@/lib/people";
 import { createClient } from "@/lib/supabase/server";
 import { addUncontactedCompany } from "../actions";
@@ -28,7 +29,12 @@ export default async function UncontactedPage({ searchParams }: PageProps<"/part
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 100) : "";
   const fieldParam = typeof sp.field === "string" ? sp.field : "";
 
-  const [companies, fields] = await Promise.all([fetchUncontacted(supabase), fetchCompanyFields(supabase)]);
+  const member = await getMember();
+  const [companies, fields, access] = await Promise.all([
+    fetchUncontacted(supabase),
+    fetchCompanyFields(supabase),
+    partnerAccess(supabase, member),
+  ]);
   const needle = q.toLowerCase();
   const shown = companies.filter((c) => {
     if (fieldParam === "none" ? c.field : fieldParam && c.field?.toLowerCase() !== fieldParam.toLowerCase()) return false;
@@ -39,18 +45,11 @@ export default async function UncontactedPage({ searchParams }: PageProps<"/part
   const filtered = !!q || !!fieldParam;
 
   return (
-    <div className="max-w-4xl space-y-6">
-      <div className="space-y-1">
-        <Link href="/partners" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft aria-hidden="true" className="size-4" />
-          Partners
-        </Link>
-        <h1 className="text-2xl font-semibold tracking-tight">Not Contacted</h1>
-        <p className="text-sm text-muted-foreground">
-          Companies to contact later, or to ask when we need something. Anyone can add one; the partnership team takes it from
-          there.
-        </p>
-      </div>
+    <div className="space-y-6">
+      <SectionHeader title="Partners" tabs={partnerTabs(access.private)} active="uncontacted" />
+      <p className="text-sm text-muted-foreground">
+        Companies to contact later, or to ask when we need something. Anyone can add one.
+      </p>
 
       <FilterForm className="grid gap-3 sm:grid-cols-[1fr_14rem_auto] sm:items-end">
         <div className="space-y-1.5">

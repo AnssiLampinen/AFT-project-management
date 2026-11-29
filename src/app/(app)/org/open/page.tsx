@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { SECTIONS, SectionHeader } from "@/components/section-header";
 import { PositionRow } from "@/components/org/position-row";
 import { getMember } from "@/lib/auth/session";
 import { fetchOrg } from "@/lib/org/queries";
@@ -15,17 +15,8 @@ export default async function OpenPositionsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <p className="text-sm">
-          <Link href="/org" className="text-muted-foreground hover:text-foreground">
-            ← Org
-          </Link>
-        </p>
-        <h1 className="text-2xl font-semibold tracking-tight">Open Positions</h1>
-        <p className="text-sm text-muted-foreground">
-          Positions with nobody in them. Interested? Talk to the unit lead.
-        </p>
-      </div>
+      <SectionHeader title="Team" tabs={SECTIONS.team} active="open" />
+      <p className="text-sm text-muted-foreground">Positions with nobody in them. Interested? Talk to the unit lead.</p>
 
       {open.length === 0 ? (
         <p className="text-muted-foreground">Every position is filled.</p>

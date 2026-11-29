@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Handshake, House, ListTodo, Network, Package, Shield, UserRound, Users } from "lucide-react";
+import { Handshake, House, ListTodo, Package, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
@@ -10,16 +10,14 @@ const ITEMS = [
   { href: "/tasks", label: "Tasks", icon: ListTodo },
   { href: "/parts", label: "Parts", icon: Package },
   { href: "/partners", label: "Partners", icon: Handshake },
-  { href: "/org", label: "Org", icon: Network },
-  { href: "/people", label: "People", icon: Users },
-  // On phones "Me" is reached through the avatar in the header, keeping the tab bar short.
-  { href: "/me", label: "Me", icon: UserRound, desktopOnly: true },
+  { href: "/people", label: "Team", icon: Users },
 ] as const;
 
-const ADMIN_ITEM = { href: "/admin", label: "Admin", icon: Shield } as const;
+// Admin is on the desktop bar; on phones it is linked from the profile page (avatar).
+const ADMIN_ITEM = { href: "/admin", label: "Admin", icon: Users, desktopOnly: true } as const;
 
 // Sections that live under another nav item.
-const ALIASES: Record<string, string[]> = { "/parts": ["/inventory"] };
+const ALIASES: Record<string, string[]> = { "/parts": ["/inventory"], "/people": ["/org", "/onboarding"] };
 
 function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";

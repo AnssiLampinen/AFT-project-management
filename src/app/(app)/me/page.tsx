@@ -8,7 +8,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { getMember } from "@/lib/auth/session";
+import { Button } from "@/components/ui/button";
+import { can, getMember } from "@/lib/auth/session";
 import { check } from "@/lib/org/queries";
 import { fetchPersonAssignments } from "@/lib/people-queries";
 import { createClient } from "@/lib/supabase/server";
@@ -18,7 +19,9 @@ import { DateInput } from "@/components/date-input";
 export const metadata: Metadata = { title: "My profile" };
 
 export default async function MePage() {
-  const { person } = await getMember();
+  const member = await getMember();
+  const { person } = member;
+  const showAdmin = can(member, "admin") || can(member, "manage_org");
   const supabase = await createClient();
   const [contacts, assignments] = await Promise.all([
     supabase
@@ -32,16 +35,29 @@ export default async function MePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-4">
         <PersonAvatar person={person} size="lg" className="size-14" />
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-semibold tracking-tight">My profile</h1>
-          <p className="truncate text-sm text-muted-foreground">
-            {person.email} ·{" "}
-            <Link href={`/people/${person.id}`} className="underline-offset-4 hover:underline">
-              View public profile
-            </Link>
-          </p>
+          <p className="truncate text-sm text-muted-foreground">{person.email}</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline">
+            <Link href={`/people/${person.id}`}>Public Profile</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/notifications/settings">Notifications</Link>
+          </Button>
+          {showAdmin ? (
+            <Button asChild variant="outline">
+              <Link href="/admin">Admin</Link>
+            </Button>
+          ) : null}
+          <form action="/auth/signout" method="post">
+            <Button type="submit" variant="ghost">
+              Sign Out
+            </Button>
+          </form>
         </div>
       </div>
 

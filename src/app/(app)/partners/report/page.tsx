@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import { SectionHeader, partnerTabs } from "@/components/section-header";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/native-select";
 import { FilterForm } from "@/components/filter-form";
@@ -55,18 +55,11 @@ export default async function PartnerReportPage({ searchParams }: PageProps<"/pa
   const seasons = [...new Set([current, current + 1, ...seasonRows.map((r) => r.season_start_year)])].sort((a, b) => b - a);
 
   return (
-    <div className="max-w-4xl space-y-6">
-      <div className="space-y-1">
-        <Link href="/partners" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft aria-hidden="true" className="size-4" />
-          Partners
-        </Link>
-        <h1 className="text-2xl font-semibold tracking-tight">Partner Report {seasonLabel(season)}</h1>
-        <p className="text-sm text-muted-foreground">
-          Signed contract values (cash and in kind) and the value of parts received through partners, per partner and tier.
-          {access.seeAll ? null : " Only the companies you own are included."}
-        </p>
-      </div>
+    <div className="space-y-6">
+      <SectionHeader title="Partners" tabs={partnerTabs(access.private)} active="report" />
+      <p className="text-sm text-muted-foreground">
+        {seasonLabel(season)}: signed contracts (cash and in kind) and parts received through partners.{access.seeAll ? null : " Only the companies you own are included."}
+      </p>
 
       <FilterForm className="flex flex-wrap items-end gap-2">
         <div className="space-y-1.5">

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import { SectionHeader, partnerTabs } from "@/components/section-header";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { ObligationItem } from "@/components/partners/contract-bits";
 import { getMember } from "@/lib/auth/session";
 import { todayIso } from "@/lib/dates";
@@ -40,17 +40,8 @@ export default async function ObligationsPage({ searchParams }: PageProps<"/part
   };
 
   return (
-    <div className="max-w-3xl space-y-6">
-      <div className="space-y-1">
-        <Link href="/partners" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft aria-hidden="true" className="size-4" />
-          Partners
-        </Link>
-        <h1 className="text-2xl font-semibold tracking-tight">Partner Obligations</h1>
-        <p className="text-sm text-muted-foreground">
-          What we promised our partners: logo placements, posts, invitations and other deliverables.
-        </p>
-      </div>
+    <div className="space-y-6">
+      <SectionHeader title="Partners" tabs={partnerTabs(access.private)} active="obligations" />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         {access.private ? (

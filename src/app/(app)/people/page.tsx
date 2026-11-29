@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SECTIONS, SectionHeader } from "@/components/section-header";
 import Link from "next/link";
 import { PersonAvatar } from "@/components/person-avatar";
 import { Button } from "@/components/ui/button";
@@ -61,7 +62,7 @@ export default async function PeoplePage({ searchParams }: PageProps<"/people">)
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">People</h1>
+      <SectionHeader title="Team" tabs={SECTIONS.team} active="people" />
 
       <FilterForm className="grid gap-3 sm:grid-cols-[1fr_auto_auto_auto] sm:items-end">
         <div className="space-y-1.5">

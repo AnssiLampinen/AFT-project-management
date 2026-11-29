@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MapPin, Plus } from "lucide-react";
 import { NativeSelect } from "@/components/native-select";
-import { PartsTabs } from "@/components/parts/parts-tabs";
+import { SECTIONS, SectionHeader } from "@/components/section-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -30,19 +30,19 @@ export default async function InventoryPage({ searchParams }: PageProps<"/invent
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Parts</h1>
-          <p className="text-sm text-muted-foreground">Stock the team owns: parts, tools and materials.</p>
-        </div>
-        <Button asChild size="lg">
-          <Link href="/inventory/new">
-            <Plus aria-hidden="true" />
-            Add Item
-          </Link>
-        </Button>
-      </div>
-      <PartsTabs active="inventory" />
+      <SectionHeader
+        title="Parts"
+        tabs={SECTIONS.parts}
+        active="inventory"
+        action={
+          <Button asChild size="lg">
+            <Link href="/inventory/new">
+              <Plus aria-hidden="true" />
+              Add Item
+            </Link>
+          </Button>
+        }
+      />
 
       <nav aria-label="Stock level" className="flex gap-1 rounded-lg bg-muted p-1 sm:w-fit">
         {[
@@ -63,13 +63,7 @@ export default async function InventoryPage({ searchParams }: PageProps<"/invent
         ))}
       </nav>
 
-      <FilterPanel className="group rounded-lg border" defaultOpen={filtered}>
-        <summary className="cursor-pointer list-none px-3 py-2 text-sm font-medium select-none [&::-webkit-details-marker]:hidden">
-          Filters{filtered ? " (active)" : ""}
-          <span aria-hidden="true" className="ml-1 inline-block transition-transform group-open:rotate-90">
-            ›
-          </span>
-        </summary>
+      <FilterPanel active={filtered} count={`${items.length} ${items.length === 1 ? "item" : "items"}`}>
         <FilterForm className="grid gap-3 border-t p-3 sm:grid-cols-2 lg:grid-cols-4">
           {filter.low ? <input type="hidden" name="low" value="1" /> : null}
           <div className="space-y-1.5">
@@ -107,10 +101,6 @@ export default async function InventoryPage({ searchParams }: PageProps<"/invent
           </div>
         </FilterForm>
       </FilterPanel>
-
-      <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
-        {items.length} {items.length === 1 ? "item" : "items"}
-      </p>
       {items.length ? (
         <ul className="divide-y rounded-lg border">
           {items.map((item) => {

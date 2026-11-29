@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import { NativeSelect } from "@/components/native-select";
 import { PartList } from "@/components/parts/part-bits";
-import { PartsTabs } from "@/components/parts/parts-tabs";
+import { SECTIONS, SectionHeader } from "@/components/section-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -43,22 +43,19 @@ export default async function PartsPage({ searchParams }: PageProps<"/parts">) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Parts</h1>
-          <p className="text-sm text-muted-foreground">
-            Requests for parts the car needs. The team&apos;s partnerships contact sources each one.
-          </p>
-        </div>
-        <Button asChild size="lg">
-          <Link href="/parts/new">
-            <Plus aria-hidden="true" />
-            Request a Part
-          </Link>
-        </Button>
-      </div>
-
-      <PartsTabs active="requests" />
+      <SectionHeader
+        title="Parts"
+        tabs={SECTIONS.parts}
+        active="requests"
+        action={
+          <Button asChild size="lg">
+            <Link href="/parts/new">
+              <Plus aria-hidden="true" />
+              Request a Part
+            </Link>
+          </Button>
+        }
+      />
 
       <nav aria-label="Part request scope" className="flex gap-1 rounded-lg bg-muted p-1 sm:w-fit">
         {SCOPES.map(({ scope, label }) => (
@@ -76,13 +73,7 @@ export default async function PartsPage({ searchParams }: PageProps<"/parts">) {
         ))}
       </nav>
 
-      <FilterPanel className="group rounded-lg border" defaultOpen={filtered}>
-        <summary className="cursor-pointer list-none px-3 py-2 text-sm font-medium select-none [&::-webkit-details-marker]:hidden">
-          Filters{filtered ? " (active)" : ""}
-          <span aria-hidden="true" className="ml-1 inline-block transition-transform group-open:rotate-90">
-            ›
-          </span>
-        </summary>
+      <FilterPanel active={filtered} count={`${parts.length} ${parts.length === 1 ? "request" : "requests"}`}>
         <FilterForm className="grid gap-3 border-t p-3 sm:grid-cols-2 lg:grid-cols-4">
           <input type="hidden" name="scope" value={filter.scope} />
           <div className="space-y-1.5">
@@ -134,10 +125,6 @@ export default async function PartsPage({ searchParams }: PageProps<"/parts">) {
           </div>
         </FilterForm>
       </FilterPanel>
-
-      <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
-        {parts.length} {parts.length === 1 ? "request" : "requests"}
-      </p>
       <PartList
         parts={parts}
         today={todayIso()}

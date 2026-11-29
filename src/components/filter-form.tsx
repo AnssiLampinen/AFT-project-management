@@ -74,17 +74,33 @@ export function FilterForm({
  * open/closed choice, so it doesn't snap shut while filters change.
  */
 export function FilterPanel({
-  className,
-  defaultOpen,
+  active,
+  count,
   children,
 }: {
-  className?: string;
-  defaultOpen: boolean;
+  /** Filters differ from the defaults: shown in the summary, and the panel starts open. */
+  active: boolean;
+  /** Result count shown at the end of the summary row, e.g. "12 tasks". */
+  count?: string;
   children: React.ReactNode;
 }) {
-  const [open, setOpen] = React.useState(defaultOpen);
+  const [open, setOpen] = React.useState(active);
   return (
-    <details className={className} open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+    <details className="group rounded-lg border" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-sm select-none [&::-webkit-details-marker]:hidden">
+        <span className="font-medium">Filters</span>
+        <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-90">
+          ›
+        </span>
+        {active ? (
+          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">Active</span>
+        ) : null}
+        {count ? (
+          <span className="ml-auto text-muted-foreground tabular-nums" aria-live="polite">
+            {count}
+          </span>
+        ) : null}
+      </summary>
       {children}
     </details>
   );

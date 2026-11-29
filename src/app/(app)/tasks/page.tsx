@@ -141,13 +141,7 @@ export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
         </ul>
       </nav>
 
-      <FilterPanel className="group rounded-lg border sm:open:pb-0" defaultOpen={filtered}>
-        <summary className="cursor-pointer list-none px-3 py-2 text-sm font-medium select-none [&::-webkit-details-marker]:hidden">
-          Filters{filtered ? " (active)" : ""}
-          <span aria-hidden="true" className="ml-1 inline-block transition-transform group-open:rotate-90">
-            ›
-          </span>
-        </summary>
+      <FilterPanel active={filtered} count={`${tasks.length} ${tasks.length === 1 ? "task" : "tasks"}`}>
         <FilterForm className="grid gap-3 border-t p-3 sm:grid-cols-2 lg:grid-cols-3">
           {filter.mine ? <input type="hidden" name="mine" value="1" /> : null}
           {filter.view !== "list" ? <input type="hidden" name="view" value={filter.view} /> : null}
@@ -219,11 +213,7 @@ export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
 
       {filter.view === "timeline" || filter.view === "calendar" ? (
         <MonthNav filter={filter} month={month} today={today} />
-      ) : (
-        <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
-          {tasks.length} {tasks.length === 1 ? "task" : "tasks"}
-        </p>
-      )}
+      ) : null}
 
       {filter.view === "kanban" ? (
         <KanbanBoard

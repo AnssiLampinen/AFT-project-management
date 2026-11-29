@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SECTIONS, SectionHeader } from "@/components/section-header";
 import Link from "next/link";
 import { ClipboardList } from "lucide-react";
 import { ChecklistView } from "@/components/onboarding/checklist-view";
@@ -39,21 +40,22 @@ export default async function OnboardingPage() {
   const done = mine.filter((c) => c.completed_at);
 
   return (
-    <div className="max-w-3xl space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Onboarding</h1>
-          <p className="text-sm text-muted-foreground">Steps to get you started in the team.</p>
-        </div>
-        {manages ? (
-          <Button asChild variant="outline" size="lg">
-            <Link href="/onboarding/templates">
-              <ClipboardList aria-hidden="true" />
-              Templates
-            </Link>
-          </Button>
-        ) : null}
-      </div>
+    <div className="space-y-6">
+      <SectionHeader
+        title="Team"
+        tabs={SECTIONS.team}
+        active="onboarding"
+        action={
+          manages ? (
+            <Button asChild variant="outline" size="lg">
+              <Link href="/onboarding/templates">
+                <ClipboardList aria-hidden="true" />
+                Templates
+              </Link>
+            </Button>
+          ) : null
+        }
+      />
 
       {open.length ? (
         <div className="space-y-4">
