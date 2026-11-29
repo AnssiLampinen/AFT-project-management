@@ -30,6 +30,7 @@ import {
   displayHost,
   seasonLabel,
   seasonOf,
+  seasonRange,
   sortObligations,
 } from "@/lib/partners/meta";
 import {
@@ -143,6 +144,14 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
   if (!company) notFound();
   const tier = tiers.get(id);
   const partsValue = parts.reduce((sum, p) => sum + (p.actual_value_eur ?? 0), 0);
+  // In-kind part requests from this partner, by the season they were requested in (as in the report).
+  const inKindParts = (season: number) => {
+    const { from, to } = seasonRange(season);
+    return parts.filter((p) => {
+      const day = p.created_at.slice(0, 10);
+      return p.sourcing_method === "partner_in_kind" && p.status !== "cancelled" && day >= from && day <= to;
+    });
+  };
   const ownerIds = new Set(company.owners.map((o) => o.id));
 
   return (
@@ -295,7 +304,14 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
                   >
                     <ContractSummary contract={c} />
                     {c.notes ? <p className="text-sm whitespace-pre-wrap break-words text-muted-foreground">{c.notes}</p> : null}
-                    <ContractItems companyId={id} contractId={c.id} items={c.items} canEdit={canEdit} inventory={inventory} />
+                    <ContractItems
+                      companyId={id}
+                      contractId={c.id}
+                      items={c.items}
+                      parts={inKindParts(c.season_start_year)}
+                      canEdit={canEdit}
+                      inventory={inventory}
+                    />
                     <div className="space-y-2">
                       <h3 className="text-sm font-medium">
                         What we owe{" "}

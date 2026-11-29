@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { formatDate } from "@/lib/dates";
-import { formatEur } from "@/lib/parts/meta";
+import { PART_STATUS_LABEL, formatEur, type PartStatus } from "@/lib/parts/meta";
 import {
   CONTRACT_STATUS_LABEL,
   CONTRACT_STATUS_TONE,
@@ -357,6 +357,19 @@ export type ContractItemView = {
 
 type InventoryChoice = { id: string; name: string; uom: string; location: string | null };
 
+/** A part request this partner supplies in kind (sourcing method "partner in kind"). */
+export type InKindPart = {
+  id: string;
+  name: string;
+  quantity: number;
+  status: PartStatus;
+  actual_value_eur: number | null;
+  estimated_cost_eur: number | null;
+};
+
+/** Value of an in-kind part: the actual value, else the estimate. */
+const partValue = (p: InKindPart) => p.actual_value_eur ?? p.estimated_cost_eur ?? 0;
+
 const qty = new Intl.NumberFormat("en-FI", { maximumFractionDigits: 3 });
 
 function ItemFields({
@@ -424,32 +437,39 @@ function ItemFields({
   );
 }
 
-/** What the partner gives in kind: items with estimated unit price, count and total. */
+/**
+ * What the partner gives in kind: contract items (estimated unit price, count, total) and
+ * part requests sourced from them in kind during the contract's season.
+ */
 export function ContractItems({
   companyId,
   contractId,
   items,
+  parts = [],
   canEdit,
   inventory = [],
 }: {
   companyId: string;
   contractId: string;
   items: ContractItemView[];
+  /** In-kind part requests from this partner in the contract's season. */
+  parts?: InKindPart[];
   canEdit: boolean;
   /** Inventory items editors can link to. */
   inventory?: InventoryChoice[];
 }) {
-  if (!items.length && !canEdit) return null;
-  const total = Math.round(items.reduce((sum, i) => sum + (i.total_eur ?? 0), 0) * 100) / 100;
+  if (!items.length && !parts.length && !canEdit) return null;
+  const itemsTotal = items.reduce((sum, i) => sum + (i.total_eur ?? 0), 0);
+  const total = Math.round((itemsTotal + parts.reduce((sum, p) => sum + partValue(p), 0)) * 100) / 100;
   return (
     <div className="space-y-2">
       <h3 className="text-sm font-medium">
         In-kind items{" "}
-        {items.length ? (
+        {items.length || parts.length ? (
           <span className="font-normal text-muted-foreground tabular-nums">({formatEur(total)})</span>
         ) : null}
       </h3>
-      {items.length ? (
+      {items.length || parts.length ? (
         <ul className="divide-y rounded-md border">
           {items.map((i) => (
             <li key={i.id} className="space-y-1 px-3 py-2">
@@ -494,6 +514,30 @@ export function ContractItems({
                   </div>
                 </details>
               ) : null}
+            </li>
+          ))}
+          {parts.length ? (
+            <li className="px-3 pt-2 pb-1 text-xs font-medium text-muted-foreground">From part requests</li>
+          ) : null}
+          {parts.map((p) => (
+            <li key={p.id}>
+              <Link href={`/parts/${p.id}`} className="flex items-baseline justify-between gap-3 px-3 py-2 hover:bg-muted/50">
+                <span className="min-w-0 space-y-0.5">
+                  <span className="block text-sm font-medium break-words">
+                    {p.name}
+                    {p.quantity !== 1 ? (
+                      <span className="ml-1.5 font-normal text-muted-foreground tabular-nums">× {qty.format(p.quantity)}</span>
+                    ) : null}
+                  </span>
+                  <span className="block text-xs text-muted-foreground">{PART_STATUS_LABEL[p.status]}</span>
+                </span>
+                <span className="shrink-0 text-sm font-medium tabular-nums">
+                  {p.actual_value_eur === null && p.estimated_cost_eur !== null ? (
+                    <span className="mr-1 text-xs font-normal text-muted-foreground">est.</span>
+                  ) : null}
+                  {p.actual_value_eur === null && p.estimated_cost_eur === null ? "–" : formatEur(partValue(p))}
+                </span>
+              </Link>
             </li>
           ))}
           <li className="flex items-baseline justify-between gap-3 bg-muted/50 px-3 py-2 text-sm font-semibold">
