@@ -285,10 +285,8 @@ Partnerships work: finding partners, keeping in touch, contracts per season, and
 - `/partners/uncontacted` ("Not Contacted", all members)
   - Companies with status `prospect`, grouped by field, with search and a field filter. Anyone can add one (name, field, website, what they could help with). Membership in the list comes from the security-definer `uncontacted_company_ids()`, which exposes no other pipeline data.
   - The default pipeline view ("Active") shows only contacted, negotiating and partner.
-- `/partners/obligations`
-  - My obligations; the private group sees all of them, open first, by due date.
-- `/partners/report`
-  - Value per season (private group): cash, in-kind and part-request partner value (`partner_value_eur`) per partner and per tier, with totals.
+- Obligations and the season value report had their own pages (`/partners/obligations`, `/partners/report`); both were removed to keep the section simple and can come back from git history. Obligations are still kept on contracts and shown on Home to their owner.
+- Pipeline board: always the columns Not contacted, Contacted, Negotiating, Partner (no column picker). The pipeline opens on My Companies.
 
 **Build steps**
 1. Schema, RLS, `partner_tiers()`, reminder function and cron hook.
@@ -318,11 +316,11 @@ Responsive: everything must work on a phone (members will mostly check tasks on 
 
 **Navigation**
 - Main nav (top bar on desktop, tab bar on phones): Home, Tasks, Parts, Partners, Team. Admin is added on desktop for admins, org managers and onboarding managers.
-- Section tabs under one header: Parts (Requests, Inventory); Team (People, Org, Open Positions, Onboarding; the guide sits under Onboarding); Partners (Overview, Not Contacted, Obligations, Report for the private group); Admin (People, Units & Positions, Org Chart, Onboarding; `/admin` opens the first allowed tab).
+- Section tabs under one header: Parts (Requests, Inventory); Team (People, Org, Open Positions, Onboarding; the guide sits under Onboarding); Partners (Overview, Not Contacted); Admin (People, Units & Positions, Org Chart, Onboarding; `/admin` opens the first allowed tab).
 - **Portal onboarding**: `/guide` explains how the portal works, topic by topic. It is not a tab; it is a step ("Read the portal guide", link `/guide`) in the general onboarding template, and also linked from `/me`. Onboarding step links may be https:// links or portal paths (`/…`). Home shows a plain "Setup" card until push is on or the card is hidden (`portal_intro.dismissed_at`, own row only). No achievement-style steps or progress counters; the portal is a work tool.
 - The avatar opens `/me`, which also holds notification settings, Admin (for phones) and Sign Out.
 - Home shows what needs the member: owed obligations, open onboarding, parts waiting for them (handlers), my tasks.
-- **Personal defaults**: every list opens on what concerns the member. Tasks: Mine (`mine=0` shows everyone). Parts: Waiting for Me for handlers, My Requests for others. Partners pipeline: My Companies for owners. Obligations: Mine. Inventory and People: the member's team (`unit=all` shows every team; `fetchMyTeamId`). Org chart: opened down to the member's unit (`open=` closes all).
+- **Personal defaults**: every list opens on what concerns the member. Tasks: Mine (`mine=0` shows everyone). Parts: Waiting for Me for handlers, My Requests for others. Partners pipeline: My Companies. Inventory and People: the member's team (`unit=all` shows every team; `fetchMyTeamId`). Org chart: opened down to the member's unit (`open=` closes all).
 - List pages: one filter row that shows "Active" when filters differ from the defaults and the result count. Detail pages keep a back link; add/edit forms are collapsed until opened.
 
 ## 9. Phases

@@ -65,19 +65,14 @@ export default async function DashboardPage() {
 
       {myObligations.length ? (
         <section aria-labelledby="my-obligations-h" className="space-y-3 rounded-lg border p-4">
-          <div className="flex items-baseline justify-between gap-2">
-            <h2 id="my-obligations-h" className="text-lg font-semibold">
-              Owed to Partners
-            </h2>
-            <Link href="/partners/obligations" className="text-sm underline-offset-4 hover:underline">
-              All obligations
-            </Link>
-          </div>
+          <h2 id="my-obligations-h" className="text-lg font-semibold">
+            Owed to Partners
+          </h2>
           <ul className="space-y-2">
             {myObligations.slice(0, 5).map((o) => (
               <li key={o.id}>
                 <Link
-                  href={o.contract?.company ? `/partners/${o.contract.company.id}?obligation=${o.id}` : "/partners/obligations"}
+                  href={o.contract?.company ? `/partners/${o.contract.company.id}?obligation=${o.id}` : "/partners"}
                   className="flex items-baseline justify-between gap-3 text-sm hover:underline"
                 >
                   <span className="min-w-0 truncate">

@@ -11,11 +11,9 @@ import { FilterForm, FilterPanel } from "@/components/filter-form";
 import { getMember } from "@/lib/auth/session";
 import { todayIso } from "@/lib/dates";
 import {
-  ACTIVE,
   BOARD_STATUSES,
   COMPANY_STATUS_LABEL,
   PIPELINE,
-  customCols,
   TIER_LABEL,
   displayHost,
   filterPipeline,
@@ -61,18 +59,18 @@ export default async function PartnersPage({ searchParams }: PageProps<"/partner
     access.manages ? fetchCompanyFields(supabase) : [],
   ]);
 
-  // Anyone who owns partnerships starts on their own companies.
-  const filter = parsePipelineFilter(await searchParams, access.ownedIds.size ? "mine" : "all");
+  // The pipeline starts on the member's own companies.
+  const filter = parsePipelineFilter(await searchParams, "mine");
   const shown = filterPipeline(pipeline, filter, member.person.id, today);
   const owners = [...new Map(pipeline.flatMap((c) => c.owners).map((o) => [o.id, o])).values()].sort((a, b) =>
     personName(a).localeCompare(personName(b)),
   );
   const board = filter.view === "board";
-  const filtered = (board ? customCols(filter.cols) : filter.status !== "active") || !!filter.owner || !!filter.q;
+  const filtered = (!board && filter.status !== "active") || !!filter.owner || !!filter.q;
 
   return (
     <div className="space-y-6">
-      <SectionHeader title="Partners" tabs={partnerTabs(access.private)} active="overview" />
+      <SectionHeader title="Partners" tabs={partnerTabs()} active="overview" />
 
       <section aria-labelledby="wall-h" className="space-y-4">
         <h2 id="wall-h" className="text-lg font-semibold">
@@ -156,27 +154,7 @@ export default async function PartnersPage({ searchParams }: PageProps<"/partner
                 <Label htmlFor="q">Search</Label>
                 <Input id="q" name="q" type="search" defaultValue={filter.q} placeholder="Company name…" autoComplete="off" />
               </div>
-              {board ? (
-                <fieldset className="space-y-1.5 sm:col-span-2 lg:col-span-1">
-                  <legend className="text-sm font-medium">Columns</legend>
-                  {/* Always sent, so unchecking everything isn't read as "use the default". */}
-                  <input type="hidden" name="cols" value="" />
-                  <div className="flex flex-wrap gap-x-4 gap-y-2 pt-1">
-                    {BOARD_STATUSES.map((s) => (
-                      <label key={s} className="flex items-center gap-2 text-sm">
-                        <input
-                          type="checkbox"
-                          name="cols"
-                          value={s}
-                          defaultChecked={filter.cols.includes(s)}
-                          className="size-4 accent-primary"
-                        />
-                        {COMPANY_STATUS_LABEL[s]}
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
-              ) : (
+              {board ? null : (
                 <div className="space-y-1.5">
                   <Label htmlFor="status">Status</Label>
                   <NativeSelect id="status" name="status" defaultValue={filter.status}>
@@ -204,7 +182,7 @@ export default async function PartnersPage({ searchParams }: PageProps<"/partner
               <div className="flex items-end gap-2">
                 {filtered ? (
                   <Button asChild variant="ghost" size="lg">
-                    <Link href={`/partners${pipelineFilterQuery(filter, { status: "active", cols: [...ACTIVE], owner: null, q: "" })}`}>
+                    <Link href={`/partners${pipelineFilterQuery(filter, { status: "active", owner: null, q: "" })}`}>
                       Clear
                     </Link>
                   </Button>
@@ -213,11 +191,7 @@ export default async function PartnersPage({ searchParams }: PageProps<"/partner
             </FilterForm>
           </FilterPanel>
           {board ? (
-            filter.cols.length ? (
-              <PipelineBoard companies={shown} columns={filter.cols} today={today} />
-            ) : (
-              <p className="text-sm text-muted-foreground">Tick at least one column in Filters.</p>
-            )
+            <PipelineBoard companies={shown} columns={BOARD_STATUSES} today={today} />
           ) : (
             <PipelineList companies={shown} tiers={tiers} today={today} />
           )}

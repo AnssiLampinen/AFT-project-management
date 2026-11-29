@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { FilterForm } from "@/components/filter-form";
 import { displayHost, groupByField } from "@/lib/partners/meta";
-import { fetchCompanyFields, fetchUncontacted, partnerAccess } from "@/lib/partners/queries";
+import { fetchCompanyFields, fetchUncontacted } from "@/lib/partners/queries";
 import { getMember } from "@/lib/auth/session";
 import { personName } from "@/lib/people";
 import { createClient } from "@/lib/supabase/server";
@@ -29,11 +29,10 @@ export default async function UncontactedPage({ searchParams }: PageProps<"/part
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 100) : "";
   const fieldParam = typeof sp.field === "string" ? sp.field : "";
 
-  const member = await getMember();
-  const [companies, fields, access] = await Promise.all([
+  await getMember();
+  const [companies, fields] = await Promise.all([
     fetchUncontacted(supabase),
     fetchCompanyFields(supabase),
-    partnerAccess(supabase, member),
   ]);
   const needle = q.toLowerCase();
   const shown = companies.filter((c) => {
@@ -46,7 +45,7 @@ export default async function UncontactedPage({ searchParams }: PageProps<"/part
 
   return (
     <div className="space-y-6">
-      <SectionHeader title="Partners" tabs={partnerTabs(access.private)} active="uncontacted" />
+      <SectionHeader title="Partners" tabs={partnerTabs()} active="uncontacted" />
       <p className="text-sm text-muted-foreground">
         Companies to contact later, or to ask when we need something. Anyone can add one.
       </p>

@@ -37,7 +37,6 @@ describe("pipeline filter", () => {
       view: "list",
       scope: "mine",
       status: "active",
-      cols: ["contacted", "negotiating", "partner"],
       owner: null,
       q: "",
     });
@@ -45,18 +44,9 @@ describe("pipeline filter", () => {
       view: "board",
       scope: "follow-up",
       status: "partner",
-      cols: ["contacted", "negotiating", "partner"],
       owner: me,
       q: "Oy",
     });
-  });
-  it("board columns: checked ones only, empty selection kept, junk dropped", () => {
-    const f = parsePipelineFilter({ view: "board", cols: ["", "prospect", "former", "partner"] }, "all");
-    expect(f.cols).toEqual(["prospect", "partner"]);
-    expect(pipelineFilterQuery(f)).toBe("?view=board&scope=all&cols=prospect&cols=partner");
-    const none = parsePipelineFilter({ view: "board", cols: "" }, "all");
-    expect(none.cols).toEqual([]);
-    expect(pipelineFilterQuery(none)).toBe("?view=board&scope=all&cols=");
   });
   it("round-trips through the query string", () => {
     const f = parsePipelineFilter({ scope: "all", status: "all", q: "metal" }, "all");
@@ -76,8 +66,8 @@ describe("pipeline filter", () => {
     expect(names({ ...base, scope: "follow-up" })).toEqual(["Alpha Oy"]);
     expect(names({ ...base, status: "all", q: "gam" })).toEqual(["Gamma"]);
     expect(names({ ...base, status: "prospect" })).toEqual(["Gamma"]);
-    expect(names({ ...base, view: "board", cols: ["prospect", "partner"] })).toEqual(["Alpha Oy", "Gamma"]);
-    expect(names({ ...base, view: "board", cols: [] })).toEqual([]);
+    // The board shows not contacted through partner; declined stays out.
+    expect(names({ ...base, view: "board" })).toEqual(["Alpha Oy", "Gamma"]);
   });
 });
 

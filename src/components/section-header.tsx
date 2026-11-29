@@ -19,13 +19,11 @@ export const SECTIONS = {
   partners: [
     { key: "overview", label: "Overview", href: "/partners" },
     { key: "uncontacted", label: "Not Contacted", href: "/partners/uncontacted" },
-    { key: "obligations", label: "Obligations", href: "/partners/obligations" },
-    { key: "report", label: "Report", href: "/partners/report" },
   ],
 } satisfies Record<string, SectionTab[]>;
 
-/** Partner section tabs; the report is only for people with private partner access. */
-export const partnerTabs = (isPrivate: boolean) => SECTIONS.partners.filter((t) => t.key !== "report" || isPrivate);
+/** Partner section tabs. */
+export const partnerTabs = () => SECTIONS.partners;
 
 /**
  * Title, main action and tabs of a section's top-level pages. One header shape everywhere,
