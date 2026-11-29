@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Check, ExternalLink } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Check, ExternalLink } from "lucide-react";
 import { setStepDone } from "@/app/(app)/onboarding/actions";
 import { ProgressBar } from "@/components/tasks/task-bits";
 import { checklistProgress } from "@/lib/onboarding/meta";
@@ -103,17 +104,7 @@ export function ChecklistView({
                   {s.description ? (
                     <p className="text-sm whitespace-pre-wrap break-words text-muted-foreground">{s.description}</p>
                   ) : null}
-                  {s.link_url ? (
-                    <a
-                      href={s.link_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-sm text-primary underline-offset-4 hover:underline"
-                    >
-                      <ExternalLink aria-hidden="true" className="size-3.5" />
-                      Open link
-                    </a>
-                  ) : null}
+                  {s.link_url ? <StepLink href={s.link_url} /> : null}
                 </div>
               </li>
             );
@@ -127,5 +118,24 @@ export function ChecklistView({
       </p>
       {footer}
     </section>
+  );
+}
+
+/** A step's link: portal pages open in place, outside links in a new tab. */
+export function StepLink({ href }: { href: string }) {
+  const cls = "inline-flex items-center gap-1 text-sm text-primary underline-offset-4 hover:underline";
+  if (href.startsWith("/")) {
+    return (
+      <Link href={href} className={cls}>
+        <ArrowRight aria-hidden="true" className="size-3.5" />
+        Open
+      </Link>
+    );
+  }
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>
+      <ExternalLink aria-hidden="true" className="size-3.5" />
+      Open link
+    </a>
   );
 }

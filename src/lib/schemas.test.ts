@@ -5,6 +5,7 @@ import {
   contractItemSchema,
   contractSchema,
   newMemberSchema,
+  onboardingStepSchema,
   positionSchema,
   profileSchema,
   unitSchema,
@@ -64,6 +65,16 @@ describe("schemas", () => {
   it("contract item: price defaults to 0, count must be positive", () => {
     expect(contractItemSchema.parse({ name: "Cells", quantity: "2,5" })).toMatchObject({ unit_price_eur: 0, quantity: 2.5 });
     expect(contractItemSchema.safeParse({ name: "Cells", quantity: "0" }).success).toBe(false);
+  });
+
+  it("onboarding step: https link or portal path", () => {
+    const link = (link_url: string) => onboardingStepSchema.safeParse({ title: "Step", link_url });
+    expect(link("/guide").success).toBe(true);
+    expect(link("https://drive.google.com/x").success).toBe(true);
+    expect(link("").data?.link_url).toBeNull();
+    expect(link("//evil.example").success).toBe(false);
+    expect(link("http://example.com").success).toBe(false);
+    expect(link("javascript:alert(1)").success).toBe(false);
   });
 });
 

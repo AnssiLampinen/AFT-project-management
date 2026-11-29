@@ -270,6 +270,19 @@ const optionalHttps = z
   .transform((v) => (v ? v : null))
   .pipe(z.url({ protocol: /^https$/, error: "use an https:// link" }).nullable());
 
+/** An https:// link, or a page in the portal itself such as /guide. */
+const optionalStepLink = z
+  .string()
+  .trim()
+  .max(2000)
+  .optional()
+  .transform((v) => (v ? v : null))
+  .pipe(
+    z.union([z.string().regex(/^\/[A-Za-z0-9][^\s]*$/), z.url({ protocol: /^https$/ })], {
+      error: "use an https:// link or a portal path like /guide",
+    }).nullable(),
+  );
+
 export const inventoryItemSchema = z.object({
   name: requiredText(200),
   description: optionalText(5000),
@@ -310,7 +323,7 @@ export const onboardingTemplateSchema = z.object({
 export const onboardingStepSchema = z.object({
   title: requiredText(300),
   description: optionalText(5000),
-  link_url: optionalHttps,
+  link_url: optionalStepLink,
 });
 
 export const newMemberSchema = z.object({

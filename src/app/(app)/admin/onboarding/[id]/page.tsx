@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowDown, ArrowLeft, ArrowUp, ExternalLink, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, X } from "lucide-react";
+import { StepLink } from "@/components/onboarding/checklist-view";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { NativeSelect } from "@/components/native-select";
 import { TemplateFields } from "@/components/onboarding/template-fields";
@@ -60,9 +61,10 @@ function StepFields({
           autoComplete="off"
           id={`${idPrefix}-link`}
           name="link_url"
-          type="url"
+          type="text"
+          inputMode="url"
           defaultValue={values.link_url ?? ""}
-          placeholder="https://drive.google.com/…"
+          placeholder="https://drive.google.com/… or /guide"
           spellCheck={false}
         />
       </div>
@@ -136,17 +138,7 @@ export default async function TemplatePage({ params }: PageProps<"/admin/onboard
                     {s.description ? (
                       <p className="text-sm whitespace-pre-wrap break-words text-muted-foreground">{s.description}</p>
                     ) : null}
-                    {s.link_url ? (
-                      <a
-                        href={s.link_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-sm text-primary underline-offset-4 hover:underline"
-                      >
-                        <ExternalLink aria-hidden="true" className="size-3.5" />
-                        Open link
-                      </a>
-                    ) : null}
+                    {s.link_url ? <StepLink href={s.link_url} /> : null}
                   </div>
                   <div className="flex shrink-0">
                     <ActionForm action={moveStep.bind(null, template.id, s.id, "up")}>
@@ -213,7 +205,7 @@ export default async function TemplatePage({ params }: PageProps<"/admin/onboard
               a.person ? (
                 <li key={a.id}>
                   <Link
-                    href={`/people/${a.person.id}#onboarding-h`}
+                    href={`/admin/people/${a.person.id}#onboarding-h`}
                     className="inline-flex items-center gap-1 rounded-full border px-3 py-1 hover:bg-muted"
                   >
                     {personName(a.person)}

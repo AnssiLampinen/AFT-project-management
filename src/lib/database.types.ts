@@ -1240,21 +1240,18 @@ export type Database = {
         Row: {
           created_at: string
           dismissed_at: string | null
-          guide_read_at: string | null
           person_id: string
           updated_at: string
         }
         Insert: {
           created_at?: string
           dismissed_at?: string | null
-          guide_read_at?: string | null
           person_id?: string
           updated_at?: string
         }
         Update: {
           created_at?: string
           dismissed_at?: string | null
-          guide_read_at?: string | null
           person_id?: string
           updated_at?: string
         }

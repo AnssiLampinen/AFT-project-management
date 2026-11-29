@@ -15,7 +15,6 @@ export const SECTIONS = {
     { key: "org", label: "Org", href: "/org" },
     { key: "open", label: "Open Positions", href: "/org/open" },
     { key: "onboarding", label: "Onboarding", href: "/onboarding" },
-    { key: "guide", label: "Portal Guide", href: "/guide" },
   ],
   partners: [
     { key: "overview", label: "Overview", href: "/partners" },

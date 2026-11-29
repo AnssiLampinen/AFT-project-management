@@ -1,11 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check } from "lucide-react";
-import { ActionForm, SubmitButton } from "@/components/action-form";
 import { SECTIONS, SectionHeader } from "@/components/section-header";
-import { getMember } from "@/lib/auth/session";
-import { createClient } from "@/lib/supabase/server";
-import { markGuideRead } from "./actions";
 
 export const metadata: Metadata = { title: "Portal Guide" };
 
@@ -21,18 +16,10 @@ const TOPICS = [
 ] as const;
 
 /** How the portal works: a short, linkable guide for new members. */
-export default async function GuidePage() {
-  const member = await getMember();
-  const supabase = await createClient();
-  const { data: intro } = await supabase
-    .from("portal_intro")
-    .select("guide_read_at")
-    .eq("person_id", member.person.id)
-    .maybeSingle();
-
+export default function GuidePage() {
   return (
     <div className="space-y-6">
-      <SectionHeader title="Team" tabs={SECTIONS.team} active="guide" />
+      <SectionHeader title="Team" tabs={SECTIONS.team} active="onboarding" />
 
       <div className="max-w-3xl space-y-8">
         <div className="space-y-2">
@@ -186,20 +173,9 @@ export default async function GuidePage() {
           </ul>
         </Topic>
 
-        <div className="border-t pt-6">
-          {intro?.guide_read_at ? (
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Check aria-hidden="true" className="size-4" />
-              You&apos;ve read the guide. Come back any time from Team &gt; Portal Guide.
-            </p>
-          ) : (
-            <ActionForm action={markGuideRead}>
-              <SubmitButton size="lg" pendingText="Saving…">
-                Mark Guide as Read
-              </SubmitButton>
-            </ActionForm>
-          )}
-        </div>
+        <p className="border-t pt-6 text-sm text-muted-foreground">
+          Done reading? Tick it off in your <Link href="/onboarding" className="text-primary underline-offset-4 hover:underline">onboarding checklist</Link>.
+        </p>
       </div>
     </div>
   );
