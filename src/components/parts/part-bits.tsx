@@ -5,6 +5,7 @@ import { formatDate } from "@/lib/dates";
 import {
   PART_STATUS_LABEL,
   PART_STATUS_TONE,
+  formatEur,
   formatQuantity,
   isPartClosed,
   type PartStatus,
@@ -79,6 +80,28 @@ export function Arrival({
   );
 }
 
+/**
+ * Value of an order: the actual value, else the estimate (marked "est."). In-kind parts are
+ * labelled, since their value counts towards the partner.
+ */
+function PartValue({
+  part: p,
+}: {
+  part: { sourcing_method: PartListItem["sourcing_method"]; actual_value_eur: number | null; estimated_cost_eur: number | null };
+}) {
+  const value = p.actual_value_eur ?? p.estimated_cost_eur;
+  if (value === null) return null;
+  return (
+    <span className="flex flex-col items-end text-right leading-tight">
+      <span className="text-sm font-medium tabular-nums">
+        {p.actual_value_eur === null ? <span className="mr-1 text-xs font-normal text-muted-foreground">est.</span> : null}
+        {formatEur(value)}
+      </span>
+      {p.sourcing_method === "partner_in_kind" ? <span className="text-xs text-muted-foreground">In kind</span> : null}
+    </span>
+  );
+}
+
 /** Compact rows of part requests. */
 export function PartList({
   parts,
@@ -121,7 +144,8 @@ export function PartList({
                 {p.company ? <span className="truncate text-xs text-muted-foreground">{p.company.name}</span> : null}
               </div>
             </div>
-            <div className="flex shrink-0 items-center gap-2 self-center">
+            <div className="flex shrink-0 items-center gap-3 self-center">
+              <PartValue part={p} />
               {p.handler ? (
                 <span title={`Handler: ${personName(p.handler)}`}>
                   <PersonAvatar person={p.handler} size="sm" />
