@@ -183,7 +183,7 @@
 }
 .org-level.org-root {
   padding-top: 0;
-  gap: 3rem;
+  gap: 1rem;
 }
 .org-node {
   display: flex;

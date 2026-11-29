@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildOrgTree, type Position, type Unit } from "./tree";
-import { buildTreeView, type TreeBox } from "./tree-view";
+import { buildTreeView, type TreeNode } from "./tree-view";
 
 const ts = "2026-01-01T00:00:00Z";
 const unit = (id: string, kind: Unit["kind"], parent: string | null = null, sort = 0): Unit => ({
@@ -28,39 +28,28 @@ const tree = buildOrgTree(
     pos("battery-lead", "electrical", "battery", 0),
     pos("electrical-engineer", "electrical", null, 1),
     pos("cell-engineer", "battery"),
+    pos("aerodynamicist", "aero"),
   ],
   [],
 );
 
-const shape = (b: TreeBox): unknown => ({
-  key: b.key,
-  members: b.members.map((m) => m.position.id),
-  ...(b.branches.length ? { branches: b.branches.map(shape) } : {}),
-});
+const shape = (n: TreeNode): unknown =>
+  n.children.length ? { [n.key]: n.children.map(shape) } : n.key;
 
 describe("buildTreeView", () => {
-  it("nests every team under the position that leads it", () => {
+  it("opens every team under the position that leads it", () => {
     expect(buildTreeView(tree).map(shape)).toEqual([
-      {
-        key: "board",
-        members: ["captain"],
-        branches: [
-          {
-            key: "elec-manager",
-            members: ["electrical-engineer"],
-            branches: [{ key: "battery-lead", members: ["cell-engineer"] }],
-          },
-          { key: "tech-manager", members: [] },
-          { key: "ops-lead", members: [] },
-        ],
-      },
-      { key: "aero", members: [] },
+      "captain",
+      { "elec-manager": [{ "battery-lead": ["cell-engineer"] }, "electrical-engineer"] },
+      "tech-manager",
+      "ops-lead",
+      { aero: ["aerodynamicist"] },
     ]);
   });
 
-  it("marks a lead without a team as an empty box", () => {
-    const ops = buildTreeView(tree)[0]!.branches.find((b) => b.key === "ops-lead")!;
-    expect(ops.unit).toBeNull();
-    expect(ops.lead?.position.id).toBe("ops-lead");
+  it("shows a team nobody leads as a team card", () => {
+    const aero = buildTreeView(tree).at(-1)!;
+    expect(aero.position).toBeNull();
+    expect(aero.unit.unit.id).toBe("aero");
   });
 });

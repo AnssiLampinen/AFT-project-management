@@ -43,7 +43,7 @@ export default async function OrgPage({ searchParams }: PageProps<"/org">) {
         // Full width so the whole structure has room.
         <div className="mx-[calc(50%-50vw)] px-2 sm:px-4">
           <PanZoom label="Org tree" hasMe={flat.some((p) => holds(p, member.person.id))}>
-            <OrgTree boxes={buildTreeView(tree)} me={member.person.id} />
+            <OrgTree nodes={buildTreeView(tree)} me={member.person.id} />
           </PanZoom>
         </div>
       ) : listView ? (

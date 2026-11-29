@@ -1,31 +1,49 @@
 import Link from "next/link";
+import { UserRound, Users } from "lucide-react";
 import { PersonAvatar } from "@/components/person-avatar";
-import { holds, type TreeBox } from "@/lib/org/tree-view";
-import type { PositionNode } from "@/lib/org/tree";
+import type { TreeNode } from "@/lib/org/tree-view";
+import type { Holder } from "@/lib/org/tree";
 import { personName } from "@/lib/people";
 import { cn } from "@/lib/utils";
 
-/** The whole org at once: one box per lead (or team), its team's positions inside, teams below. */
-export function OrgTree({ boxes, me }: { boxes: TreeBox[]; me: string }) {
+/** The org chart with every team open: each lead above its team, teams side by side. */
+export function OrgTree({ nodes, me }: { nodes: TreeNode[]; me: string }) {
   return (
     <div className="p-6">
       <ul className="org-level org-root">
-        {boxes.map((b) => (
-          <Branch key={b.key} box={b} me={me} />
+        {nodes.map((n) => (
+          <Branch key={n.key} node={n} me={me} />
         ))}
       </ul>
     </div>
   );
 }
 
-function Branch({ box, me }: { box: TreeBox; me: string }) {
+function Branch({ node, me }: { node: TreeNode; me: string }) {
+  const color = node.unit.unit.color;
   return (
     <li className="org-node">
-      <Box box={box} me={me} />
-      {box.branches.length ? (
+      {node.position ? (
+        // One card per holder, side by side; a vacant position gets one open card.
+        <div className="flex gap-2">
+          {(node.position.holders.length ? node.position.holders : [null]).map((h) => (
+            <PersonCard
+              key={h?.assignmentId ?? "open"}
+              holder={h}
+              title={node.position!.position.title}
+              open={node.position!.isOpen}
+              me={me}
+              color={color}
+            />
+          ))}
+        </div>
+      ) : (
+        <TeamCard name={node.unit.unit.name} color={color} />
+      )}
+      {node.children.length ? (
         <ul className="org-level">
-          {box.branches.map((b) => (
-            <Branch key={b.key} box={b} me={me} />
+          {node.children.map((c) => (
+            <Branch key={c.key} node={c} me={me} />
           ))}
         </ul>
       ) : null}
@@ -33,69 +51,79 @@ function Branch({ box, me }: { box: TreeBox; me: string }) {
   );
 }
 
-function Box({ box, me }: { box: TreeBox; me: string }) {
-  const color = box.unit?.unit.color ?? null;
-  const title = box.unit ? (box.unit.unit.kind === "board" ? "Board" : box.unit.unit.name) : `${box.lead?.position.title}'s team`;
+const card = "relative flex w-32 flex-col items-center gap-2 rounded-xl border bg-card px-2 pt-4 pb-3 text-center shadow-xs";
+
+function PersonCard({
+  holder,
+  title,
+  open,
+  me,
+  color,
+}: {
+  holder: Holder | null;
+  title: string;
+  open: boolean;
+  me: string;
+  color: string | null;
+}) {
+  const mine = holder?.person.id === me;
+  const name = holder ? personName(holder.person) : open ? "Open position" : "Nobody yet";
   return (
-    <section
-      aria-label={title}
-      className="w-56 overflow-hidden rounded-xl border bg-card text-left shadow-xs"
-      style={color ? { borderTopColor: color, borderTopWidth: 4 } : undefined}
+    <div
+      data-me={mine ? "" : undefined}
+      className={cn(
+        card,
+        !holder && "border-dashed border-primary/60 bg-primary/5",
+        mine && "border-primary bg-primary/10 ring-2 ring-primary",
+        holder && "transition-colors hover:bg-muted has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring/50",
+      )}
+      style={color && !mine ? { borderTopColor: color, borderTopWidth: 4 } : undefined}
     >
-      <p className="truncate border-b bg-muted/50 px-3 py-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-        {title}
-      </p>
-      <ul className="divide-y">
-        {box.lead ? <PositionLine p={box.lead} me={me} lead /> : null}
-        {box.members.map((p) => (
-          <PositionLine key={p.position.id} p={p} me={me} />
-        ))}
-        {!box.lead && !box.members.length ? (
-          <li className="px-3 py-2 text-xs text-muted-foreground">No positions yet</li>
-        ) : null}
-      </ul>
-    </section>
+      {mine ? (
+        <span className="absolute -top-2.5 rounded-full bg-primary px-2 text-xs leading-5 font-semibold text-primary-foreground">
+          You
+        </span>
+      ) : null}
+      {holder ? (
+        <PersonAvatar person={holder.person} size="lg" className="size-14" />
+      ) : (
+        <span
+          aria-hidden="true"
+          className="flex size-14 items-center justify-center rounded-full border-2 border-dashed border-primary/50 text-primary"
+        >
+          <UserRound className="size-6" />
+        </span>
+      )}
+      <span className="line-clamp-2 text-sm leading-5 font-semibold break-words">
+        {holder ? (
+          <Link
+            href={`/people/${holder.person.id}`}
+            draggable={false}
+            className="outline-none after:absolute after:inset-0 after:rounded-xl"
+          >
+            {name}
+          </Link>
+        ) : (
+          name
+        )}
+      </span>
+      <span className="line-clamp-3 text-xs leading-4 break-words text-muted-foreground">{title}</span>
+    </div>
   );
 }
 
-const SHOWN = 3;
-
-function PositionLine({ p, me, lead = false }: { p: PositionNode; me: string; lead?: boolean }) {
-  const mine = holds(p, me);
-  // The member's own name is always among those shown.
-  const holders = [...p.holders].sort((x, y) => Number(y.person.id === me) - Number(x.person.id === me));
-  const shown = holders.slice(0, SHOWN);
-  const more = holders.length - shown.length;
+function TeamCard({ name, color }: { name: string; color: string | null }) {
   return (
-    <li
-      data-me={mine ? "" : undefined}
-      className={cn("space-y-1 px-3 py-2", lead && "bg-muted/30", mine && "bg-primary/10 ring-2 ring-primary ring-inset")}
-    >
-      <p className={cn("text-xs leading-4 break-words", lead ? "font-semibold" : "text-muted-foreground")}>
-        {p.position.title}
-        {mine ? <span className="font-semibold text-primary"> · You</span> : null}
-      </p>
-      {p.holders.length ? (
-        <ul className="space-y-1">
-          {shown.map((h) => (
-            <li key={h.assignmentId}>
-              <Link
-                href={`/people/${h.person.id}`}
-                draggable={false}
-                className="flex items-center gap-2 rounded text-sm hover:underline focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
-              >
-                <PersonAvatar person={h.person} size="sm" />
-                <span className={cn("truncate", h.person.id === me && "font-semibold")}>{personName(h.person)}</span>
-              </Link>
-            </li>
-          ))}
-          {more > 0 ? <li className="pl-8 text-xs text-muted-foreground tabular-nums">+{more} more</li> : null}
-        </ul>
-      ) : (
-        <p className={cn("text-sm", p.isOpen ? "text-primary" : "text-muted-foreground")}>
-          {p.isOpen ? "Open position" : "Nobody yet"}
-        </p>
-      )}
-    </li>
+    <div className={cn(card, "justify-center")}>
+      <span
+        aria-hidden="true"
+        className="flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground"
+        style={color ? { backgroundColor: color, color: "white" } : undefined}
+      >
+        <Users className="size-6" />
+      </span>
+      <span className="line-clamp-2 text-sm leading-5 font-semibold break-words">{name}</span>
+      <span className="text-xs text-muted-foreground">Team</span>
+    </div>
   );
 }

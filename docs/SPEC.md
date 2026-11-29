@@ -300,7 +300,7 @@ Partnerships work: finding partners, keeping in touch, contracts per season, and
 
 - `/login`
 - `/` — dashboard: my tasks (due soon first), my part requests, my onboarding checklist, recent notifications
-- `/org` — interactive org chart (units → positions → people), open positions highlighted; views: Chart (one team per row, opened by clicking leads), Tree (the whole structure at once: one box per lead or team with its positions inside, teams branching below; drag to move, wheel/pinch/buttons to zoom, Fit and Find Me; the member's own positions highlighted), List
+- `/org` — interactive org chart (units → positions → people), open positions highlighted; views: Chart (one team per row, opened by clicking leads), Tree (the chart with every team open at once: each lead's card above its team's cards, teams spread sideways; drag to move, wheel/pinch/buttons to zoom, Fit and Find Me; the member's own positions highlighted), List
 - `/org/open` — all open positions
 - `/people` — directory with search and filters (unit, position)
 - `/people/[id]` — profile: positions (primary, secondary), experience, visible contact fields, tasks
