@@ -14,8 +14,11 @@ import { cn } from "@/lib/utils";
 export function OrgChart({
   rows,
   manage = null,
+  base = "/org",
 }: {
   rows: ChartRow[];
+  /** Page the chart lives on, for its open/close links. */
+  base?: string;
   /** Set for members who can change the org: shows a + at the end of each row. */
   manage?: { boardUnitId: string | null } | null;
 }) {
@@ -24,7 +27,7 @@ export function OrgChart({
   const assignHref = (positionId: string) => {
     const params = new URLSearchParams({ position: positionId });
     if (openChain) params.set("open", openChain);
-    return `/org/assign?${params.toString()}`;
+    return `/admin/org/assign?${params.toString()}`;
   };
   return (
     <div className="space-y-4">
@@ -57,7 +60,7 @@ export function OrgChart({
           <Row>
             {row.cards.flatMap((card) => {
               const slug = cardSlug(card);
-              const href = slug ? toggleHref(rows, level, slug) : null;
+              const href = slug ? toggleHref(rows, level, slug, base) : null;
               const open = Boolean(slug && row.openSlug === slug);
               const people: (Holder | null)[] = card.holders.length ? card.holders : [null];
               return people.map((holder) => (
@@ -76,7 +79,7 @@ export function OrgChart({
               <li key={unit.unit.id} className="snap-start">
                 <TeamCard
                   unit={unit}
-                  href={toggleHref(rows, level, unit.unit.slug)}
+                  href={toggleHref(rows, level, unit.unit.slug, base)}
                   open={row.openSlug === unit.unit.slug}
                 />
               </li>
@@ -240,7 +243,7 @@ function AddButton({
   return (
     <li className="flex snap-start items-center">
       <Link
-        href={`/org/add?${params.toString()}`}
+        href={`/admin/org/add?${params.toString()}`}
         aria-label={`Add position or subteam to ${name}`}
         title={`Add to ${name}`}
         className="flex size-10 items-center justify-center rounded-full border border-dashed border-muted-foreground/50 text-muted-foreground transition-colors hover:border-primary hover:bg-primary/5 hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"

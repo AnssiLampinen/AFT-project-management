@@ -2,20 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { AdminTab } from "@/lib/auth/admin";
 import { cn } from "@/lib/utils";
 
-const TABS = [
-  { href: "/admin/people", label: "People" },
-  { href: "/admin/units", label: "Units & Positions" },
-] as const;
-
 /** Admin sub-pages, styled like the section tabs elsewhere. */
-export function AdminTabs() {
+export function AdminTabs({ tabs }: { tabs: AdminTab[] }) {
   const pathname = usePathname();
   return (
     <nav aria-label="Admin sections" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
       <ul className="flex w-max min-w-full gap-1 border-b">
-        {TABS.map((t) => {
+        {tabs.map((t) => {
           const active = pathname === t.href || pathname.startsWith(`${t.href}/`);
           return (
             <li key={t.href}>

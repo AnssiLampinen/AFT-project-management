@@ -19,5 +19,5 @@ export async function onboardingRedirect(
   ]);
   if (primaries !== 1 || (checklists ?? 0) > 0) return null;
   const params = new URLSearchParams({ person: personId, back });
-  return `/onboarding/assign?${params.toString()}`;
+  return `/admin/onboarding/assign?${params.toString()}`;
 }

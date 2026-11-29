@@ -310,15 +310,15 @@ Partnerships work: finding partners, keeping in touch, contracts per season, and
 - `/milestones`, `/milestones/[id]`
 - `/parts`, `/parts/[id]`
 - `/inventory`, `/inventory/[id]`
-- `/onboarding` — my checklist; admin: templates
-- `/admin` — permissions, units, positions, unit partner owners, member removal
+- `/onboarding` — my checklists
+- `/admin` — everything that edits the portal's own setup: members, permissions, positions held and onboarding checklists per person (`/admin/people`), units and positions (`/admin/units`), the org chart with add/assign controls (`/admin/org`), onboarding templates and who is still onboarding (`/admin/onboarding`). Day-to-day work (tasks, parts, partners) stays in its own section. Tabs show by permission (`adminTabsFor`).
 - `/privacy`
 
 Responsive: everything must work on a phone (members will mostly check tasks on mobile).
 
 **Navigation**
-- Main nav (top bar on desktop, tab bar on phones): Home, Tasks, Parts, Partners, Team. Admin is added on desktop for admins and org managers.
-- Section tabs under one header: Parts (Requests, Inventory); Team (People, Org, Open Positions, Onboarding); Partners (Overview, Not Contacted, Obligations, Report for the private group); Admin (People, Units & Positions; `/admin` opens People).
+- Main nav (top bar on desktop, tab bar on phones): Home, Tasks, Parts, Partners, Team. Admin is added on desktop for admins, org managers and onboarding managers.
+- Section tabs under one header: Parts (Requests, Inventory); Team (People, Org, Open Positions, Onboarding); Partners (Overview, Not Contacted, Obligations, Report for the private group); Admin (People, Units & Positions, Org Chart, Onboarding; `/admin` opens the first allowed tab).
 - **Portal onboarding**: `/guide` (Team > Portal Guide) explains how the portal works, topic by topic, with a "Mark Guide as Read" button. Home shows a plain "Setup" card until its steps are done or hidden: read the guide, turn on push. No achievement-style steps or progress counters; the portal is a work tool. State per member in `portal_intro` (own row only). Team-specific onboarding stays in the checklist templates.
 - The avatar opens `/me`, which also holds notification settings, Admin (for phones) and Sign Out.
 - Home shows what needs the member: owed obligations, open onboarding, parts waiting for them (handlers), my tasks.

@@ -11,7 +11,7 @@ import { check } from "@/lib/org/queries";
 import { personName } from "@/lib/people";
 import { uuid } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/server";
-import { assignTemplates } from "../actions";
+import { assignTemplates } from "@/app/(app)/onboarding/actions";
 
 export const metadata: Metadata = { title: "Assign Onboarding" };
 
@@ -19,7 +19,7 @@ export const metadata: Metadata = { title: "Assign Onboarding" };
  * Shown after someone gets their first primary position (and from their profile):
  * the templates that fit them, ready to assign in one go.
  */
-export default async function AssignOnboardingPage({ searchParams }: PageProps<"/onboarding/assign">) {
+export default async function AssignOnboardingPage({ searchParams }: PageProps<"/admin/onboarding/assign">) {
   await requirePermission("manage_onboarding");
   const params = await searchParams;
   const personId = typeof params.person === "string" && uuid.safeParse(params.person).success ? params.person : null;
@@ -27,7 +27,7 @@ export default async function AssignOnboardingPage({ searchParams }: PageProps<"
   const back =
     typeof params.back === "string" && params.back.startsWith("/") && !params.back.startsWith("//")
       ? params.back
-      : `/people/${personId}`;
+      : `/admin/people/${personId}`;
 
   const supabase = await createClient();
   const [person, suggestions] = await Promise.all([
@@ -40,7 +40,7 @@ export default async function AssignOnboardingPage({ searchParams }: PageProps<"
   return (
     <div className="max-w-xl space-y-6">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-balance">Onboarding for {name}</h1>
+        <h2 className="text-xl font-semibold text-balance">Onboarding for {name}</h2>
         <p className="text-sm text-muted-foreground">
           These checklists fit {name}&apos;s positions. Pick the ones to assign.
         </p>
@@ -83,7 +83,7 @@ export default async function AssignOnboardingPage({ searchParams }: PageProps<"
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">
             No unassigned templates fit {name}.{" "}
-            <Link href="/onboarding/templates" className="underline underline-offset-4">
+            <Link href="/admin/onboarding" className="underline underline-offset-4">
               Manage templates
             </Link>
             .

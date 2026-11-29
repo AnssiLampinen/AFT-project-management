@@ -25,7 +25,7 @@ import {
   moveStep,
   updateStep,
   updateTemplate,
-} from "../../actions";
+} from "@/app/(app)/onboarding/actions";
 
 export const metadata: Metadata = { title: "Onboarding Template" };
 
@@ -70,7 +70,7 @@ function StepFields({
   );
 }
 
-export default async function TemplatePage({ params }: PageProps<"/onboarding/templates/[id]">) {
+export default async function TemplatePage({ params }: PageProps<"/admin/onboarding/[id]">) {
   await requirePermission("manage_onboarding");
   const { id } = await params;
   if (!uuid.safeParse(id).success) notFound();
@@ -110,13 +110,13 @@ export default async function TemplatePage({ params }: PageProps<"/onboarding/te
     <div className="max-w-3xl space-y-8">
       <div className="space-y-1">
         <Link
-          href="/onboarding/templates"
+          href="/admin/onboarding"
           className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft aria-hidden="true" className="size-4" />
-          Templates
+          Onboarding
         </Link>
-        <h1 className="text-2xl font-semibold tracking-tight break-words">{template.title}</h1>
+        <h2 className="text-xl font-semibold break-words">{template.title}</h2>
         <p className="text-sm text-muted-foreground">For {scopeLabel(template)}</p>
         {template.description ? <p className="whitespace-pre-wrap">{template.description}</p> : null}
       </div>

@@ -3,7 +3,7 @@ import { SECTIONS, SectionHeader } from "@/components/section-header";
 import Link from "next/link";
 import { PositionRow } from "@/components/org/position-row";
 import { OrgChart } from "@/components/org/org-chart";
-import { can, getMember } from "@/lib/auth/session";
+import { getMember } from "@/lib/auth/session";
 import { fetchOrg } from "@/lib/org/queries";
 import { buildChart, parseOpenParam } from "@/lib/org/chart";
 import { flattenPositions, flattenUnits } from "@/lib/org/tree";
@@ -27,9 +27,6 @@ export default async function OrgPage({ searchParams }: PageProps<"/org">) {
       ?.path.filter((u) => u.kind !== "board")
       .map((u) => u.slug) ?? [];
   const openSlugs = open === undefined ? myChain : parseOpenParam(open);
-  const manage = can(member, "manage_org")
-    ? { boardUnitId: tree.find((n) => n.unit.kind === "board")?.unit.id ?? null }
-    : null;
   const flat = flattenPositions(tree);
 
   return (
@@ -51,7 +48,7 @@ export default async function OrgPage({ searchParams }: PageProps<"/org">) {
       ) : (
         // Break out of the page's max width so wide levels fit without scrolling.
         <div className="mx-[calc(50%-50vw)] px-2 sm:px-4">
-          <OrgChart rows={buildChart(tree, openSlugs)} manage={manage} />
+          <OrgChart rows={buildChart(tree, openSlugs)} />
         </div>
       )}
     </div>

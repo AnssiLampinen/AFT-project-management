@@ -1,16 +1,18 @@
 import { AdminTabs } from "./admin-tabs";
 import { notFound } from "next/navigation";
-import { can, getMember } from "@/lib/auth/session";
+import { adminTabsFor } from "@/lib/auth/admin";
+import { getMember } from "@/lib/auth/session";
 
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const member = await getMember();
-  if (!can(member, "admin") && !can(member, "manage_org")) notFound();
+  const tabs = adminTabsFor(member);
+  if (!tabs.length) notFound();
 
   return (
     <div className="space-y-6">
       <div className="space-y-3">
         <h1 className="text-2xl font-semibold tracking-tight">Admin</h1>
-        <AdminTabs />
+        <AdminTabs tabs={tabs} />
       </div>
       {children}
     </div>

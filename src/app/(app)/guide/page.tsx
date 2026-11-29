@@ -75,6 +75,10 @@ export default async function GuidePage() {
               the rest.
             </li>
             <li>
+              <b>Admin</b> is for the people who set up the portal: members and permissions, units and positions, the org
+              chart and onboarding templates. Everything else is edited where you see it.
+            </li>
+            <li>
               Lists have a <b>Filters</b> row. Filters apply as soon as you change them, and the address keeps them, so you can
               bookmark or share a filtered list.
             </li>

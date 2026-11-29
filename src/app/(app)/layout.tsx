@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Bell } from "lucide-react";
 import { AppNav } from "@/components/app-nav";
 import { PersonAvatar } from "@/components/person-avatar";
-import { can, getMember } from "@/lib/auth/session";
+import { adminTabsFor } from "@/lib/auth/admin";
+import { getMember } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
@@ -13,7 +14,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     .select("id", { count: "exact", head: true })
     .is("read_at", null);
   const unread = count ?? 0;
-  const showAdmin = can(member, "admin") || can(member, "manage_org");
+  const showAdmin = adminTabsFor(member).length > 0;
 
   return (
     <div className="flex min-h-full flex-1 flex-col overflow-x-clip">

@@ -9,7 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { can, getMember } from "@/lib/auth/session";
+import { adminTabsFor } from "@/lib/auth/admin";
+import { getMember } from "@/lib/auth/session";
 import { check } from "@/lib/org/queries";
 import { fetchPersonAssignments } from "@/lib/people-queries";
 import { createClient } from "@/lib/supabase/server";
@@ -21,7 +22,7 @@ export const metadata: Metadata = { title: "My profile" };
 export default async function MePage() {
   const member = await getMember();
   const { person } = member;
-  const showAdmin = can(member, "admin") || can(member, "manage_org");
+  const showAdmin = adminTabsFor(member).length > 0;
   const supabase = await createClient();
   const [contacts, assignments] = await Promise.all([
     supabase

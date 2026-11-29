@@ -98,11 +98,11 @@ export function cardSlug(card: ChartCard): string | null {
 }
 
 /** URL that opens `slug` at `level` (closing anything deeper), or closes it if already open. */
-export function toggleHref(rows: ChartRow[], level: number, slug: string): string {
+export function toggleHref(rows: ChartRow[], level: number, slug: string, base = "/org"): string {
   const prefix = rows.slice(0, level).map((r) => r.openSlug).filter((s): s is string => Boolean(s));
   const chain = rows[level]?.openSlug === slug ? prefix : [...prefix, slug];
   // "open=" (empty) closes everything; a bare /org opens the member's own team.
-  return `/org?open=${chain.map(encodeURIComponent).join(",")}`;
+  return `${base}?open=${chain.map(encodeURIComponent).join(",")}`;
 }
 
 export function parseOpenParam(value: string | string[] | undefined): string[] {

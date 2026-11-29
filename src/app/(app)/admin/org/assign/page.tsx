@@ -14,19 +14,19 @@ import { personName } from "@/lib/people";
 import { uuid } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/server";
 import { DateInput } from "@/components/date-input";
-import { quickAssign } from "../actions";
+import { quickAssign } from "@/app/(app)/org/actions";
 
 export const metadata: Metadata = { title: "Assign Position" };
 
 /** Opened from the + avatar on a vacant card in the org chart. */
-export default async function OrgAssignPage({ searchParams }: PageProps<"/org/assign">) {
+export default async function OrgAssignPage({ searchParams }: PageProps<"/admin/org/assign">) {
   await requirePermission("manage_org");
   const params = await searchParams;
   const positionId =
     typeof params.position === "string" && uuid.safeParse(params.position).success ? params.position : null;
   if (!positionId) notFound();
   const open = parseOpenParam(params.open).join(",");
-  const back = open ? `/org?open=${open}` : "/org";
+  const back = open ? `/admin/org?open=${open}` : "/admin/org";
 
   const supabase = await createClient();
   const [position, people, primaries] = await Promise.all([
@@ -61,9 +61,9 @@ export default async function OrgAssignPage({ searchParams }: PageProps<"/org/as
       <div className="space-y-1">
         <Link href={back} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft aria-hidden="true" className="size-4" />
-          Org chart
+          Org Chart
         </Link>
-        <h1 className="text-2xl font-semibold tracking-tight text-balance">Assign {position.title}</h1>
+        <h2 className="text-xl font-semibold text-balance">Assign {position.title}</h2>
         {position.unit ? <p className="text-sm text-muted-foreground">{position.unit.name}</p> : null}
       </div>
 

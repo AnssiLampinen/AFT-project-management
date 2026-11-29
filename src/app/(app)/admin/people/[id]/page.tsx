@@ -6,6 +6,8 @@ import { NativeSelect } from "@/components/native-select";
 import { PersonAvatar } from "@/components/person-avatar";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { ChecklistView } from "@/components/onboarding/checklist-view";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { can, getMember } from "@/lib/auth/session";
@@ -13,6 +15,7 @@ import { Constants } from "@/lib/database.types";
 import { formatMonthRange, todayIso } from "@/lib/dates";
 import { check, fetchOrg } from "@/lib/org/queries";
 import { flattenPositions } from "@/lib/org/tree";
+import { fetchChecklists } from "@/lib/onboarding/queries";
 import { fetchPersonAssignments, type PersonAssignment } from "@/lib/people-queries";
 import { personName } from "@/lib/people";
 import { uuid } from "@/lib/schemas";
@@ -27,6 +30,7 @@ import {
   revokePermission,
   setMemberRemoved,
 } from "../../actions";
+import { removeChecklist } from "@/app/(app)/onboarding/actions";
 
 export const metadata: Metadata = { title: "Admin · Member" };
 
@@ -43,15 +47,18 @@ export default async function AdminPersonPage({ params }: PageProps<"/admin/peop
   const member = await getMember();
   const isAdmin = can(member, "admin");
   const canOrg = can(member, "manage_org");
+  const canOnboarding = can(member, "manage_onboarding");
   const { id } = await params;
   if (!uuid.safeParse(id).success) notFound();
 
   const supabase = await createClient();
-  const [person, perms, assignments, org] = await Promise.all([
+  const [person, perms, assignments, org, checklists] = await Promise.all([
     supabase.from("people").select("*").eq("id", id).maybeSingle().then(check),
     supabase.from("person_permissions").select("permission").eq("person_id", id).then(check),
     fetchPersonAssignments(supabase, id),
     fetchOrg(supabase),
+    // Checklists are private to the person and onboarding managers (RLS).
+    canOnboarding ? fetchChecklists(supabase, id) : Promise.resolve([]),
   ]);
   if (!person) notFound();
 
@@ -185,6 +192,46 @@ export default async function AdminPersonPage({ params }: PageProps<"/admin/peop
                 </li>
               ))}
             </ul>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {canOnboarding ? (
+        <Card>
+          <CardHeader>
+            <CardTitle id="onboarding-h">Onboarding</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {checklists.length ? (
+              checklists.map((c) => (
+                <ChecklistView
+                  key={c.id}
+                  title={c.title}
+                  steps={c.items}
+                  canTick
+                  headingLevel={3}
+                  footer={
+                    <ActionForm
+                      action={removeChecklist.bind(null, c.id, person.id)}
+                      confirm={`Remove “${c.title}” from ${personName(person)}? Their progress is lost.`}
+                    >
+                      <SubmitButton variant="link" size="sm" className="h-auto px-0 text-xs text-muted-foreground" pendingText="Removing…">
+                        Remove Checklist
+                      </SubmitButton>
+                    </ActionForm>
+                  }
+                />
+              ))
+            ) : (
+              <p className="text-sm text-muted-foreground">No onboarding checklists.</p>
+            )}
+            {!person.removed_at ? (
+              <Button asChild variant="outline">
+                <Link href={`/admin/onboarding/assign?person=${person.id}&back=${encodeURIComponent(`/admin/people/${person.id}`)}`}>
+                  Assign Checklists
+                </Link>
+              </Button>
+            ) : null}
           </CardContent>
         </Card>
       ) : null}

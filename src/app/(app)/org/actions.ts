@@ -43,7 +43,7 @@ const quickSubteamSchema = z.object({
 
 function backTo(open: string): never {
   const chain = parseOpenParam(open).join(",");
-  redirect(chain ? `/org?open=${chain}` : "/org");
+  redirect(chain ? `/admin/org?open=${chain}` : "/admin/org");
 }
 
 async function nextSortOrder(supabase: Awaited<ReturnType<typeof createClient>>, unitId: string) {
@@ -262,7 +262,7 @@ export async function quickAssign(
     parsed.data.person_id,
     parsed.data.kind,
     can(member, "manage_onboarding"),
-    chain ? `/org?open=${chain}` : "/org",
+    chain ? `/admin/org?open=${chain}` : "/admin/org",
   );
   if (next) redirect(next);
   backTo(open);

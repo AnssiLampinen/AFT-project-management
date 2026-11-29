@@ -22,7 +22,8 @@ async function guard() {
 
 function refresh(templateId?: string) {
   revalidatePath("/onboarding", "layout");
-  if (templateId) revalidatePath(`/onboarding/templates/${templateId}`);
+  revalidatePath("/admin/onboarding", "layout");
+  if (templateId) revalidatePath(`/admin/onboarding/${templateId}`);
 }
 
 /** A path inside the app to return to (never an absolute or protocol-relative URL). */
@@ -48,7 +49,7 @@ export async function setStepDone(itemId: string, done: boolean): Promise<Action
   if (!data.length) return fail("You can only tick steps on your own checklist.");
   revalidatePath("/onboarding");
   revalidatePath("/");
-  revalidatePath("/people/[id]", "page");
+  revalidatePath("/admin/people/[id]", "page");
   return ok(done ? "Step done." : "Step reopened.");
 }
 
@@ -77,8 +78,8 @@ export async function assignTemplates(
   }
   schedulePush();
   refresh();
-  revalidatePath(`/people/${personId}`);
-  redirect(safeBack(back, `/people/${personId}`));
+  revalidatePath(`/admin/people/${personId}`);
+  redirect(safeBack(back, `/admin/people/${personId}`));
 }
 
 export async function removeChecklist(checklistId: string, personId: string): Promise<ActionState> {
@@ -90,7 +91,7 @@ export async function removeChecklist(checklistId: string, personId: string): Pr
   if (error) return fail(dbMessage(error));
   if (!data.length) return denied;
   refresh();
-  revalidatePath(`/people/${personId}`);
+  revalidatePath(`/admin/people/${personId}`);
   return ok("Checklist removed.");
 }
 
@@ -107,7 +108,7 @@ export async function createTemplate(_prev: ActionState, formData: FormData): Pr
   const { data, error } = await supabase.from("onboarding_templates").insert(parsed.data).select("id").single();
   if (error) return fail(dbMessage(error));
   refresh();
-  redirect(`/onboarding/templates/${data.id}`);
+  redirect(`/admin/onboarding/${data.id}`);
 }
 
 export async function updateTemplate(templateId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -133,7 +134,7 @@ export async function deleteTemplate(templateId: string): Promise<ActionState> {
   if (error) return fail(dbMessage(error));
   if (!data.length) return denied;
   refresh();
-  redirect("/onboarding/templates");
+  redirect("/admin/onboarding");
 }
 
 export async function addStep(templateId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -238,6 +239,6 @@ export async function assignFromTemplate(templateId: string, _prev: ActionState,
   if (error) return fail(dbMessage(error));
   schedulePush();
   refresh(templateId);
-  revalidatePath(`/people/${personId}`);
+  revalidatePath(`/admin/people/${personId}`);
   return ok("Checklist assigned.");
 }

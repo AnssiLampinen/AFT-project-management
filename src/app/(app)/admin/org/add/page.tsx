@@ -11,7 +11,7 @@ import { parseOpenParam } from "@/lib/org/chart";
 import { check } from "@/lib/org/queries";
 import { uuid } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/server";
-import { quickAddPosition, quickAddSubteam, quickLeadAdd } from "../actions";
+import { quickAddPosition, quickAddSubteam, quickLeadAdd } from "@/app/(app)/org/actions";
 
 export const metadata: Metadata = { title: "Add to Team" };
 
@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: "Add to Team" };
  * ?unit= the team the row shows (for the board row: a board unit), ?top=1 for the board row,
  * ?open= the chart's open chain up to that row (to return to the same view).
  */
-export default async function OrgAddPage({ searchParams }: PageProps<"/org/add">) {
+export default async function OrgAddPage({ searchParams }: PageProps<"/admin/org/add">) {
   await requirePermission("manage_org");
   const params = await searchParams;
   const idParam = (v: string | string[] | undefined) =>
@@ -29,7 +29,7 @@ export default async function OrgAddPage({ searchParams }: PageProps<"/org/add">
   const leadId = idParam(params.lead);
   const top = params.top === "1";
   const open = parseOpenParam(params.open).join(",");
-  const back = open ? `/org?open=${open}` : "/org";
+  const back = open ? `/admin/org?open=${open}` : "/admin/org";
 
   const supabase = await createClient();
   if (leadId) return <LeadTeamForm positionId={leadId} open={open} back={back} />;
@@ -44,9 +44,9 @@ export default async function OrgAddPage({ searchParams }: PageProps<"/org/add">
       <div className="space-y-1">
         <Link href={back} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft aria-hidden="true" className="size-4" />
-          Org chart
+          Org Chart
         </Link>
-        <h1 className="text-2xl font-semibold tracking-tight text-balance">Add to {top ? "Board" : unit.name}</h1>
+        <h2 className="text-xl font-semibold text-balance">Add to {top ? "Board" : unit.name}</h2>
       </div>
 
       <Card>
@@ -150,9 +150,9 @@ async function LeadTeamForm({ positionId, open, back }: { positionId: string; op
       <div className="space-y-1">
         <Link href={back} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft aria-hidden="true" className="size-4" />
-          Org chart
+          Org Chart
         </Link>
-        <h1 className="text-2xl font-semibold tracking-tight text-balance">Add to {position.title}&apos;s Team</h1>
+        <h2 className="text-xl font-semibold text-balance">Add to {position.title}&apos;s Team</h2>
         {!position.leads_unit_id ? (
           <p className="text-sm text-muted-foreground">
             {position.title} has no team yet. Adding a position or subteam also creates the team ({where}).
