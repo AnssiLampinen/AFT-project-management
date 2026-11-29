@@ -208,6 +208,28 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
                     <DateInput id="src-expected" name="expected_on" defaultValue={part.expected_on ?? ""} />
                   </div>
                   <div className="space-y-1.5">
+                    <Label htmlFor="src-quantity">Quantity</Label>
+                    <Input
+                      id="src-quantity"
+                      name="quantity"
+                      required
+                      inputMode="decimal"
+                      defaultValue={part.quantity}
+                      autoComplete="off"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="src-estimated">Estimated unit price € (optional)</Label>
+                    <Input
+                      id="src-estimated"
+                      name="estimated_unit_price_eur"
+                      inputMode="decimal"
+                      defaultValue={part.estimated_unit_price_eur ?? ""}
+                      placeholder="0.00"
+                      autoComplete="off"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
                     <Label htmlFor="src-actual">Actual unit price € (optional)</Label>
                     <Input
                       id="src-actual"

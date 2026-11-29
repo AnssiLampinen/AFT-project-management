@@ -196,6 +196,8 @@ export const partSourcingSchema = z.object({
   handler_id: optionalId,
   company_id: optionalId,
   new_company: optionalText(200),
+  quantity: quantitySchema,
+  estimated_unit_price_eur: optionalEur,
   actual_unit_price_eur: optionalEur,
   paid_unit_price_eur: optionalEur,
   expected_on: optionalDate,
