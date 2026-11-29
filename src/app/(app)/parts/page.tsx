@@ -44,8 +44,8 @@ export default async function PartsPage({ searchParams }: PageProps<"/parts">) {
   return (
     <div className="space-y-6">
       <SectionHeader
-        title="Parts"
-        tabs={SECTIONS.parts}
+        title="Inventory"
+        tabs={SECTIONS.inventory}
         active="requests"
         action={
           <Button asChild size="lg">

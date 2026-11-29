@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 const ITEMS = [
   { href: "/", label: "Home", icon: House },
   { href: "/tasks", label: "Tasks", icon: ListTodo },
-  { href: "/parts", label: "Parts", icon: Package },
+  { href: "/inventory", label: "Inventory", icon: Package },
   { href: "/partners", label: "Partners", icon: Handshake },
   { href: "/people", label: "Team", icon: Users },
 ] as const;
@@ -17,7 +17,7 @@ const ITEMS = [
 const ADMIN_ITEM = { href: "/admin", label: "Admin", icon: Users, desktopOnly: true } as const;
 
 // Sections that live under another nav item.
-const ALIASES: Record<string, string[]> = { "/parts": ["/inventory"], "/people": ["/org", "/onboarding", "/guide"] };
+const ALIASES: Record<string, string[]> = { "/inventory": ["/parts"], "/people": ["/org", "/onboarding", "/guide"] };
 
 function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";

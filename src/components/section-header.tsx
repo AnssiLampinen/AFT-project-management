@@ -6,9 +6,10 @@ export type SectionTab = { key: string; label: string; href: string };
 
 /** Pages grouped under one main-nav item. */
 export const SECTIONS = {
-  parts: [
-    { key: "requests", label: "Requests", href: "/parts" },
-    { key: "inventory", label: "Inventory", href: "/inventory" },
+  // Parts, tools and other stock the team owns, plus requests for new parts.
+  inventory: [
+    { key: "inventory", label: "Items", href: "/inventory" },
+    { key: "requests", label: "Part Requests", href: "/parts" },
   ],
   team: [
     { key: "people", label: "People", href: "/people" },

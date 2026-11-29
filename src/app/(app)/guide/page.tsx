@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Portal Guide" };
 const TOPICS = [
   { id: "around", title: "Getting Around" },
   { id: "tasks", title: "Tasks and Hours" },
-  { id: "parts", title: "Parts and Inventory" },
+  { id: "parts", title: "Inventory and Part Requests" },
   { id: "partners", title: "Partners" },
   { id: "team", title: "Team" },
   { id: "privacy", title: "Your Profile and Privacy" },
@@ -44,14 +44,14 @@ export default function GuidePage() {
         <Topic id="around">
           <ul>
             <li>
-              The main menu has <b>Home</b>, <b>Tasks</b>, <b>Parts</b>, <b>Partners</b> and <b>Team</b>. On a phone it sits at
+              The main menu has <b>Home</b>, <b>Tasks</b>, <b>Inventory</b>, <b>Partners</b> and <b>Team</b>. On a phone it sits at
               the bottom of the screen.
             </li>
             <li>
               <b>Home</b> shows what needs you: your tasks, things owed to partners, part requests waiting for you and your
               onboarding.
             </li>
-            <li>Sections with several pages have tabs under the title, e.g. Parts has Requests and Inventory.</li>
+            <li>Sections with several pages have tabs under the title, e.g. Inventory has Items and Part Requests.</li>
             <li>
               Your picture in the top corner opens your profile, notification settings and Sign Out. The bell shows your
               notifications.

@@ -35,8 +35,8 @@ export default async function InventoryPage({ searchParams }: PageProps<"/invent
   return (
     <div className="space-y-6">
       <SectionHeader
-        title="Parts"
-        tabs={SECTIONS.parts}
+        title="Inventory"
+        tabs={SECTIONS.inventory}
         active="inventory"
         action={
           <Button asChild size="lg">
