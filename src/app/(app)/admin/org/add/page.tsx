@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "Add to Team" };
 /**
  * Opened from the + at the end of an org chart row.
  * ?unit= the team the row shows (for the board row: a board unit), ?top=1 for the board row,
- * ?open= the chart's open chain up to that row (to return to the same view).
+ * ?open= the chart's open chain up to that row (to return to the same view), or ?view=tree.
  */
 export default async function OrgAddPage({ searchParams }: PageProps<"/admin/org/add">) {
   await requirePermission("manage_org");
@@ -28,8 +28,10 @@ export default async function OrgAddPage({ searchParams }: PageProps<"/admin/org
   const unitId = idParam(params.unit);
   const leadId = idParam(params.lead);
   const top = params.top === "1";
-  const open = parseOpenParam(params.open).join(",");
-  const back = open ? `/admin/org?open=${open}` : "/admin/org";
+  // From the tree view, every form goes back to the tree ("~tree" is the actions' marker for it).
+  const fromTree = params.view === "tree";
+  const open = fromTree ? "~tree" : parseOpenParam(params.open).join(",");
+  const back = fromTree ? "/admin/org?view=tree" : open ? `/admin/org?open=${open}` : "/admin/org";
 
   const supabase = await createClient();
   if (leadId) return <LeadTeamForm positionId={leadId} open={open} back={back} />;

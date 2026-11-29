@@ -41,7 +41,11 @@ const quickSubteamSchema = z.object({
     .transform((v) => (v ? v : null)),
 });
 
+/** `open` value from the add page when it was opened from the tree view (not a valid slug). */
+const FROM_TREE = "~tree";
+
 function backTo(open: string): never {
+  if (open === FROM_TREE) redirect("/admin/org?view=tree");
   const chain = parseOpenParam(open).join(",");
   redirect(chain ? `/admin/org?open=${chain}` : "/admin/org");
 }
@@ -176,7 +180,7 @@ export async function quickAddSubteam(
   if (!result.ok) return fail(result.message);
   // `open` ends at the row the + was in, so appending the slug opens the new team
   // (from its lead card, or from its team card when it has no lead yet).
-  backTo([...parseOpenParam(open), result.value].join(","));
+  backTo(open === FROM_TREE ? open : [...parseOpenParam(open), result.value].join(","));
 }
 
 const teamNameSchema = z.object({ team_name: z.string().trim().min(1, "team name: required").max(100) });
@@ -229,7 +233,7 @@ export async function quickLeadAdd(
     chain.push(result.value);
   }
   revalidatePath("/", "layout");
-  backTo(chain.join(","));
+  backTo(open === FROM_TREE ? open : chain.join(","));
 }
 
 const quickAssignSchema = z.object({

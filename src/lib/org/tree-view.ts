@@ -10,6 +10,8 @@ export type TreeNode = {
   position: PositionNode | null;
   /** The unit the position belongs to, or the team itself for a team card. */
   unit: UnitNode;
+  /** The team this position leads, if any. */
+  leads: UnitNode | null;
   children: TreeNode[];
 };
 
@@ -42,13 +44,15 @@ export function buildTreeView(tree: UnitNode[]): TreeNode[] {
 
   const positionNode = (p: PositionNode, unit: UnitNode, seen: Set<string>): TreeNode => {
     const led = p.position.leads_unit_id ? byId.get(p.position.leads_unit_id) : undefined;
-    return { key: p.position.id, position: p, unit, children: led && !seen.has(led.unit.id) ? team(led, seen) : [] };
+    const open = led && !seen.has(led.unit.id) ? led : null;
+    return { key: p.position.id, position: p, unit, leads: open, children: open ? team(open, seen) : [] };
   };
 
   const teamNode = (unit: UnitNode, seen: Set<string>): TreeNode => ({
     key: unit.unit.id,
     position: null,
     unit,
+    leads: null,
     children: team(unit, seen),
   });
 

@@ -311,7 +311,7 @@ Partnerships work: finding partners, keeping in touch, contracts per season, and
 - `/parts`, `/parts/[id]`
 - `/inventory`, `/inventory/[id]`
 - `/onboarding` — my checklists
-- `/admin` — everything that edits the portal's own setup: members, permissions, positions held and onboarding checklists per person (`/admin/people`), units and positions (`/admin/units`), the org chart with add/assign controls, and its Tree view where vacant cards and each team's default position have a + to assign people (`/admin/org`, `?view=tree`), onboarding templates and who is still onboarding (`/admin/onboarding`). Day-to-day work (tasks, parts, partners) stays in its own section. Tabs show by permission (`adminTabsFor`).
+- `/admin` — everything that edits the portal's own setup: members, permissions, positions held and onboarding checklists per person (`/admin/people`), units and positions (`/admin/units`), the org chart with add/assign controls, and its Tree view (`/admin/org`, `?view=tree`): vacant cards and each team's default position have a + to assign people, and every card has a ⋯ menu (shown on hover or focus, always on touch) to assign, end a role (kept as experience), add a position or subteam, delete a position or delete a team with its positions. Positions or teams with assignment history can't be deleted, onboarding templates and who is still onboarding (`/admin/onboarding`). Day-to-day work (tasks, parts, partners) stays in its own section. Tabs show by permission (`adminTabsFor`).
 - `/privacy`
 
 Responsive: everything must work on a phone (members will mostly check tasks on mobile).

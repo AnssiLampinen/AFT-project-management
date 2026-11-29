@@ -213,6 +213,44 @@ export async function deleteUnit(id: string): Promise<ActionState> {
   return ok("Unit deleted.");
 }
 
+/**
+ * Delete a team together with its positions (the org tree's "Delete team"). Refused while it
+ * has sub-units or any position with assignment history; ended assignments are kept as experience.
+ */
+export async function deleteTeam(id: string): Promise<ActionState> {
+  const { denied } = await guard("manage_org");
+  if (denied) return denied;
+  if (!uuid.safeParse(id).success) return badId;
+
+  const supabase = await createClient();
+  const [{ count: subUnits }, { data: positions, error: posError }] = await Promise.all([
+    supabase.from("units").select("id", { count: "exact", head: true }).eq("parent_id", id),
+    supabase.from("positions").select("id, is_default").eq("unit_id", id),
+  ]);
+  if (posError) return fail(dbMessage(posError));
+  if (subUnits) return fail("Delete its subteams first.");
+  const ids = (positions ?? []).map((p) => p.id);
+  if (ids.length) {
+    const { count: history } = await supabase
+      .from("assignments")
+      .select("id", { count: "exact", head: true })
+      .in("position_id", ids);
+    if (history) return fail("Someone holds or has held a position in this team. Past roles are kept as experience, so it can't be deleted.");
+  }
+  // The default "Member" position goes with the unit (database trigger); delete the others first.
+  const others = (positions ?? []).filter((p) => !p.is_default).map((p) => p.id);
+  if (others.length) {
+    const { error } = await supabase.from("positions").delete().in("id", others);
+    if (error) return fail(dbMessage(error));
+  }
+  const { error } = await supabase.from("units").delete().eq("id", id);
+  if (error) {
+    return fail(error.code === "23503" ? "Something still refers to this team (e.g. part requests or onboarding templates)." : dbMessage(error));
+  }
+  refresh();
+  return ok("Team deleted.");
+}
+
 function positionError(error: { message: string; code?: string }) {
   if (error.code === "23505" && error.message.includes("positions_leads_unit_key")) {
     return "Another position already leads that team.";

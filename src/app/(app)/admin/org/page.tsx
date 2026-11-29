@@ -41,7 +41,7 @@ export default async function AdminOrgPage({ searchParams }: PageProps<"/admin/o
       <div className="mx-[calc(50%-50vw)] px-2 sm:px-4">
         {treeView ? (
           <PanZoom label="Org tree" hasMe={flattenPositions(tree).some((p) => holds(p, me))}>
-            <OrgTree nodes={buildTreeView(tree)} me={me} assignBase="/admin/org/assign?view=tree" />
+            <OrgTree nodes={buildTreeView(tree)} me={me} manage />
           </PanZoom>
         ) : (
           <OrgChart rows={buildChart(tree, openSlugs)} manage={manage} base="/admin/org" />
