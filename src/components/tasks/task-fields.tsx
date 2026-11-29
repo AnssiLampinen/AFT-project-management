@@ -18,6 +18,7 @@ export type TaskValues = {
   start_date: string | null;
   due_date: string | null;
   progress: number | null;
+  estimated_hours?: number | null;
 };
 
 /** Inputs shared by the new-task and edit-task forms. */
@@ -109,6 +110,17 @@ export function TaskFields({
           step={5}
           defaultValue={values?.progress ?? ""}
           placeholder="From subtasks"
+        />
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor="estimated_hours">Estimated hours (optional)</Label>
+        <Input
+          id="estimated_hours"
+          name="estimated_hours"
+          inputMode="decimal"
+          defaultValue={values?.estimated_hours ?? ""}
+          placeholder="e.g. 20"
+          autoComplete="off"
         />
       </div>
     </div>

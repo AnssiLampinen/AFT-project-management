@@ -1,4 +1,6 @@
 import { cn } from "@/lib/utils";
+import { TaskBudgetSection } from "@/components/tasks/task-budget";
+import { fetchTaskBudget } from "@/lib/tasks/budget";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -67,7 +69,7 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
   if (!uuid.safeParse(id).success) notFound();
 
   const supabase = await createClient();
-  const [member, task, subtasks, deps, blocking, links, comments, activity, parts, chain] = await Promise.all([
+  const [member, task, subtasks, deps, blocking, links, comments, activity, parts, chain, budget] = await Promise.all([
     getMember(),
     supabase
       .from("tasks")
@@ -119,6 +121,7 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
       .order("created_at")
       .then(check),
     fetchDependencyChain(supabase, id),
+    fetchTaskBudget(supabase, id),
   ]);
   if (!task) notFound();
 
@@ -441,6 +444,15 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
               </ActionForm>
             ) : null}
           </section>
+
+          <TaskBudgetSection
+            taskId={task.id}
+            budget={budget}
+            editable={editable}
+            me={me}
+            people={people}
+            today={today}
+          />
 
           <section aria-labelledby="comments-h" className="space-y-3">
             <h2 id="comments-h" className="text-lg font-semibold">

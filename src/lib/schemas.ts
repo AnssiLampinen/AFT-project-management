@@ -126,6 +126,12 @@ export const taskSchema = z
       .optional()
       .transform((v) => (v ? Number(v) : null))
       .pipe(z.number().int().min(0).max(100).nullable()),
+    estimated_hours: z
+      .string()
+      .trim()
+      .optional()
+      .transform((v) => (v ? Number(v.replace(",", ".")) : null))
+      .pipe(z.number({ error: "estimated hours: use a number" }).min(0).max(100_000).multipleOf(0.01).nullable()),
   })
   .refine(datesInOrder, datesMessage);
 
@@ -164,7 +170,7 @@ export const dependencySchema = z.object({ depends_on_task_id: uuid });
 // ---------------------------------------------------------------------------
 
 /** Optional non-negative euro amount ("12,50" accepted). */
-const optionalEur = z
+export const optionalEur = z
   .string()
   .trim()
   .optional()
@@ -176,6 +182,27 @@ export const quantitySchema = z
   .trim()
   .transform((v) => Number(v.replace(",", ".")))
   .pipe(z.number({ error: "use a number" }).positive("must be more than 0").max(1_000_000));
+
+/** Hours one person worked on a task on one day. Without person_id, the hours are the caller's. */
+export const timeEntrySchema = z.object({
+  person_id: optionalId,
+  worked_on: z.iso.date({ error: "date: use a valid date" }),
+  hours: z
+    .string()
+    .trim()
+    .transform((v) => Number(v.replace(",", ".")))
+    .pipe(z.number({ error: "hours: use a number" }).positive("hours: must be more than 0").max(24, "hours: at most 24 a day").multipleOf(0.01)),
+  note: optionalText(500),
+});
+
+/** A cost line on a task besides its linked part requests. */
+export const taskCostItemSchema = z.object({
+  name: requiredText(200),
+  quantity: quantitySchema,
+  estimated_unit_price_eur: optionalEur,
+  actual_unit_price_eur: optionalEur,
+  notes: optionalText(1000),
+});
 
 /** Fields the requester (and handler) can edit. */
 export const partRequestSchema = z.object({

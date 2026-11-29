@@ -1466,6 +1466,66 @@ export type Database = {
           },
         ]
       }
+      task_cost_items: {
+        Row: {
+          actual_total_eur: number | null
+          actual_unit_price_eur: number | null
+          created_at: string
+          created_by: string | null
+          estimated_total_eur: number | null
+          estimated_unit_price_eur: number | null
+          id: string
+          name: string
+          notes: string | null
+          quantity: number
+          task_id: string
+          updated_at: string
+        }
+        Insert: {
+          actual_total_eur?: number | null
+          actual_unit_price_eur?: number | null
+          created_at?: string
+          created_by?: string | null
+          estimated_total_eur?: number | null
+          estimated_unit_price_eur?: number | null
+          id?: string
+          name: string
+          notes?: string | null
+          quantity?: number
+          task_id: string
+          updated_at?: string
+        }
+        Update: {
+          actual_total_eur?: number | null
+          actual_unit_price_eur?: number | null
+          created_at?: string
+          created_by?: string | null
+          estimated_total_eur?: number | null
+          estimated_unit_price_eur?: number | null
+          id?: string
+          name?: string
+          notes?: string | null
+          quantity?: number
+          task_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_cost_items_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_cost_items_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       task_dependencies: {
         Row: {
           created_at: string
@@ -1588,6 +1648,7 @@ export type Database = {
           created_by: string | null
           description: string | null
           due_date: string | null
+          estimated_hours: number | null
           id: string
           milestone_id: string | null
           parent_task_id: string | null
@@ -1604,6 +1665,7 @@ export type Database = {
           created_by?: string | null
           description?: string | null
           due_date?: string | null
+          estimated_hours?: number | null
           id?: string
           milestone_id?: string | null
           parent_task_id?: string | null
@@ -1620,6 +1682,7 @@ export type Database = {
           created_by?: string | null
           description?: string | null
           due_date?: string | null
+          estimated_hours?: number | null
           id?: string
           milestone_id?: string | null
           parent_task_id?: string | null
@@ -1658,6 +1721,64 @@ export type Database = {
             columns: ["unit_id"]
             isOneToOne: false
             referencedRelation: "units"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      time_entries: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          hours: number
+          id: string
+          note: string | null
+          person_id: string
+          task_id: string
+          updated_at: string
+          worked_on: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          hours: number
+          id?: string
+          note?: string | null
+          person_id?: string
+          task_id: string
+          updated_at?: string
+          worked_on?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          hours?: number
+          id?: string
+          note?: string | null
+          person_id?: string
+          task_id?: string
+          updated_at?: string
+          worked_on?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "time_entries_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "time_entries_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "time_entries_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
             referencedColumns: ["id"]
           },
         ]
@@ -1822,6 +1943,7 @@ export type Database = {
         }[]
       }
       season_of: { Args: { p_date: string }; Returns: number }
+      task_subtree_ids: { Args: { p_task_id: string }; Returns: string[] }
       uncontacted_company_ids: {
         Args: never
         Returns: {

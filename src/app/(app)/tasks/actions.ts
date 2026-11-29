@@ -10,8 +10,10 @@ import {
   dependencySchema,
   linkSchema,
   newTaskSchema,
+  taskCostItemSchema,
   taskSchema,
   taskStatusSchema,
+  timeEntrySchema,
   uuid,
 } from "@/lib/schemas";
 import { schedulePush } from "@/lib/push/schedule";
@@ -231,4 +233,99 @@ export async function deleteComment(taskId: string, commentId: string): Promise<
   if (!data.length) return fail("You can only delete your own comments.");
   refresh(taskId);
   return ok("Comment deleted.");
+}
+
+// ---------------------------------------------------------------------------
+// Hours and costs. Any member logs their own hours; task editors log for others and fix
+// any entry, and keep the cost list (RLS on time_entries / task_cost_items).
+// ---------------------------------------------------------------------------
+
+/** Parent tasks show subtask totals, so every task page may change. */
+function refreshBudget() {
+  revalidatePath("/tasks/[id]", "page");
+}
+
+export async function logHours(taskId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  const member = await getMember();
+  const parsed = timeEntrySchema.safeParse(formObject(formData));
+  if (!uuid.safeParse(taskId).success) return badId;
+  if (!parsed.success) return fail(zodMessage(parsed.error));
+  const { person_id, ...fields } = parsed.data;
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("time_entries")
+    .insert({ ...fields, task_id: taskId, person_id: person_id ?? member.person.id });
+  if (error) {
+    return fail(error.code === "42501" ? "Only the task's creator, assignees and task managers can log hours for others." : dbMessage(error));
+  }
+  refreshBudget();
+  return ok("Hours logged.");
+}
+
+export async function deleteTimeEntry(taskId: string, entryId: string): Promise<ActionState> {
+  await getMember();
+  if (!uuid.safeParse(taskId).success || !uuid.safeParse(entryId).success) return badId;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("time_entries")
+    .delete()
+    .eq("id", entryId)
+    .eq("task_id", taskId)
+    .select("id");
+  if (error) return fail(dbMessage(error));
+  if (!data.length) return fail("You can only delete your own hours, unless you can edit the task.");
+  refreshBudget();
+  return ok("Entry deleted.");
+}
+
+export async function addCostItem(taskId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  await getMember();
+  const parsed = taskCostItemSchema.safeParse(formObject(formData));
+  if (!uuid.safeParse(taskId).success) return badId;
+  if (!parsed.success) return fail(zodMessage(parsed.error));
+  const supabase = await createClient();
+  const { error } = await supabase.from("task_cost_items").insert({ ...parsed.data, task_id: taskId });
+  if (error) return error.code === "42501" ? denied : fail(dbMessage(error));
+  refreshBudget();
+  return ok("Cost added.");
+}
+
+export async function updateCostItem(
+  taskId: string,
+  itemId: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  await getMember();
+  const parsed = taskCostItemSchema.safeParse(formObject(formData));
+  if (!uuid.safeParse(taskId).success || !uuid.safeParse(itemId).success) return badId;
+  if (!parsed.success) return fail(zodMessage(parsed.error));
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("task_cost_items")
+    .update(parsed.data)
+    .eq("id", itemId)
+    .eq("task_id", taskId)
+    .select("id");
+  if (error) return fail(dbMessage(error));
+  if (!data.length) return denied;
+  refreshBudget();
+  return ok("Cost saved.");
+}
+
+export async function deleteCostItem(taskId: string, itemId: string): Promise<ActionState> {
+  await getMember();
+  if (!uuid.safeParse(taskId).success || !uuid.safeParse(itemId).success) return badId;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("task_cost_items")
+    .delete()
+    .eq("id", itemId)
+    .eq("task_id", taskId)
+    .select("id");
+  if (error) return fail(dbMessage(error));
+  if (!data.length) return denied;
+  refreshBudget();
+  return ok("Cost removed.");
 }
