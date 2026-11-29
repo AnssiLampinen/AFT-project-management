@@ -60,13 +60,15 @@ export default async function PartnersPage({ searchParams }: PageProps<"/partner
   ]);
 
   // The pipeline starts on the member's own companies.
-  const filter = parsePipelineFilter(await searchParams, "mine");
+  const parsed = parsePipelineFilter(await searchParams, "mine");
+  // The board has no filter bar, so only the scope tabs apply there.
+  const filter = parsed.view === "board" ? { ...parsed, owner: null, q: "" } : parsed;
   const shown = filterPipeline(pipeline, filter, member.person.id, today);
   const owners = [...new Map(pipeline.flatMap((c) => c.owners).map((o) => [o.id, o])).values()].sort((a, b) =>
     personName(a).localeCompare(personName(b)),
   );
   const board = filter.view === "board";
-  const filtered = (!board && filter.status !== "active") || !!filter.owner || !!filter.q;
+  const filtered = filter.status !== "active" || !!filter.owner || !!filter.q;
 
   return (
     <div className="space-y-6">
@@ -146,28 +148,26 @@ export default async function PartnersPage({ searchParams }: PageProps<"/partner
             ))}
           </nav>
 
+          {board ? null : (
           <FilterPanel active={filtered} count={`${shown.length} ${shown.length === 1 ? "company" : "companies"}`}>
             <FilterForm className="grid gap-3 border-t p-3 sm:grid-cols-2 lg:grid-cols-4">
               <input type="hidden" name="scope" value={filter.scope} />
-              {filter.view === "board" ? <input type="hidden" name="view" value="board" /> : null}
               <div className="space-y-1.5">
                 <Label htmlFor="q">Search</Label>
                 <Input id="q" name="q" type="search" defaultValue={filter.q} placeholder="Company name…" autoComplete="off" />
               </div>
-              {board ? null : (
-                <div className="space-y-1.5">
-                  <Label htmlFor="status">Status</Label>
-                  <NativeSelect id="status" name="status" defaultValue={filter.status}>
-                    <option value="active">Active (contacted, negotiating, partner)</option>
-                    <option value="all">All</option>
-                    {PIPELINE.map((s) => (
-                      <option key={s} value={s}>
-                        {COMPANY_STATUS_LABEL[s]}
-                      </option>
-                    ))}
-                  </NativeSelect>
-                </div>
-              )}
+              <div className="space-y-1.5">
+                <Label htmlFor="status">Status</Label>
+                <NativeSelect id="status" name="status" defaultValue={filter.status}>
+                  <option value="active">Active (contacted, negotiating, partner)</option>
+                  <option value="all">All</option>
+                  {PIPELINE.map((s) => (
+                    <option key={s} value={s}>
+                      {COMPANY_STATUS_LABEL[s]}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </div>
               <div className="space-y-1.5">
                 <Label htmlFor="owner">Owner</Label>
                 <NativeSelect id="owner" name="owner" defaultValue={filter.owner ?? ""}>
@@ -190,6 +190,7 @@ export default async function PartnersPage({ searchParams }: PageProps<"/partner
               </div>
             </FilterForm>
           </FilterPanel>
+          )}
           {board ? (
             <PipelineBoard companies={shown} columns={BOARD_STATUSES} today={today} />
           ) : (
