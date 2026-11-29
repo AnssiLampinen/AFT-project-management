@@ -1943,6 +1943,13 @@ export type Database = {
         }[]
       }
       season_of: { Args: { p_date: string }; Returns: number }
+      task_hours: {
+        Args: { p_task_id: string }
+        Returns: {
+          own_hours: number
+          total_hours: number
+        }[]
+      }
       task_subtree_ids: { Args: { p_task_id: string }; Returns: string[] }
       uncontacted_company_ids: {
         Args: never

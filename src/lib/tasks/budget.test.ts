@@ -55,6 +55,7 @@ describe("summariseBudget", () => {
       { id: "p", estimated_hours: 10 },
       { id: "s", estimated_hours: 4.5 },
     ],
+    hours: { own: 2, total: 9.25 },
     entries: [entry("p", "anna", 2), entry("s", "anna", 1.25), entry("s", "ben", 6)],
     items: [item("p", 20, 25), item("s", 5, null)],
     parts: [part("p", "bolts"), part("s", "bolts"), part("s", "plate", { status: "cancelled" })],

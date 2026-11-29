@@ -449,6 +449,7 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
             taskId={task.id}
             budget={budget}
             editable={editable}
+            managesTasks={can(member, "manage_tasks")}
             me={me}
             people={people}
             today={today}

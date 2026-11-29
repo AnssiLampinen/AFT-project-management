@@ -13,6 +13,7 @@ import {
   taskCostItemSchema,
   taskSchema,
   taskStatusSchema,
+  timeEntryEditSchema,
   timeEntrySchema,
   uuid,
 } from "@/lib/schemas";
@@ -236,8 +237,8 @@ export async function deleteComment(taskId: string, commentId: string): Promise<
 }
 
 // ---------------------------------------------------------------------------
-// Hours and costs. Any member logs their own hours; task editors log for others and fix
-// any entry, and keep the cost list (RLS on time_entries / task_cost_items).
+// Hours and costs. Members log and edit their own hours; task managers see, log and fix
+// anyone's. Task editors keep the cost list (RLS on time_entries / task_cost_items).
 // ---------------------------------------------------------------------------
 
 /** Parent tasks show subtask totals, so every task page may change. */
@@ -257,7 +258,7 @@ export async function logHours(taskId: string, _prev: ActionState, formData: For
     .from("time_entries")
     .insert({ ...fields, task_id: taskId, person_id: person_id ?? member.person.id });
   if (error) {
-    return fail(error.code === "42501" ? "Only the task's creator, assignees and task managers can log hours for others." : dbMessage(error));
+    return fail(error.code === "42501" ? "Only task managers can log hours for someone else." : dbMessage(error));
   }
   refreshBudget();
   return ok("Hours logged.");
@@ -274,9 +275,32 @@ export async function deleteTimeEntry(taskId: string, entryId: string): Promise<
     .eq("task_id", taskId)
     .select("id");
   if (error) return fail(dbMessage(error));
-  if (!data.length) return fail("You can only delete your own hours, unless you can edit the task.");
+  if (!data.length) return fail("You can only delete your own hours.");
   refreshBudget();
   return ok("Entry deleted.");
+}
+
+export async function updateTimeEntry(
+  taskId: string,
+  entryId: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  await getMember();
+  const parsed = timeEntryEditSchema.safeParse(formObject(formData));
+  if (!uuid.safeParse(taskId).success || !uuid.safeParse(entryId).success) return badId;
+  if (!parsed.success) return fail(zodMessage(parsed.error));
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("time_entries")
+    .update(parsed.data)
+    .eq("id", entryId)
+    .eq("task_id", taskId)
+    .select("id");
+  if (error) return fail(dbMessage(error));
+  if (!data.length) return fail("You can only edit your own hours.");
+  refreshBudget();
+  return ok("Entry saved.");
 }
 
 export async function addCostItem(taskId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {

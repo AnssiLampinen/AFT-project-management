@@ -195,6 +195,9 @@ export const timeEntrySchema = z.object({
   note: optionalText(500),
 });
 
+/** Editing an entry: the person stays, date, hours and note change. */
+export const timeEntryEditSchema = timeEntrySchema.omit({ person_id: true });
+
 /** A cost line on a task besides its linked part requests. */
 export const taskCostItemSchema = z.object({
   name: requiredText(200),

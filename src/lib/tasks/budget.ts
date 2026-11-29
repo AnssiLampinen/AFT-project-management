@@ -56,9 +56,9 @@ export type TaskBudget = {
   total: BudgetTotals;
   /** True when the task has subtasks, so "total" differs from "own" in meaning. */
   hasSubtasks: boolean;
-  /** Hours per person over the whole subtree, most hours first. */
+  /** Hours per person over the visible entries in the subtree, most first (task managers see all). */
   byPerson: { person: PersonLite | null; personId: string; hours: number }[];
-  /** Entries and cost items on the task itself (subtasks show their own). */
+  /** Visible entries (own, or all for task managers) and cost items on the task itself. */
   entries: TimeEntry[];
   items: CostItem[];
 };
@@ -79,6 +79,8 @@ export function partActualCost(p: NonNullable<BudgetPart["part"]>): number {
 export function summariseBudget(input: {
   taskId: string;
   tasks: { id: string; estimated_hours: number | null }[];
+  /** Cumulative hours from task_hours(): counts every entry, also ones the viewer can't see. */
+  hours: { own: number; total: number };
   entries: TimeEntry[];
   items: CostItem[];
   parts: BudgetPart[];
@@ -92,7 +94,8 @@ export function summariseBudget(input: {
   };
 
   for (const t of input.tasks) add(t.id, "estimatedHours", t.estimated_hours ?? 0);
-  for (const e of input.entries) add(e.task_id, "hours", e.hours);
+  own.hours = input.hours.own;
+  total.hours = input.hours.total;
   for (const i of input.items) {
     add(i.task_id, "estimatedCost", i.estimated_total_eur ?? 0);
     add(i.task_id, "actualCost", i.actual_total_eur ?? 0);
@@ -145,8 +148,12 @@ export async function fetchTaskBudget(supabase: Client, taskId: string): Promise
     .then((rows) => (rows as unknown as string[]) ?? []);
   const subtree = ids.length ? ids : [taskId];
 
-  const [tasks, entries, items, parts] = await Promise.all([
+  const [tasks, hours, entries, items, parts] = await Promise.all([
     supabase.from("tasks").select("id, estimated_hours").in("id", subtree).then(check),
+    supabase
+      .rpc("task_hours", { p_task_id: taskId })
+      .then(check)
+      .then((rows) => ({ own: Number(rows[0]?.own_hours ?? 0), total: Number(rows[0]?.total_hours ?? 0) })),
     supabase
       .from("time_entries")
       .select(`id, task_id, person_id, worked_on, hours, note, person:people!time_entries_person_id_fkey(${PERSON_COLUMNS})`)
@@ -171,5 +178,5 @@ export async function fetchTaskBudget(supabase: Client, taskId: string): Promise
       .then(check),
   ]);
 
-  return summariseBudget({ taskId, tasks, entries, items, parts });
+  return summariseBudget({ taskId, tasks, hours, entries, items, parts });
 }

@@ -149,8 +149,8 @@ Derived views:
 **Hours and budget** (for looking back at what time and money went where)
 - `tasks.estimated_hours`.
 - **task_cost_items**: other costs besides linked part requests (`name`, `quantity`, `estimated_unit_price_eur`, `actual_unit_price_eur`, generated totals, `notes`). Task editors change them; all members read.
-- **time_entries**: `task_id`, `person_id`, `worked_on`, `hours` (0–24), `note`. Any member logs their own hours on any task; task editors log for others and fix or delete any entry.
-- The task page shows estimated vs actual hours and cost, hours per person, the time log and the cost list. Cost includes linked parts (paid price; nothing for in-kind parts; cancelled parts excluded). Parent tasks also show totals with all subtasks (`task_subtree_ids()`), counting a part linked to several of them once.
+- **time_entries**: `task_id`, `person_id`, `worked_on`, `hours` (0–24), `note`. Any member logs, edits and deletes their own hours on any task. Who worked when is private: members see only their own entries; task managers (and admins) see, log, edit and delete everyone's. Everyone sees the cumulative hours (`task_hours()`, totals only).
+- The task page shows estimated vs actual hours and cost and the cost list; task managers also see hours per person and the full time log. Cost includes linked parts (paid price; nothing for in-kind parts; cancelled parts excluded). Parent tasks also show totals with all subtasks (`task_subtree_ids()`), counting a part linked to several of them once.
 
 **task_parts** — many-to-many between tasks and part requests: `task_id`, `part_request_id`
 
