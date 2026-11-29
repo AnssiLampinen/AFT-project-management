@@ -86,7 +86,6 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
   const managesParts = can(member, "manage_parts");
   const editable = canEditPart(part, me, managesParts);
   const sourcing = canSourcePart(part, me, managesParts);
-  const canAddCompany = managesParts || can(member, "manage_partners");
   const deletable = managesParts || (part.requested_by === me && part.status === "requested");
   const flowIndex = PART_FLOW.indexOf(part.status);
 
@@ -269,23 +268,6 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
                       Empty counts as 0 for partner in kind, as full price otherwise.
                     </p>
                   </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="src-company">Current supplier</Label>
-                    <NativeSelect id="src-company" name="company_id" defaultValue={part.company?.id ?? ""}>
-                      <option value="">None yet</option>
-                      {companies.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </NativeSelect>
-                  </div>
-                  {canAddCompany ? (
-                    <div className="space-y-1.5">
-                      <Label htmlFor="src-new-company">Or add a new one</Label>
-                      <Input id="src-new-company" name="new_company" maxLength={200} placeholder="Company name…" autoComplete="off" />
-                    </div>
-                  ) : null}
                 </div>
                 <SubmitButton variant="outline" pendingText="Saving…">
                   Save Sourcing
@@ -329,6 +311,13 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
                           </p>
                         ) : null}
                       </div>
+                      {sourcing && current ? (
+                        <ActionForm action={setCurrentSupplier.bind(null, part.id, null)}>
+                          <SubmitButton variant="ghost" size="sm" pendingText="…">
+                            Unset
+                          </SubmitButton>
+                        </ActionForm>
+                      ) : null}
                       {sourcing && !current ? (
                         <ActionForm action={setCurrentSupplier.bind(null, part.id, s.company.id)}>
                           <SubmitButton variant="outline" size="sm" pendingText="…">

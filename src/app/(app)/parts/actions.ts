@@ -74,22 +74,14 @@ export async function updatePart(partId: string, _prev: ActionState, formData: F
   return ok("Part request saved.");
 }
 
-/** Handler / parts manager: status, sourcing method, handler, company, actual value. */
+/** Handler / parts manager: status, method, handler, quantity, prices, arrival (supplier: see below). */
 export async function updateSourcing(partId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
   await getMember();
   const parsed = partSourcingSchema.safeParse(formObject(formData));
   if (!uuid.safeParse(partId).success) return badId;
   if (!parsed.success) return fail(zodMessage(parsed.error));
-  const { new_company, ...fields } = parsed.data;
-
   const supabase = await createClient();
-  if (new_company) {
-    const company = await ensureCompany(supabase, new_company);
-    if ("error" in company) return fail(company.error);
-    fields.company_id = company.id;
-  }
-
-  const { data, error } = await supabase.from("part_requests").update(fields).eq("id", partId).select("id");
+  const { data, error } = await supabase.from("part_requests").update(parsed.data).eq("id", partId).select("id");
   if (error) return fail(dbMessage(error));
   if (!data.length) return denied;
   refresh(partId);
@@ -176,10 +168,10 @@ export async function removeSupplier(partId: string, supplierId: string): Promis
   return ok("Supplier removed.");
 }
 
-/** Make a candidate the current supplier (handler / parts manager, enforced by the guard). */
-export async function setCurrentSupplier(partId: string, companyId: string): Promise<ActionState> {
+/** Make a candidate the current supplier, or none (handler / parts manager, enforced by the guard). */
+export async function setCurrentSupplier(partId: string, companyId: string | null): Promise<ActionState> {
   await getMember();
-  if (!uuid.safeParse(partId).success || !uuid.safeParse(companyId).success) return badId;
+  if (!uuid.safeParse(partId).success || (companyId !== null && !uuid.safeParse(companyId).success)) return badId;
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("part_requests")
@@ -189,7 +181,7 @@ export async function setCurrentSupplier(partId: string, companyId: string): Pro
   if (error) return fail(dbMessage(error));
   if (!data.length) return denied;
   refresh(partId);
-  return ok("Current supplier changed.");
+  return ok(companyId ? "Current supplier changed." : "No current supplier.");
 }
 
 /** One-click move to the next status (handler / parts manager). */
