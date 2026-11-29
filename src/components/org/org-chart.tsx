@@ -5,6 +5,7 @@ import { cardSlug, toggleHref, type ChartCard, type ChartRow } from "@/lib/org/c
 import type { Holder, UnitNode } from "@/lib/org/tree";
 import { personName } from "@/lib/people";
 import { cn } from "@/lib/utils";
+import { teamEdge } from "@/components/org/team-edge";
 
 /**
  * Board on top, always visible. Each hierarchy level is one horizontal row of person cards.
@@ -35,8 +36,7 @@ export function OrgChart({
         <section
           key={row.unit?.unit.id ?? (row.pending ? `pending-${row.ledBy?.position.id}` : "board")}
           aria-labelledby={`org-row-${level}`}
-          className={cn("rounded-xl", level > 0 && "border-t-4 bg-muted/30 pt-3")}
-          style={level > 0 && row.unit?.unit.color ? { borderTopColor: row.unit.unit.color } : undefined}
+          className={cn("rounded-xl", level > 0 && "border-t bg-muted/30 pt-3")}
         >
           <div className="mb-3 flex flex-wrap items-baseline justify-center gap-x-2 px-3 text-center">
             <h2 id={`org-row-${level}`} className="text-lg font-semibold text-balance">
@@ -70,6 +70,7 @@ export function OrgChart({
                     holder={holder}
                     href={href}
                     open={open}
+                    color={row.color}
                     assignHref={manage && !holder ? assignHref(card.position.id) : null}
                   />
                 </li>
@@ -133,12 +134,15 @@ function PersonCard({
   holder,
   href,
   open,
+  color,
   assignHref,
 }: {
   card: ChartCard;
   holder: Holder | null;
   href: string | null;
   open: boolean;
+  /** The team's colour, shown along the card's top edge. */
+  color: string | null;
   /** For org managers on a vacant card: the avatar becomes a + that assigns someone. */
   assignHref: string | null;
 }) {
@@ -155,6 +159,7 @@ function PersonCard({
         open && "border-primary ring-2 ring-primary/30",
         mainHref && "transition-colors hover:bg-muted has-[a[data-main]:focus-visible]:ring-3 has-[a[data-main]:focus-visible]:ring-ring/50",
       )}
+      style={teamEdge(color)}
     >
       {holder ? (
         <PersonAvatar person={holder.person} size="lg" className="size-16" />

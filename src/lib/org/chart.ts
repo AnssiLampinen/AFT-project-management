@@ -17,6 +17,8 @@ export type ChartRow = {
   openSlug: string | null;
   /** The lead position card that opened this row (null for the top row or an unled team). */
   ledBy: ChartCard | null;
+  /** Colour of the team the row's cards belong to (the board's for the top row). */
+  color: string | null;
 };
 
 /**
@@ -58,6 +60,7 @@ export function buildChart(tree: UnitNode[], openSlugs: string[]): ChartRow[] {
       openSlug: null,
       ledBy: null,
       pending: false,
+      color: boards[0]?.unit.color ?? null,
     },
   ];
 
@@ -67,7 +70,7 @@ export function buildChart(tree: UnitNode[], openSlugs: string[]): ChartRow[] {
     if (leadCard && !leadCard.leads) {
       // A lead without a team yet: open an empty row (nothing can be opened below it).
       row.openSlug = slug;
-      rows.push({ unit: null, cards: [], unledUnits: [], openSlug: null, ledBy: leadCard, pending: true });
+      rows.push({ unit: null, cards: [], unledUnits: [], openSlug: null, ledBy: leadCard, pending: true, color: null });
       break;
     }
     const next = leadCard?.leads ?? row.unledUnits.find((n) => n.unit.slug === slug);
@@ -80,6 +83,7 @@ export function buildChart(tree: UnitNode[], openSlugs: string[]): ChartRow[] {
       openSlug: null,
       ledBy: leadCard,
       pending: false,
+      color: next.unit.color,
     });
   }
 

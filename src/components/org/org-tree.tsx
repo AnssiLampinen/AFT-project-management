@@ -6,6 +6,7 @@ import type { TreeNode } from "@/lib/org/tree-view";
 import type { Holder, PositionNode, UnitNode } from "@/lib/org/tree";
 import { personName } from "@/lib/people";
 import { cn } from "@/lib/utils";
+import { teamEdge } from "@/components/org/team-edge";
 
 /**
  * The org chart with every team open: each lead above its team, teams side by side.
@@ -161,7 +162,7 @@ function PersonCard({
         mine && "border-primary bg-primary/10 ring-2 ring-primary",
         holder && "transition-colors hover:bg-muted has-[a[data-main]:focus-visible]:ring-3 has-[a[data-main]:focus-visible]:ring-ring/50",
       )}
-      style={color && !mine ? { borderTopColor: color, borderTopWidth: 4 } : undefined}
+      style={teamEdge(color)}
     >
       {mine ? (
         <span className="absolute -top-2.5 rounded-full bg-primary px-2 text-xs leading-5 font-semibold text-primary-foreground">
