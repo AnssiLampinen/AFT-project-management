@@ -300,7 +300,10 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
             </h2>
             {suppliers.length ? (
               <ul className="divide-y rounded-lg border">
-                {suppliers.map((s) => {
+                {/* Current supplier first, the rest in the order they were added. */}
+                {[...suppliers]
+                  .sort((a, b) => Number(b.company?.id === part.company?.id) - Number(a.company?.id === part.company?.id))
+                  .map((s) => {
                   if (!s.company) return null;
                   const current = s.company.id === part.company?.id;
                   return (
