@@ -18,7 +18,7 @@ import { fetchActivePeople, fetchUnitOptions } from "@/lib/tasks/queries";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Parts" };
+export const metadata: Metadata = { title: "Requests" };
 
 const SCOPES: { scope: PartScope; label: string }[] = [
   { scope: "waiting", label: "Waiting for Me" },
@@ -51,13 +51,13 @@ export default async function PartsPage({ searchParams }: PageProps<"/parts">) {
           <Button asChild size="lg">
             <Link href="/parts/new">
               <Plus aria-hidden="true" />
-              Request a Part
+              Make a Request
             </Link>
           </Button>
         }
       />
 
-      <nav aria-label="Part request scope" className="flex gap-1 rounded-lg bg-muted p-1 sm:w-fit">
+      <nav aria-label="Request scope" className="flex gap-1 rounded-lg bg-muted p-1 sm:w-fit">
         {SCOPES.map(({ scope, label }) => (
           <Link
             key={scope}
@@ -133,7 +133,7 @@ export default async function PartsPage({ searchParams }: PageProps<"/parts">) {
             ? "Nothing waiting for you."
             : filter.scope === "mine"
               ? "You haven't requested any parts."
-              : "No part requests match. Try other filters."
+              : "No requests match. Try other filters."
         }
       />
     </div>

@@ -518,7 +518,7 @@ export function ContractItems({
             </li>
           ))}
           {parts.length ? (
-            <li className="px-3 pt-2 pb-1 text-xs font-medium text-muted-foreground">From part requests</li>
+            <li className="px-3 pt-2 pb-1 text-xs font-medium text-muted-foreground">From requests</li>
           ) : null}
           {parts.map((p) => (
             <li key={p.id}>

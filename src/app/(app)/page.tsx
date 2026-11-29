@@ -124,7 +124,7 @@ export default async function DashboardPage() {
         <section aria-labelledby="my-parts-h" className="space-y-3">
           <div className="flex items-baseline justify-between gap-2">
             <h2 id="my-parts-h" className="text-lg font-semibold">
-              Parts Waiting for You{" "}
+              Requests Waiting for You{" "}
               <span className="text-sm font-normal text-muted-foreground tabular-nums">({waitingParts.length})</span>
             </h2>
             <Link href="/parts?scope=waiting" className="text-sm underline-offset-4 hover:underline">

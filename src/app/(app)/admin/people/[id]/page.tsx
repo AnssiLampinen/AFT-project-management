@@ -38,7 +38,7 @@ const PERMISSION_HELP: Record<string, string> = {
   admin: "Everything, including granting permissions",
   manage_org: "Edit units, positions and assignments",
   manage_tasks: "Edit or delete any task and milestone",
-  manage_parts: "Edit any part request, change sourcing status",
+  manage_parts: "Edit any request, change sourcing status",
   manage_partners: "Manage partner companies and owners",
   manage_onboarding: "Edit onboarding templates, assign checklists",
 };

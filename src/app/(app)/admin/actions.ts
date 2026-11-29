@@ -243,7 +243,7 @@ export async function deleteTeam(id: string): Promise<ActionState> {
   }
   const { error } = await supabase.from("units").delete().eq("id", id);
   if (error) {
-    return fail(error.code === "23503" ? "Something still refers to this team (e.g. part requests or onboarding templates)." : dbMessage(error));
+    return fail(error.code === "23503" ? "Something still refers to this team (e.g. requests or onboarding templates)." : dbMessage(error));
   }
   refresh();
   return ok("Team deleted.");

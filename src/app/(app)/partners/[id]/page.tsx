@@ -549,7 +549,7 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
             <span className="text-sm text-muted-foreground tabular-nums">Value received {formatEur(partsValue)}</span>
           ) : null}
         </div>
-        <PartList parts={parts} today={today} empty="No part requests with this company." />
+        <PartList parts={parts} today={today} empty="No requests with this company." />
       </section>
 
       {priv && canEdit ? (
@@ -619,7 +619,7 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
             {access.manages ? (
               <ActionForm
                 action={deleteCompany.bind(null, id)}
-                confirm={`Delete ${company.name}? Contacts, contracts and the log are deleted too; part requests keep their data but lose the link.`}
+                confirm={`Delete ${company.name}? Contacts, contracts and the log are deleted too; requests keep their data but lose the link.`}
               >
                 <SubmitButton variant="destructive" pendingText="Deleting…">
                   Delete Company

@@ -25,7 +25,7 @@ import { createClient } from "@/lib/supabase/server";
 // returns no rows, so we check the count.
 
 const badId = fail("Invalid id.");
-const denied = fail("You can't edit this part request. Only its requester, handler and parts managers can.");
+const denied = fail("You can't edit this request. Only its requester, handler and parts managers can.");
 
 function refresh(partId?: string, taskId?: string) {
   schedulePush();
@@ -254,7 +254,7 @@ export async function removePartLink(partId: string, linkId: string): Promise<Ac
   return ok("Link removed.");
 }
 
-const linkDenied = fail("You can link parts to tasks you can edit, or to part requests you can edit.");
+const linkDenied = fail("You can link parts to tasks you can edit, or to requests you can edit.");
 
 /** From a part request: link it to a task. */
 export async function linkTask(partId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {

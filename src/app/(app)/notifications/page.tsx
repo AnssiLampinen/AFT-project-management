@@ -95,7 +95,7 @@ export default async function NotificationsPage() {
       ) : (
         <p className="rounded-lg border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
           No notifications yet. You&apos;ll get them when someone assigns you, comments on your tasks or moves your
-          part requests.
+          requests.
         </p>
       )}
     </div>

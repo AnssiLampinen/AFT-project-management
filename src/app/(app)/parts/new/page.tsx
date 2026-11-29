@@ -9,7 +9,7 @@ import { fetchUnitOptions } from "@/lib/tasks/queries";
 import { createClient } from "@/lib/supabase/server";
 import { createPart } from "../actions";
 
-export const metadata: Metadata = { title: "Request a Part" };
+export const metadata: Metadata = { title: "Make a Request" };
 
 const idParam = (v: string | string[] | undefined) =>
   typeof v === "string" && uuid.safeParse(v).success ? v : null;
@@ -38,7 +38,7 @@ export default async function NewPartPage({ searchParams }: PageProps<"/parts/ne
             </Link>
           </p>
         ) : null}
-        <h1 className="text-2xl font-semibold tracking-tight">Request a Part</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Make a Request</h1>
         <p className="text-sm text-muted-foreground">
           The request goes to your team&apos;s partnerships contact, who finds a partner or a supplier for it.
         </p>

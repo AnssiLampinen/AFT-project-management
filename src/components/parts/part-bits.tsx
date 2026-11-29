@@ -108,7 +108,7 @@ function PartValue({
 export function PartList({
   parts,
   today,
-  empty = "No part requests.",
+  empty = "No requests.",
 }: {
   parts: PartListItem[];
   today: string;

@@ -316,7 +316,7 @@ Responsive: everything must work on a phone (members will mostly check tasks on 
 
 **Navigation**
 - Main nav (top bar on desktop, tab bar on phones): Home, Tasks, Inventory, Partners, Team. Admin is added on desktop for admins, org managers and onboarding managers.
-- Section tabs under one header: Inventory (Items: parts, tools and other stock; Part Requests); Team (People, Org, Open Positions, Onboarding; the guide sits under Onboarding); Partners (Overview, Not Contacted); Admin (People, Units & Positions, Org Chart, Onboarding; `/admin` opens the first allowed tab).
+- Section tabs under one header: Inventory (Items: parts, tools and other stock; Requests: anything the team needs, parts or otherwise, made with "Make a Request"); Team (People, Org, Open Positions, Onboarding; the guide sits under Onboarding); Partners (Overview, Not Contacted); Admin (People, Units & Positions, Org Chart, Onboarding; `/admin` opens the first allowed tab).
 - **Portal onboarding**: `/guide` explains how the portal works, topic by topic. It is not a tab; it is a step ("Read the portal guide", link `/guide`) in the general onboarding template, and also linked from `/me`. Onboarding step links may be https:// links or portal paths (`/…`). Home shows a plain "Setup" card until push is on or the card is hidden (`portal_intro.dismissed_at`, own row only). No achievement-style steps or progress counters; the portal is a work tool.
 - The avatar opens `/me`, which also holds notification settings, Admin (for phones) and Sign Out.
 - Home shows what needs the member: owed obligations, open onboarding, parts waiting for them (handlers), my tasks.

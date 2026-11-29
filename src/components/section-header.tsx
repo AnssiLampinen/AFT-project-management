@@ -9,7 +9,7 @@ export const SECTIONS = {
   // Parts, tools and other stock the team owns, plus requests for new parts.
   inventory: [
     { key: "inventory", label: "Items", href: "/inventory" },
-    { key: "requests", label: "Part Requests", href: "/parts" },
+    { key: "requests", label: "Requests", href: "/parts" },
   ],
   team: [
     { key: "people", label: "People", href: "/people" },

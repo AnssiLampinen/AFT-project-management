@@ -42,7 +42,7 @@ export async function createItem(_prev: ActionState, formData: FormData): Promis
       delta: initial_quantity,
       reason: "received",
       person_id: person.id,
-      note: fields.part_request_id ? "From a part request" : "Initial stock",
+      note: fields.part_request_id ? "From a request" : "Initial stock",
     });
     if (stock.error) {
       refresh(data.id, fields.part_request_id);

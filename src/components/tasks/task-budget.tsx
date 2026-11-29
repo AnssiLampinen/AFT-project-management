@@ -84,7 +84,7 @@ export function TaskBudgetSection({
         </tbody>
       </table>
       <p className="text-xs text-muted-foreground">
-        Cost includes the part requests linked to the task (what we paid; nothing for parts a partner gave in kind). Set the
+        Cost includes the requests linked to the task (what we paid; nothing for parts a partner gave in kind). Set the
         estimated hours in Edit Task.
       </p>
 

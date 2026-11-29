@@ -45,7 +45,7 @@ import {
   updateSourcing,
 } from "../actions";
 
-export const metadata: Metadata = { title: "Part Request" };
+export const metadata: Metadata = { title: "Request" };
 
 export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
   const { id } = await params;
@@ -136,7 +136,7 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
                   </SubmitButton>
                 </ActionForm>
               ) : (
-                <ActionForm action={setPartStatus.bind(null, part.id, "cancelled")} confirm="Cancel this part request?">
+                <ActionForm action={setPartStatus.bind(null, part.id, "cancelled")} confirm="Cancel this request?">
                   <SubmitButton variant="ghost" size="sm" pendingText="…">
                     Cancel Request
                   </SubmitButton>

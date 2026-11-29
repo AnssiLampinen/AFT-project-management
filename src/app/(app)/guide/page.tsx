@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Portal Guide" };
 const TOPICS = [
   { id: "around", title: "Getting Around" },
   { id: "tasks", title: "Tasks and Hours" },
-  { id: "parts", title: "Inventory and Part Requests" },
+  { id: "parts", title: "Inventory and Requests" },
   { id: "partners", title: "Partners" },
   { id: "team", title: "Team" },
   { id: "privacy", title: "Your Profile and Privacy" },
@@ -48,16 +48,16 @@ export default function GuidePage() {
               the bottom of the screen.
             </li>
             <li>
-              <b>Home</b> shows what needs you: your tasks, things owed to partners, part requests waiting for you and your
+              <b>Home</b> shows what needs you: your tasks, things owed to partners, requests waiting for you and your
               onboarding.
             </li>
-            <li>Sections with several pages have tabs under the title, e.g. Inventory has Items and Part Requests.</li>
+            <li>Sections with several pages have tabs under the title, e.g. Inventory has Items and Requests.</li>
             <li>
               Your picture in the top corner opens your profile, notification settings and Sign Out. The bell shows your
               notifications.
             </li>
             <li>
-              Lists start on what is yours: your tasks, your part requests (or the ones waiting for you), your partner
+              Lists start on what is yours: your tasks, your requests (or the ones waiting for you), your partner
               companies, and your team&apos;s people, stock and place in the org chart. Switch to All or Everyone when you need
               the rest.
             </li>
@@ -91,7 +91,7 @@ export default function GuidePage() {
         <Topic id="parts">
           <ul>
             <li>
-              Need something for the car? <Link href="/parts/new">Request a part</Link> with a spec, quantity, team and the date
+              Need a part, a tool or anything else? <Link href="/parts/new">Make a request</Link> with a spec, quantity, team and the date
               you need it by.
             </li>
             <li>
@@ -101,7 +101,7 @@ export default function GuidePage() {
             <li>A part can list several possible suppliers with quotes; one of them is the current supplier.</li>
             <li>
               <Link href="/inventory">Inventory</Link> is the stock the team owns. Received parts can be added to it straight from
-              the part request.
+              the request.
             </li>
           </ul>
         </Topic>

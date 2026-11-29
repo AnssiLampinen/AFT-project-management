@@ -39,7 +39,7 @@ export default async function NewItemPage({ searchParams }: PageProps<"/inventor
       <div className="space-y-1">
         {part ? (
           <p className="text-sm text-muted-foreground">
-            From part request{" "}
+            From request{" "}
             <Link href={`/parts/${part.id}`} className="underline-offset-4 hover:underline">
               {part.name}
             </Link>

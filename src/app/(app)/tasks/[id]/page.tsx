@@ -346,7 +346,7 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
               <Button asChild variant="outline" size="sm">
                 <Link href={`/parts/new?task=${task.id}`}>
                   <Plus aria-hidden="true" />
-                  Request a Part
+                  Make a Request
                 </Link>
               </Button>
             </div>
@@ -384,7 +384,7 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
                   <Label htmlFor="part_request_id">Link an existing request</Label>
                   <NativeSelect id="part_request_id" name="part_request_id" required defaultValue="">
                     <option value="" disabled>
-                      Pick a part request…
+                      Pick a request…
                     </option>
                     {openParts
                       .filter((p) => !linkedPartIds.has(p.id))
