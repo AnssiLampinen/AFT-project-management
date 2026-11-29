@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -176,7 +177,8 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
         </Link>
         <h1 className="text-2xl font-semibold tracking-tight break-words">{task.title}</h1>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-          <StatusPill status={task.status} />
+          {/* Editors see the status in the one-click status bar below. */}
+          {editable ? null : <StatusPill status={task.status} />}
           <PriorityText priority={task.priority} />
           <DueDate due={task.due_date} status={task.status} today={today} className="text-sm" />
           {task.unit ? (
@@ -205,31 +207,35 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
       <div className="grid gap-8 lg:grid-cols-[1fr_18rem]">
         <div className="min-w-0 space-y-8">
           {editable ? (
-            <ActionForm action={setTaskStatus.bind(null, task.id)} className="flex flex-wrap items-end gap-2">
-              <div className="min-w-40 flex-1 space-y-1.5 sm:flex-none">
-                <Label htmlFor="quick-status">Status</Label>
-                <NativeSelect id="quick-status" name="status" defaultValue={task.status}>
-                  {Constants.public.Enums.task_status.map((s) => (
-                    <option key={s} value={s}>
-                      {STATUS_LABEL[s]}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </div>
-              <SubmitButton variant="outline">Update</SubmitButton>
-            </ActionForm>
+            // One click sets the status.
+            <div role="group" aria-label="Set status" className="flex flex-wrap gap-1 rounded-lg bg-muted p-1 sm:w-fit">
+              {Constants.public.Enums.task_status.map((s) => (
+                <ActionForm key={s} action={setTaskStatus.bind(null, task.id)} className="flex-1 sm:flex-none">
+                  <input type="hidden" name="status" value={s} />
+                  <button
+                    type="submit"
+                    disabled={s === task.status}
+                    aria-pressed={s === task.status}
+                    className={cn(
+                      "w-full rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
+                      s === task.status && "bg-background text-foreground shadow-xs",
+                    )}
+                  >
+                    {STATUS_LABEL[s]}
+                  </button>
+                </ActionForm>
+              ))}
+            </div>
           ) : null}
 
-          <section aria-labelledby="desc-h" className="space-y-2">
-            <h2 id="desc-h" className="sr-only">
-              Description
-            </h2>
-            {task.description ? (
+          {task.description ? (
+            <section aria-labelledby="desc-h" className="space-y-2">
+              <h2 id="desc-h" className="sr-only">
+                Description
+              </h2>
               <p className="whitespace-pre-wrap break-words">{task.description}</p>
-            ) : (
-              <p className="text-sm text-muted-foreground">No description.</p>
-            )}
-          </section>
+            </section>
+          ) : null}
 
           <section aria-labelledby="sub-h" className="space-y-3">
             <div className="flex items-center justify-between gap-2">
