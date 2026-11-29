@@ -30,6 +30,7 @@ import { linkLabel } from "@/lib/tasks/format";
 import { fetchActivePeople, fetchUnitOptions } from "@/lib/tasks/queries";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
+import { DateInput } from "@/components/date-input";
 import {
   addPartLink,
   deletePart,
@@ -162,7 +163,7 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
                     {next === "ordered" ? (
                       <div className="space-y-1.5">
                         <Label htmlFor="next-expected">Expected arrival (optional)</Label>
-                        <Input id="next-expected" name="expected_on" type="date" defaultValue={part.expected_on ?? ""} />
+                        <DateInput id="next-expected" name="expected_on" defaultValue={part.expected_on ?? ""} />
                       </div>
                     ) : null}
                     <SubmitButton pendingText="Saving…">Mark as {PART_STATUS_LABEL[next]}</SubmitButton>
@@ -204,7 +205,7 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="src-expected">Expected arrival (optional)</Label>
-                    <Input id="src-expected" name="expected_on" type="date" defaultValue={part.expected_on ?? ""} />
+                    <DateInput id="src-expected" name="expected_on" defaultValue={part.expected_on ?? ""} />
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="src-value">Actual value € (optional)</Label>

@@ -22,6 +22,7 @@ import {
 import { personName } from "@/lib/people";
 import { Constants } from "@/lib/database.types";
 import { cn } from "@/lib/utils";
+import { DateInput } from "@/components/date-input";
 import {
   addContractItem,
   deleteContractItem,
@@ -107,11 +108,11 @@ export function ContractFields({
       </div>
       <div className="space-y-1.5">
         <Label htmlFor={`${idPrefix}-start`}>Starts (optional)</Label>
-        <Input id={`${idPrefix}-start`} name="start_on" type="date" defaultValue={values.start_on ?? ""} />
+        <DateInput id={`${idPrefix}-start`} name="start_on" defaultValue={values.start_on ?? ""} />
       </div>
       <div className="space-y-1.5">
         <Label htmlFor={`${idPrefix}-end`}>Ends (optional)</Label>
-        <Input id={`${idPrefix}-end`} name="end_on" type="date" defaultValue={values.end_on ?? ""} />
+        <DateInput id={`${idPrefix}-end`} name="end_on" defaultValue={values.end_on ?? ""} />
       </div>
       <div className="hidden sm:block" />
       <div className="space-y-1.5">
@@ -174,7 +175,7 @@ export function ObligationFields({
       </div>
       <div className="space-y-1.5">
         <Label htmlFor={`${idPrefix}-due`}>Due (optional)</Label>
-        <Input id={`${idPrefix}-due`} name="due_on" type="date" defaultValue={values.due_on ?? ""} />
+        <DateInput id={`${idPrefix}-due`} name="due_on" defaultValue={values.due_on ?? ""} />
       </div>
       <div className="space-y-1.5">
         <Label htmlFor={`${idPrefix}-responsible`}>Responsible (optional)</Label>

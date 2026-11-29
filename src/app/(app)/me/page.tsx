@@ -13,6 +13,7 @@ import { check } from "@/lib/org/queries";
 import { fetchPersonAssignments } from "@/lib/people-queries";
 import { createClient } from "@/lib/supabase/server";
 import { addContactField, deleteContactField, updateContactField, updateProfile } from "./actions";
+import { DateInput } from "@/components/date-input";
 
 export const metadata: Metadata = { title: "My profile" };
 
@@ -67,7 +68,7 @@ export default async function MePage() {
             </div>
             <div className="space-y-1.5 sm:max-w-48">
               <Label htmlFor="joined_on">Joined the team (optional)</Label>
-              <Input id="joined_on" name="joined_on" type="date" defaultValue={person.joined_on ?? ""} />
+              <DateInput id="joined_on" name="joined_on" defaultValue={person.joined_on ?? ""} />
             </div>
             <SubmitButton size="lg">Save Profile</SubmitButton>
           </ActionForm>

@@ -7,7 +7,6 @@ import { PersonAvatar } from "@/components/person-avatar";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { can, getMember } from "@/lib/auth/session";
 import { Constants } from "@/lib/database.types";
@@ -18,6 +17,7 @@ import { fetchPersonAssignments, type PersonAssignment } from "@/lib/people-quer
 import { personName } from "@/lib/people";
 import { uuid } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/server";
+import { DateInput } from "@/components/date-input";
 import {
   createAssignment,
   deleteAssignment,
@@ -130,7 +130,7 @@ export default async function AdminPersonPage({ params }: PageProps<"/admin/peop
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="started_on">Start date</Label>
-                  <Input id="started_on" name="started_on" type="date" required defaultValue={todayIso()} />
+                  <DateInput id="started_on" name="started_on" required defaultValue={todayIso()} />
                 </div>
               </div>
               <SubmitButton size="lg">Assign</SubmitButton>
@@ -246,7 +246,7 @@ function AssignmentRow({ a, canEnd, canDelete }: { a: PersonAssignment; canEnd: 
             <Label htmlFor={`end-${a.id}`} className="sr-only">
               End date
             </Label>
-            <Input id={`end-${a.id}`} name="ended_on" type="date" defaultValue={todayIso()} className="w-40" />
+            <DateInput id={`end-${a.id}`} name="ended_on" defaultValue={todayIso()} className="w-40" />
             <SubmitButton variant="outline" pendingText="Ending…">
               End
             </SubmitButton>

@@ -4,6 +4,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Constants } from "@/lib/database.types";
 import { PRIORITY_LABEL, STATUS_LABEL, type TaskPriority, type TaskStatus } from "@/lib/tasks/meta";
+import { DateInput } from "@/components/date-input";
 
 export type Option = { id: string; label: string };
 
@@ -90,11 +91,11 @@ export function TaskFields({
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="start_date">Start date (optional)</Label>
-        <Input id="start_date" name="start_date" type="date" defaultValue={values?.start_date ?? ""} />
+        <DateInput id="start_date" name="start_date" defaultValue={values?.start_date ?? ""} />
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="due_date">Due date (optional)</Label>
-        <Input id="due_date" name="due_date" type="date" defaultValue={values?.due_date ?? ""} />
+        <DateInput id="due_date" name="due_date" defaultValue={values?.due_date ?? ""} />
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="progress">Progress % (optional)</Label>

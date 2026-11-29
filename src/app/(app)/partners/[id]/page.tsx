@@ -47,6 +47,7 @@ import { fetchActivePeople } from "@/lib/tasks/queries";
 import { createClient } from "@/lib/supabase/server";
 import { Constants } from "@/lib/database.types";
 import { cn } from "@/lib/utils";
+import { DateInput } from "@/components/date-input";
 import {
   addContact,
   addContract,
@@ -451,7 +452,7 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
                   <ActionForm action={logInteraction.bind(null, id)} className="grid gap-3 sm:grid-cols-2" resetOnSuccess>
                     <div className="space-y-1.5">
                       <Label htmlFor="log-date">Date</Label>
-                      <Input id="log-date" name="occurred_on" type="date" required defaultValue={today} max={today} />
+                      <DateInput id="log-date" name="occurred_on" required defaultValue={today} max={today} />
                     </div>
                     <div className="space-y-1.5">
                       <Label htmlFor="log-kind">Type</Label>
@@ -469,7 +470,7 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
                     </div>
                     <div className="space-y-1.5">
                       <Label htmlFor="log-follow-up">Next follow-up (optional)</Label>
-                      <Input id="log-follow-up" name="next_follow_up_on" type="date" min={today} />
+                      <DateInput id="log-follow-up" name="next_follow_up_on" min={today} />
                     </div>
                     <div className="flex items-end">
                       <SubmitButton pendingText="Logging…">Log</SubmitButton>
@@ -592,7 +593,7 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="edit-follow-up">Next follow-up (optional)</Label>
-                <Input id="edit-follow-up" name="next_follow_up_on" type="date" defaultValue={priv.profile.next_follow_up_on ?? ""} />
+                <DateInput id="edit-follow-up" name="next_follow_up_on" defaultValue={priv.profile.next_follow_up_on ?? ""} />
               </div>
               <div className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="edit-notes">Notes (optional)</Label>

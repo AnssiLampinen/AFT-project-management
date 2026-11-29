@@ -5,6 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Constants } from "@/lib/database.types";
 import { MILESTONE_STATUS_LABEL, type MilestoneStatus } from "@/lib/tasks/meta";
 import type { Option } from "./task-fields";
+import { DateInput } from "@/components/date-input";
 
 export type MilestoneValues = {
   title: string;
@@ -84,11 +85,11 @@ export function MilestoneFields({
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <Label htmlFor={id("start_date")}>Start</Label>
-          <Input id={id("start_date")} name="start_date" type="date" defaultValue={values?.start_date ?? ""} />
+          <DateInput id={id("start_date")} name="start_date" defaultValue={values?.start_date ?? ""} />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor={id("due_date")}>Due</Label>
-          <Input id={id("due_date")} name="due_date" type="date" defaultValue={values?.due_date ?? ""} />
+          <DateInput id={id("due_date")} name="due_date" defaultValue={values?.due_date ?? ""} />
         </div>
       </div>
     </div>

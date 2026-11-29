@@ -2,6 +2,7 @@ import { NativeSelect } from "@/components/native-select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { DateInput } from "@/components/date-input";
 
 type Values = {
   name?: string;
@@ -72,7 +73,7 @@ export function PartFields({
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="part-needed">Needed by (optional)</Label>
-          <Input id="part-needed" name="needed_by" type="date" defaultValue={values.needed_by ?? ""} />
+          <DateInput id="part-needed" name="needed_by" defaultValue={values.needed_by ?? ""} />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="part-cost">Estimated cost € (optional)</Label>

@@ -5,7 +5,6 @@ import { ArrowLeft } from "lucide-react";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { NativeSelect } from "@/components/native-select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { requirePermission } from "@/lib/auth/session";
 import { todayIso } from "@/lib/dates";
@@ -14,6 +13,7 @@ import { check, currentAssignmentFilter } from "@/lib/org/queries";
 import { personName } from "@/lib/people";
 import { uuid } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/server";
+import { DateInput } from "@/components/date-input";
 import { quickAssign } from "../actions";
 
 export const metadata: Metadata = { title: "Assign Position" };
@@ -112,7 +112,7 @@ export default async function OrgAssignPage({ searchParams }: PageProps<"/org/as
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="started_on">Start date</Label>
-                <Input id="started_on" name="started_on" type="date" required defaultValue={todayIso()} />
+                <DateInput id="started_on" name="started_on" required defaultValue={todayIso()} />
               </div>
             </div>
             <SubmitButton size="lg" pendingText="Assigning…">
