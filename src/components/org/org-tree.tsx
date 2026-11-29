@@ -159,13 +159,14 @@ function PersonCard({
       className={cn(
         card,
         !holder && "border-dashed border-primary/60 bg-primary/5",
-        mine && "border-primary bg-primary/10 ring-2 ring-primary",
+        // Neutral, so it never clashes with the team colour on top.
+        mine && "shadow-md ring-1 ring-foreground/30",
         holder && "transition-colors hover:bg-muted has-[a[data-main]:focus-visible]:ring-3 has-[a[data-main]:focus-visible]:ring-ring/50",
       )}
       style={teamEdge(color)}
     >
       {mine ? (
-        <span className="absolute -top-2.5 rounded-full bg-primary px-2 text-xs leading-5 font-semibold text-primary-foreground">
+        <span className="absolute -top-2.5 rounded-full border bg-background px-2 text-xs leading-5 font-medium text-muted-foreground">
           You
         </span>
       ) : null}
