@@ -64,12 +64,12 @@ export default async function PartnersPage({ searchParams }: PageProps<"/partner
   const owners = [...new Map(pipeline.flatMap((c) => c.owners).map((o) => [o.id, o])).values()].sort((a, b) =>
     personName(a).localeCompare(personName(b)),
   );
-  const columns =
-    filter.status === "all"
-      ? PIPELINE
-      : filter.status === "active"
-        ? ACTIVE
-        : [filter.status];
+  // Former and declined companies only appear in the list view.
+  const columns = (filter.status === "all" ? PIPELINE : filter.status === "active" ? ACTIVE : [filter.status]).filter(
+    (s) => s !== "former" && s !== "declined",
+  );
+  const board = filter.view === "board" && columns.length > 0;
+  const visible = board ? shown.filter((c) => columns.includes(c.status)) : shown;
   const filtered = filter.status !== "active" || !!filter.owner || !!filter.q;
 
   return (
@@ -221,10 +221,13 @@ export default async function PartnersPage({ searchParams }: PageProps<"/partner
           </details>
 
           <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
-            {shown.length} {shown.length === 1 ? "company" : "companies"}
+            {visible.length} {visible.length === 1 ? "company" : "companies"}
           </p>
-          {filter.view === "board" ? (
-            <PipelineBoard companies={shown} columns={columns} today={today} />
+          {filter.view === "board" && !board ? (
+            <p className="text-sm text-muted-foreground">Former and declined companies are shown as a list.</p>
+          ) : null}
+          {board ? (
+            <PipelineBoard companies={visible} columns={columns} today={today} />
           ) : (
             <PipelineList companies={shown} tiers={tiers} today={today} />
           )}
