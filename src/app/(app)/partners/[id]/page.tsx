@@ -14,7 +14,6 @@ import {
 } from "@/components/partners/contract-bits";
 import { CompanyLogo, CompanyStatusPill, FollowUp, TierBadge } from "@/components/partners/partner-bits";
 import { PersonAvatar } from "@/components/person-avatar";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -185,9 +184,6 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
                 </a>
               ) : null}
             </div>
-            {tier ? (
-              <p className="text-xs text-muted-foreground">Partner in {seasonLabel(season)}</p>
-            ) : null}
             {company.about ? <p className="text-sm whitespace-pre-wrap break-words">{company.about}</p> : null}
           </div>
         </div>
@@ -219,24 +215,27 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
           <p className="text-sm text-muted-foreground">Nobody owns this partnership yet.</p>
         )}
         {access.manages ? (
-          <ActionForm action={addOwner.bind(null, id)} className="flex flex-wrap items-end gap-2" resetOnSuccess>
-            <div className="min-w-0 flex-1 space-y-1.5">
-              <Label htmlFor="owner-person">Add owner</Label>
-              <NativeSelect id="owner-person" name="person_id" required defaultValue="">
-                <option value="" disabled>
-                  Pick a member…
-                </option>
-                {people
-                  .filter((p) => !ownerIds.has(p.id))
-                  .map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {personName(p)}
-                    </option>
-                  ))}
-              </NativeSelect>
-            </div>
-            <SubmitButton variant="outline">Add</SubmitButton>
-          </ActionForm>
+          <details>
+            <summary className="cursor-pointer text-sm text-muted-foreground select-none">Add owner</summary>
+            <ActionForm action={addOwner.bind(null, id)} className="mt-2 flex flex-wrap items-end gap-2" resetOnSuccess>
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <Label htmlFor="owner-person">Member</Label>
+                <NativeSelect id="owner-person" name="person_id" required defaultValue="">
+                  <option value="" disabled>
+                    Pick a member…
+                  </option>
+                  {people
+                    .filter((p) => !ownerIds.has(p.id))
+                    .map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {personName(p)}
+                      </option>
+                    ))}
+                </NativeSelect>
+              </div>
+              <SubmitButton variant="outline">Add</SubmitButton>
+            </ActionForm>
+          </details>
         ) : null}
       </section>
 
@@ -460,11 +459,9 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
               Log <span className="text-sm font-normal text-muted-foreground tabular-nums">({priv.interactions.length})</span>
             </h2>
             {canEdit ? (
-              <Card>
-                <CardHeader>
-                  <CardTitle>Log Contact</CardTitle>
-                </CardHeader>
-                <CardContent>
+              <details className="rounded-lg border">
+                <summary className="cursor-pointer px-3 py-2 text-sm font-medium select-none">Log contact</summary>
+                <div className="border-t p-3">
                   <ActionForm action={logInteraction.bind(null, id)} className="grid gap-3 sm:grid-cols-2" resetOnSuccess>
                     <div className="space-y-1.5">
                       <Label htmlFor="log-date">Date</Label>
@@ -492,8 +489,8 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
                       <SubmitButton pendingText="Logging…">Log</SubmitButton>
                     </div>
                   </ActionForm>
-                </CardContent>
-              </Card>
+                </div>
+              </details>
             ) : null}
             {priv.interactions.length ? (
               <ol className="space-y-3">
