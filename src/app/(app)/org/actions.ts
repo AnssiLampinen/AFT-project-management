@@ -238,10 +238,15 @@ const quickAssignSchema = z.object({
   started_on: z.iso.date(),
 });
 
-/** Assign a member to a position from the org chart, then return to the same view. */
+/** Where the admin org chart's assign page may return to: the chart or tree view. */
+function safeOrgBack(back: string): string {
+  return /^\/admin\/org(\?[A-Za-z0-9=,&-]*)?$/.test(back) ? back : "/admin/org";
+}
+
+/** Assign a member to a position from the org chart or tree, then return to the same view. */
 export async function quickAssign(
   positionId: string,
-  open: string,
+  back: string,
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
@@ -256,14 +261,13 @@ export async function quickAssign(
   if (error) return fail(dbMessage(error));
   schedulePush();
   revalidatePath("/", "layout");
-  const chain = parseOpenParam(open).join(",");
+  const target = safeOrgBack(back);
   const next = await onboardingRedirect(
     supabase,
     parsed.data.person_id,
     parsed.data.kind,
     can(member, "manage_onboarding"),
-    chain ? `/admin/org?open=${chain}` : "/admin/org",
+    target,
   );
-  if (next) redirect(next);
-  backTo(open);
+  redirect(next ?? target);
 }

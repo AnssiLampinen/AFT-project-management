@@ -1,26 +1,35 @@
 import Link from "next/link";
-import { UserRound, Users } from "lucide-react";
+import { Plus, UserRound, Users } from "lucide-react";
 import { PersonAvatar } from "@/components/person-avatar";
 import type { TreeNode } from "@/lib/org/tree-view";
 import type { Holder } from "@/lib/org/tree";
 import { personName } from "@/lib/people";
 import { cn } from "@/lib/utils";
 
-/** The org chart with every team open: each lead above its team, teams side by side. */
-export function OrgTree({ nodes, me }: { nodes: TreeNode[]; me: string }) {
+type AssignHref = ((positionId: string) => string) | null;
+
+/**
+ * The org chart with every team open: each lead above its team, teams side by side.
+ * With `assignBase` (org managers in Admin), vacant cards and each team's default position
+ * get a + that opens the assign page.
+ */
+export function OrgTree({ nodes, me, assignBase = null }: { nodes: TreeNode[]; me: string; assignBase?: string | null }) {
+  const assignHref: AssignHref = assignBase ? (id) => `${assignBase}${assignBase.includes("?") ? "&" : "?"}position=${id}` : null;
   return (
     <div className="p-6">
       <ul className="org-level org-root">
         {nodes.map((n) => (
-          <Branch key={n.key} node={n} me={me} />
+          <Branch key={n.key} node={n} me={me} assignHref={assignHref} />
         ))}
       </ul>
     </div>
   );
 }
 
-function Branch({ node, me }: { node: TreeNode; me: string }) {
+function Branch({ node, me, assignHref }: { node: TreeNode; me: string; assignHref: AssignHref }) {
   const color = node.unit.unit.color;
+  const p = node.position;
+  const href = p && assignHref ? assignHref(p.position.id) : null;
   return (
     <li className="org-node">
       {node.position ? (
@@ -34,8 +43,11 @@ function Branch({ node, me }: { node: TreeNode; me: string }) {
               open={node.position!.isOpen}
               me={me}
               color={color}
+              assignHref={h ? null : href}
             />
           ))}
+          {/* The default "Member" position takes any number of people. */}
+          {href && p!.position.is_default && p!.holders.length ? <AddCard href={href} title={p!.position.title} /> : null}
         </div>
       ) : (
         <TeamCard name={node.unit.unit.name} color={color} />
@@ -43,7 +55,7 @@ function Branch({ node, me }: { node: TreeNode; me: string }) {
       {node.children.length ? (
         <ul className="org-level">
           {node.children.map((c) => (
-            <Branch key={c.key} node={c} me={me} />
+            <Branch key={c.key} node={c} me={me} assignHref={assignHref} />
           ))}
         </ul>
       ) : null}
@@ -59,12 +71,15 @@ function PersonCard({
   open,
   me,
   color,
+  assignHref,
 }: {
   holder: Holder | null;
   title: string;
   open: boolean;
   me: string;
   color: string | null;
+  /** On a vacant card for org managers: the avatar becomes a + that assigns someone. */
+  assignHref: string | null;
 }) {
   const mine = holder?.person.id === me;
   const name = holder ? personName(holder.person) : open ? "Open position" : "Nobody yet";
@@ -86,6 +101,16 @@ function PersonCard({
       ) : null}
       {holder ? (
         <PersonAvatar person={holder.person} size="lg" className="size-14" />
+      ) : assignHref ? (
+        <Link
+          href={assignHref}
+          draggable={false}
+          aria-label={`Assign someone as ${title}`}
+          title="Assign someone"
+          className="flex size-14 items-center justify-center rounded-full border-2 border-dashed border-primary/60 bg-background text-primary transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        >
+          <Plus aria-hidden="true" className="size-6" />
+        </Link>
       ) : (
         <span
           aria-hidden="true"
@@ -125,5 +150,19 @@ function TeamCard({ name, color }: { name: string; color: string | null }) {
       <span className="line-clamp-2 text-sm leading-5 font-semibold break-words">{name}</span>
       <span className="text-xs text-muted-foreground">Team</span>
     </div>
+  );
+}
+
+function AddCard({ href, title }: { href: string; title: string }) {
+  return (
+    <Link
+      href={href}
+      draggable={false}
+      aria-label={`Add someone as ${title}`}
+      title={`Add someone as ${title}`}
+      className="flex w-14 items-center justify-center self-stretch rounded-xl border border-dashed border-muted-foreground/50 text-muted-foreground transition-colors hover:border-primary hover:bg-primary/5 hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+    >
+      <Plus aria-hidden="true" className="size-5" />
+    </Link>
   );
 }

@@ -18,7 +18,7 @@ import { quickAssign } from "@/app/(app)/org/actions";
 
 export const metadata: Metadata = { title: "Assign Position" };
 
-/** Opened from the + avatar on a vacant card in the org chart. */
+/** Opened from the + avatar on a vacant card in the org chart or tree (?view=tree returns to the tree). */
 export default async function OrgAssignPage({ searchParams }: PageProps<"/admin/org/assign">) {
   await requirePermission("manage_org");
   const params = await searchParams;
@@ -26,7 +26,7 @@ export default async function OrgAssignPage({ searchParams }: PageProps<"/admin/
     typeof params.position === "string" && uuid.safeParse(params.position).success ? params.position : null;
   if (!positionId) notFound();
   const open = parseOpenParam(params.open).join(",");
-  const back = open ? `/admin/org?open=${open}` : "/admin/org";
+  const back = params.view === "tree" ? "/admin/org?view=tree" : open ? `/admin/org?open=${open}` : "/admin/org";
 
   const supabase = await createClient();
   const [position, people, primaries] = await Promise.all([
@@ -75,7 +75,7 @@ export default async function OrgAssignPage({ searchParams }: PageProps<"/admin/
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <ActionForm action={quickAssign.bind(null, position.id, open)} className="space-y-4">
+          <ActionForm action={quickAssign.bind(null, position.id, back)} className="space-y-4">
             <div className="space-y-1.5">
               <Label htmlFor="person_id">Person</Label>
               <NativeSelect id="person_id" name="person_id" required defaultValue="">
