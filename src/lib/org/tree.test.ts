@@ -8,7 +8,7 @@ const unit = (id: string, parent: string | null, sort = 0, name = id): Unit => (
 });
 const position = (id: string, unitId: string, sort = 0): Position => ({
   id, unit_id: unitId, title: id, description: null, is_lead: false, sort_order: sort,
-  max_holders: null, leads_unit_id: null, created_at: ts, updated_at: ts,
+  max_holders: null, leads_unit_id: null, is_default: false, created_at: ts, updated_at: ts,
 });
 const holder = (positionId: string, name: string, kind: Holder["kind"] = "primary"): Holder => ({
   assignmentId: `${positionId}-${name}`, positionId, kind, startedOn: "2026-01-01",
@@ -32,6 +32,14 @@ describe("buildOrgTree", () => {
     expect(elec!.positions[0]!.isOpen).toBe(true);
     expect(elec!.openCount).toBe(2); // lead + cell-eng in battery
     expect(board!.openCount).toBe(0);
+  });
+
+  it("never marks a default position as open", () => {
+    const withDefault = [...positions, { ...positions[0]!, id: "elec-member", is_default: true }];
+    const tree = buildOrgTree(units, withDefault, [holder("chair", "Alex")]);
+    const member = tree[1]!.positions.find((p) => p.position.id === "elec-member");
+    expect(member!.isOpen).toBe(false);
+    expect(tree[1]!.openCount).toBe(2);
   });
 
   it("lists primary holders before secondary", () => {

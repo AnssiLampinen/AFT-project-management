@@ -50,7 +50,8 @@ export function buildOrgTree(units: Unit[], positions: Position[], holders: Hold
         Number(a.kind === "secondary") - Number(b.kind === "secondary") ||
         a.person.full_name.localeCompare(b.person.full_name),
     );
-    list.push({ position, holders: posHolders, isOpen: posHolders.length === 0 });
+    // A team's default "Member" position is never listed as open: it has no holder limit.
+    list.push({ position, holders: posHolders, isOpen: posHolders.length === 0 && !position.is_default });
     positionsByUnit.set(position.unit_id, list);
   }
 

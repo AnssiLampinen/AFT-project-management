@@ -107,6 +107,7 @@ All tables have `id uuid pk default gen_random_uuid()`, `created_at`, `updated_a
 **positions** — a role inside a unit; may be empty
 - `unit_id`, `title` (e.g. "Electrical Manager", "Battery Engineer"), `description`, `is_lead` (bool), `sort_order`
 - `max_holders` (int, null = unlimited; e.g. 1 for leads)
+- `is_default` (bool): every team and subteam gets one default position, "Member", created with the unit. It has no holder limit, can be renamed but not deleted, moved or made a lead, and is never listed as open. It is removed with its unit if nobody ever held it.
 
 **assignments** — a person holding a position
 - `person_id`, `position_id`
