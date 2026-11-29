@@ -38,6 +38,7 @@ import {
   addSupplier,
   removeSupplier,
   setCurrentSupplier,
+  updateSupplier,
   setPartStatus,
   unlinkTaskPart,
   updatePart,
@@ -304,7 +305,7 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
                   const current = s.company.id === part.company?.id;
                   return (
                     <li key={s.id} className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2", current && "bg-primary/5")}>
-                      <div className="min-w-0 flex-1 space-y-0.5">
+                      <div className="min-w-0 flex-1 basis-48 space-y-0.5">
                         <p className="flex flex-wrap items-center gap-2 text-sm">
                           <Link href={`/partners/${s.company.id}`} className="font-medium break-words hover:underline">
                             {s.company.name}
@@ -338,6 +339,38 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
                             <X aria-hidden="true" />
                           </SubmitButton>
                         </ActionForm>
+                      ) : null}
+                      {editable ? (
+                        <details className="w-full">
+                          <summary className="cursor-pointer text-xs text-muted-foreground select-none">Edit</summary>
+                          <ActionForm action={updateSupplier.bind(null, part.id, s.id)} className="mt-2 grid gap-3 sm:grid-cols-[10rem_1fr_auto] sm:items-end">
+                            <div className="space-y-1.5">
+                              <Label htmlFor={`sup-quote-${s.id}`}>Quoted unit price €</Label>
+                              <Input
+                                id={`sup-quote-${s.id}`}
+                                name="quoted_unit_price_eur"
+                                inputMode="decimal"
+                                defaultValue={s.quoted_unit_price_eur ?? ""}
+                                placeholder="0.00"
+                                autoComplete="off"
+                              />
+                            </div>
+                            <div className="space-y-1.5">
+                              <Label htmlFor={`sup-note-${s.id}`}>Note</Label>
+                              <Input
+                                id={`sup-note-${s.id}`}
+                                name="note"
+                                maxLength={1000}
+                                defaultValue={s.note ?? ""}
+                                placeholder="Lead time, contact…"
+                                autoComplete="off"
+                              />
+                            </div>
+                            <SubmitButton variant="outline" size="sm">
+                              Save
+                            </SubmitButton>
+                          </ActionForm>
+                        </details>
                       ) : null}
                     </li>
                   );

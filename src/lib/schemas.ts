@@ -205,6 +205,12 @@ export const partSourcingSchema = z.object({
 
 export const partStatusSchema = z.enum(E.part_status);
 
+/** Editable details of a candidate supplier. */
+export const partSupplierDetailsSchema = z.object({
+  quoted_unit_price_eur: optionalEur,
+  note: optionalText(1000),
+});
+
 /** A candidate supplier: an existing company or a new one by name, with an optional quote. */
 export const partSupplierSchema = z
   .object({

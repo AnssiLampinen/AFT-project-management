@@ -9,6 +9,7 @@ import {
   newPartRequestSchema,
   partRequestSchema,
   partSourcingSchema,
+  partSupplierDetailsSchema,
   partSupplierSchema,
   optionalDate,
   partStatusSchema,
@@ -134,6 +135,29 @@ export async function addSupplier(partId: string, _prev: ActionState, formData: 
   if (error) return fail(error.code === "23505" ? "That company is already on the list." : dbMessage(error));
   refresh(partId);
   return ok("Supplier added.");
+}
+
+export async function updateSupplier(
+  partId: string,
+  supplierId: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  await getMember();
+  const parsed = partSupplierDetailsSchema.safeParse(formObject(formData));
+  if (!uuid.safeParse(partId).success || !uuid.safeParse(supplierId).success) return badId;
+  if (!parsed.success) return fail(zodMessage(parsed.error));
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("part_suppliers")
+    .update(parsed.data)
+    .eq("id", supplierId)
+    .eq("part_request_id", partId)
+    .select("id");
+  if (error) return fail(dbMessage(error));
+  if (!data.length) return denied;
+  refresh(partId);
+  return ok("Supplier saved.");
 }
 
 export async function removeSupplier(partId: string, supplierId: string): Promise<ActionState> {
