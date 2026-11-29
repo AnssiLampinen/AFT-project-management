@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CalendarClock } from "lucide-react";
+import { BoardFrame } from "@/components/board-frame";
 import { PersonAvatar } from "@/components/person-avatar";
 import { formatDate } from "@/lib/dates";
 import {
@@ -142,7 +143,7 @@ export function PipelineList({
   );
 }
 
-/** Status columns; scrolls sideways on phones. Status is changed on the company page. */
+/** Status columns (stacked on phones, side by side on wide screens). Status is changed on the company page. */
 export function PipelineBoard({
   companies,
   columns,
@@ -153,14 +154,13 @@ export function PipelineBoard({
   today: string;
 }) {
   return (
-    <div className="-mx-4 overflow-x-auto px-4 pb-2 [scroll-snap-type:x_mandatory] sm:mx-0 sm:px-0">
-      <ol className="flex gap-3">
+    <BoardFrame columns={columns.length}>
         {columns.map((status) => {
           const items = companies.filter((c) => c.status === status);
           return (
-            <li
+            <section
               key={status}
-              className="w-64 shrink-0 space-y-2 rounded-lg bg-muted/50 p-2 [scroll-snap-align:start]"
+              className="min-w-0 space-y-2 rounded-lg bg-muted/50 p-2"
               aria-labelledby={`col-${status}`}
             >
               <h3 id={`col-${status}`} className="flex items-center justify-between px-1 text-sm font-medium">
@@ -183,10 +183,12 @@ export function PipelineBoard({
                   </li>
                 ))}
               </ul>
-            </li>
+              {items.length ? null : (
+                <p className="rounded-md border border-dashed px-3 py-4 text-center text-xs text-muted-foreground">None</p>
+              )}
+            </section>
           );
         })}
-      </ol>
-    </div>
+    </BoardFrame>
   );
 }

@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { CornerDownRight, GripVertical, ListChecks } from "lucide-react";
 import { moveTask } from "@/app/(app)/tasks/actions";
+import { BoardFrame } from "@/components/board-frame";
 import { PersonAvatar } from "@/components/person-avatar";
 import { personName } from "@/lib/people";
 import { STATUS_LABEL, type TaskPriority, type TaskStatus } from "@/lib/tasks/meta";
@@ -85,7 +86,7 @@ export function KanbanBoard({
       >
         {announce?.text}
       </p>
-      <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-4 pb-3 lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0">
+      <BoardFrame columns={columns.length}>
         {columns.map((status) => {
           const cards = optimistic.filter((t) => t.status === status);
           return (
@@ -106,7 +107,7 @@ export function KanbanBoard({
                 drop(status);
               }}
               className={cn(
-                "flex w-[80vw] max-w-72 shrink-0 snap-start flex-col gap-2 rounded-xl bg-muted/50 p-2 transition-colors lg:w-auto lg:max-w-none",
+                "flex min-w-0 flex-col gap-2 rounded-xl bg-muted/50 p-2 transition-colors",
                 over === status && "bg-primary/10 ring-2 ring-primary/40",
               )}
             >
@@ -143,7 +144,7 @@ export function KanbanBoard({
             </section>
           );
         })}
-      </div>
+      </BoardFrame>
     </div>
   );
 }
