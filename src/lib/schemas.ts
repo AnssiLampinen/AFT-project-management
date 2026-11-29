@@ -191,7 +191,6 @@ export const newPartRequestSchema = partRequestSchema.and(z.object({ task_id: op
 
 /** Sourcing fields: only the handler or a parts manager (enforced by a trigger). */
 export const partSourcingSchema = z.object({
-  status: z.enum(E.part_status),
   sourcing_method: z.enum(E.sourcing_method),
   handler_id: optionalId,
   quantity: quantitySchema,

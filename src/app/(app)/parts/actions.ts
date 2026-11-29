@@ -74,7 +74,7 @@ export async function updatePart(partId: string, _prev: ActionState, formData: F
   return ok("Part request saved.");
 }
 
-/** Handler / parts manager: status, method, handler, quantity, prices, arrival (supplier: see below). */
+/** Handler / parts manager: method, handler, quantity, prices, arrival (status and supplier: see below). */
 export async function updateSourcing(partId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
   await getMember();
   const parsed = partSourcingSchema.safeParse(formObject(formData));

@@ -127,6 +127,23 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
               {part.unit.name}
             </Link>
           ) : null}
+          {sourcing ? (
+            <div className="ml-auto">
+              {part.status === "cancelled" ? (
+                <ActionForm action={setPartStatus.bind(null, part.id, "requested")}>
+                  <SubmitButton variant="outline" size="sm" pendingText="…">
+                    Reopen Request
+                  </SubmitButton>
+                </ActionForm>
+              ) : (
+                <ActionForm action={setPartStatus.bind(null, part.id, "cancelled")} confirm="Cancel this part request?">
+                  <SubmitButton variant="ghost" size="sm" pendingText="…">
+                    Cancel Request
+                  </SubmitButton>
+                </ActionForm>
+              )}
+            </div>
+          ) : null}
         </div>
       </div>
 
@@ -172,25 +189,25 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
 
       <div className="grid gap-8 lg:grid-cols-[1fr_18rem]">
         <div className="min-w-0 space-y-8">
+          <section aria-labelledby="spec-h" className="space-y-2">
+            <h2 id="spec-h" className="text-lg font-semibold">
+              Spec
+            </h2>
+            {part.description ? (
+              <p className="whitespace-pre-wrap break-words">{part.description}</p>
+            ) : (
+              <p className="text-sm text-muted-foreground">No spec yet.</p>
+            )}
+          </section>
+
           {sourcing ? (
-            <section aria-labelledby="sourcing-h" className="space-y-4 rounded-lg border p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 id="sourcing-h" className="text-lg font-semibold">
-                  Sourcing
-                </h2>
-              </div>
-              <ActionForm action={updateSourcing.bind(null, part.id)} className="space-y-4">
+            <details
+              className="group rounded-lg border"
+              open={part.status === "requested" || part.status === "sourcing" ? true : undefined}
+            >
+              <summary className="cursor-pointer px-4 py-3 text-lg font-semibold select-none">Sourcing</summary>
+              <ActionForm action={updateSourcing.bind(null, part.id)} className="space-y-4 border-t p-4">
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="src-status">Status</Label>
-                    <NativeSelect id="src-status" name="status" defaultValue={part.status}>
-                      {Constants.public.Enums.part_status.map((s) => (
-                        <option key={s} value={s}>
-                          {PART_STATUS_LABEL[s]}
-                        </option>
-                      ))}
-                    </NativeSelect>
-                  </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="src-method">How we get it</Label>
                     <NativeSelect id="src-method" name="sourcing_method" defaultValue={part.sourcing_method}>
@@ -273,7 +290,7 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
                   Save Sourcing
                 </SubmitButton>
               </ActionForm>
-            </section>
+            </details>
           ) : null}
 
           <section aria-labelledby="suppliers-h" className="space-y-3">
@@ -443,17 +460,6 @@ export default async function PartPage({ params }: PageProps<"/parts/[id]">) {
               )}
             </section>
           ) : null}
-
-          <section aria-labelledby="spec-h" className="space-y-2">
-            <h2 id="spec-h" className="text-lg font-semibold">
-              Spec
-            </h2>
-            {part.description ? (
-              <p className="whitespace-pre-wrap break-words">{part.description}</p>
-            ) : (
-              <p className="text-sm text-muted-foreground">No spec yet.</p>
-            )}
-          </section>
 
           <section aria-labelledby="tasks-h" className="space-y-3">
             <h2 id="tasks-h" className="text-lg font-semibold">
