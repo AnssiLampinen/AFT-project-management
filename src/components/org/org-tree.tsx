@@ -45,23 +45,33 @@ function positionMenu(node: TreeNode, p: PositionNode, holder: Holder | null): C
     });
   }
   if (!holder || room) items.push({ kind: "link", label: holder ? "Assign Another Person" : "Assign Someone", href: assignHref(p.position.id) });
-  items.push({ kind: "separator" }, { kind: "link", label: `New Position in ${unitLabel(node.unit)}`, href: addHref(node.unit) });
-  if (node.leads) items.push({ kind: "link", label: `Add to ${node.leads.unit.name}`, href: addHref(node.leads) });
+  items.push(
+    { kind: "separator" },
+    { kind: "link", label: `New Position in ${unitLabel(node.unit)}`, href: addHref(node.unit) },
+    memberAdd(node.unit),
+  );
+  if (node.leads) items.push({ kind: "link", label: `Add to ${node.leads.unit.name}`, href: addHref(node.leads) }, memberAdd(node.leads));
   else if (p.position.is_lead) items.push({ kind: "link", label: "Create Team", href: `/admin/org/add?view=tree&lead=${p.position.id}` });
   const deletes: CardMenuItem[] = [];
-  if (!p.position.is_default) {
-    deletes.push({
-      kind: "action",
-      label: "Delete Position",
-      action: "deletePosition",
-      id: p.position.id,
-      confirm: `Delete the position “${title}”? This can't be undone.`,
-      destructive: true,
-    });
-  }
+  deletes.push({
+    kind: "action",
+    label: "Delete Position",
+    action: "deletePosition",
+    id: p.position.id,
+    confirm: `Delete the position “${title}”? This can't be undone.`,
+    destructive: true,
+  });
   if (node.leads) deletes.push(teamDelete(node.leads));
   return deletes.length ? [...items, { kind: "separator" }, ...deletes] : items;
 }
+
+/** Quick "<Team> Member" position at the end of the team, for people without a specific role. */
+const memberAdd = (unit: UnitNode): CardMenuItem => ({
+  kind: "action",
+  label: `Add “${unitLabel(unit)} Member” Position`,
+  action: "addMemberPosition",
+  id: unit.unit.id,
+});
 
 const teamDelete = (unit: UnitNode): CardMenuItem => ({
   kind: "action",
@@ -92,16 +102,21 @@ function Branch({ node, me, manage }: { node: TreeNode; me: string; manage: bool
               menu={manage ? positionMenu(node, p, h) : null}
             />
           ))}
-          {/* The default "Member" position takes any number of people. */}
-          {manage && p.position.is_default && p.holders.length ? (
-            <AddCard href={assignHref(p.position.id)} title={p.position.title} />
-          ) : null}
         </div>
       ) : (
         <TeamCard
           name={node.unit.unit.name}
           color={color}
-          menu={manage ? [{ kind: "link", label: `Add to ${node.unit.unit.name}`, href: addHref(node.unit) }, { kind: "separator" }, teamDelete(node.unit)] : null}
+          menu={
+            manage
+              ? [
+                  { kind: "link", label: `Add to ${node.unit.unit.name}`, href: addHref(node.unit) },
+                  memberAdd(node.unit),
+                  { kind: "separator" },
+                  teamDelete(node.unit),
+                ]
+              : null
+          }
         />
       )}
       {node.children.length ? (
@@ -207,19 +222,5 @@ function TeamCard({ name, color, menu }: { name: string; color: string | null; m
       <span className="line-clamp-2 text-sm leading-5 font-semibold break-words">{name}</span>
       <span className="text-xs text-muted-foreground">Team</span>
     </div>
-  );
-}
-
-function AddCard({ href, title }: { href: string; title: string }) {
-  return (
-    <Link
-      href={href}
-      draggable={false}
-      aria-label={`Add someone as ${title}`}
-      title={`Add someone as ${title}`}
-      className="flex w-14 items-center justify-center self-stretch rounded-xl border border-dashed border-muted-foreground/50 text-muted-foreground transition-colors hover:border-primary hover:bg-primary/5 hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-    >
-      <Plus aria-hidden="true" className="size-5" />
-    </Link>
   );
 }

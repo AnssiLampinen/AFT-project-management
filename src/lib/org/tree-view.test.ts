@@ -9,7 +9,7 @@ const unit = (id: string, kind: Unit["kind"], parent: string | null = null, sort
 });
 const pos = (id: string, unitId: string, leads: string | null = null, sort = 0, isLead = Boolean(leads)): Position => ({
   id, unit_id: unitId, title: id, description: null, is_lead: isLead, sort_order: sort,
-  max_holders: null, leads_unit_id: leads, is_default: false, created_at: ts, updated_at: ts,
+  max_holders: null, leads_unit_id: leads, created_at: ts, updated_at: ts,
 });
 
 const tree = buildOrgTree(

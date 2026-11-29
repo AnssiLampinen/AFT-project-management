@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { dbMessage, fail, formObject, zodMessage, type ActionState } from "@/lib/actions";
+import { dbMessage, fail, formObject, ok, zodMessage, type ActionState } from "@/lib/actions";
 import { can, getMember } from "@/lib/auth/session";
 import { onboardingRedirect } from "@/lib/onboarding/redirect";
 import { parseOpenParam } from "@/lib/org/chart";
@@ -80,6 +80,35 @@ export async function quickAddPosition(
   if (error) return fail(dbMessage(error));
   revalidatePath("/", "layout");
   backTo(open);
+}
+
+/**
+ * Quick-add a "<Team> Member" position (no holder limit) at the end of the team, for people
+ * without a specific role. Refused if the team already has one.
+ */
+export async function addMemberPosition(unitId: string): Promise<ActionState> {
+  const member = await getMember();
+  if (!can(member, "manage_org")) return denied;
+  if (!uuid.safeParse(unitId).success) return fail("Invalid team.");
+
+  const supabase = await createClient();
+  const { data: unit, error: unitError } = await supabase.from("units").select("name").eq("id", unitId).maybeSingle();
+  if (unitError) return fail(dbMessage(unitError));
+  if (!unit) return fail("Team not found.");
+  const title = `${unit.name} Member`;
+  const { count } = await supabase
+    .from("positions")
+    .select("id", { count: "exact", head: true })
+    .eq("unit_id", unitId)
+    .eq("title", title);
+  if (count) return fail(`${unit.name} already has a “${title}” position.`);
+
+  const { error } = await supabase
+    .from("positions")
+    .insert({ unit_id: unitId, title, sort_order: await nextSortOrder(supabase, unitId) });
+  if (error) return fail(dbMessage(error));
+  revalidatePath("/", "layout");
+  return ok(`Added “${title}”.`);
 }
 
 type Client = Awaited<ReturnType<typeof createClient>>;

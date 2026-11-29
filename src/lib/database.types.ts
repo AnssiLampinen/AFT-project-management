@@ -1270,7 +1270,6 @@ export type Database = {
           created_at: string
           description: string | null
           id: string
-          is_default: boolean
           is_lead: boolean
           leads_unit_id: string | null
           max_holders: number | null
@@ -1283,7 +1282,6 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: string
-          is_default?: boolean
           is_lead?: boolean
           leads_unit_id?: string | null
           max_holders?: number | null
@@ -1296,7 +1294,6 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: string
-          is_default?: boolean
           is_lead?: boolean
           leads_unit_id?: string | null
           max_holders?: number | null

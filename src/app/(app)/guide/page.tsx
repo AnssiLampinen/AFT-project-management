@@ -128,8 +128,8 @@ export default function GuidePage() {
               highlighted; drag to move and scroll or pinch to zoom.
             </li>
             <li>
-              Every team has a default &ldquo;Member&rdquo; position for people without a specific role. Board members
-              assign positions.
+              Board members assign positions. People without a specific role hold their team&apos;s &ldquo;Member&rdquo;
+              position.
             </li>
             <li>
               <Link href="/org/open">Open Positions</Link> lists roles nobody holds yet. Interested? Talk to the unit lead.

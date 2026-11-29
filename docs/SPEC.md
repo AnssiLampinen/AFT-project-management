@@ -107,7 +107,7 @@ All tables have `id uuid pk default gen_random_uuid()`, `created_at`, `updated_a
 **positions** — a role inside a unit; may be empty
 - `unit_id`, `title` (e.g. "Electrical Manager", "Battery Engineer"), `description`, `is_lead` (bool), `sort_order`
 - `max_holders` (int, null = unlimited; e.g. 1 for leads)
-- `is_default` (bool): every team and subteam gets one default position, "Member", created with the unit. It has no holder limit, can be renamed but not deleted, moved or made a lead, and is never listed as open. It is removed with its unit if nobody ever held it.
+- No automatic default position. For people without a specific role, org managers add a "<Team> Member" position (no holder limit, appended at the end of the team) with one click: "Add “<Team> Member”" on Admin > Units & Positions or in the org tree's card menu.
 
 **assignments** — a person holding a position
 - `person_id`, `position_id`
@@ -311,7 +311,7 @@ Partnerships work: finding partners, keeping in touch, contracts per season, and
 - `/parts`, `/parts/[id]`
 - `/inventory`, `/inventory/[id]`
 - `/onboarding` — my checklists
-- `/admin` — everything that edits the portal's own setup: members, permissions, positions held and onboarding checklists per person (`/admin/people`), units and positions (`/admin/units`), the org chart with add/assign controls, and its Tree view (`/admin/org`, `?view=tree`): vacant cards and each team's default position have a + to assign people, and every card has a ⋯ menu (shown on hover or focus, always on touch) to assign, end a role (kept as experience), add a position or subteam, delete a position or delete a team with its positions. Positions or teams with assignment history can't be deleted, onboarding templates and who is still onboarding (`/admin/onboarding`). Day-to-day work (tasks, parts, partners) stays in its own section. Tabs show by permission (`adminTabsFor`).
+- `/admin` — everything that edits the portal's own setup: members, permissions, positions held and onboarding checklists per person (`/admin/people`), units and positions (`/admin/units`), the org chart with add/assign controls, and its Tree view (`/admin/org`, `?view=tree`): vacant cards have a + to assign people, and every card has a ⋯ menu (shown on hover or focus, always on touch) to assign, end a role (kept as experience), add a position, subteam or "<Team> Member" position, delete a position or delete a team with its positions (positions or teams with assignment history can't be deleted); onboarding templates and who is still onboarding (`/admin/onboarding`). Day-to-day work (tasks, parts, partners) stays in its own section. Tabs show by permission (`adminTabsFor`).
 - `/privacy`
 
 Responsive: everything must work on a phone (members will mostly check tasks on mobile).

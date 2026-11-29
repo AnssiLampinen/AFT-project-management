@@ -225,7 +225,7 @@ export async function deleteTeam(id: string): Promise<ActionState> {
   const supabase = await createClient();
   const [{ count: subUnits }, { data: positions, error: posError }] = await Promise.all([
     supabase.from("units").select("id", { count: "exact", head: true }).eq("parent_id", id),
-    supabase.from("positions").select("id, is_default").eq("unit_id", id),
+    supabase.from("positions").select("id").eq("unit_id", id),
   ]);
   if (posError) return fail(dbMessage(posError));
   if (subUnits) return fail("Delete its subteams first.");
@@ -237,10 +237,8 @@ export async function deleteTeam(id: string): Promise<ActionState> {
       .in("position_id", ids);
     if (history) return fail("Someone holds or has held a position in this team. Past roles are kept as experience, so it can't be deleted.");
   }
-  // The default "Member" position goes with the unit (database trigger); delete the others first.
-  const others = (positions ?? []).filter((p) => !p.is_default).map((p) => p.id);
-  if (others.length) {
-    const { error } = await supabase.from("positions").delete().in("id", others);
+  if (ids.length) {
+    const { error } = await supabase.from("positions").delete().in("id", ids);
     if (error) return fail(dbMessage(error));
   }
   const { error } = await supabase.from("units").delete().eq("id", id);

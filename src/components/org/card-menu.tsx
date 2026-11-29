@@ -5,6 +5,7 @@ import Link from "next/link";
 import { DropdownMenu } from "radix-ui";
 import { Ellipsis } from "lucide-react";
 import { deletePosition, deleteTeam, endAssignment } from "@/app/(app)/admin/actions";
+import { addMemberPosition } from "@/app/(app)/org/actions";
 import type { ActionState } from "@/lib/actions";
 import { cn } from "@/lib/utils";
 
@@ -13,9 +14,10 @@ export type CardMenuItem =
   | {
       kind: "action";
       label: string;
-      action: "endAssignment" | "deletePosition" | "deleteTeam";
+      action: "endAssignment" | "deletePosition" | "deleteTeam" | "addMemberPosition";
       id: string;
-      confirm: string;
+      /** Ask first (destructive actions). */
+      confirm?: string;
       destructive?: boolean;
     }
   | { kind: "separator" };
@@ -25,6 +27,7 @@ const run: Record<Extract<CardMenuItem, { kind: "action" }>["action"], (id: stri
   endAssignment: (id) => endAssignment(id, idle, new FormData()),
   deletePosition,
   deleteTeam,
+  addMemberPosition,
 };
 
 const itemClass =
@@ -36,7 +39,7 @@ export function CardMenu({ label, items }: { label: string; items: CardMenuItem[
   const [error, setError] = React.useState<string | null>(null);
 
   const onAction = (item: Extract<CardMenuItem, { kind: "action" }>) => {
-    if (!window.confirm(item.confirm)) return;
+    if (item.confirm && !window.confirm(item.confirm)) return;
     setError(null);
     start(async () => {
       const result = await run[item.action](item.id);

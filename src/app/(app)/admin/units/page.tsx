@@ -15,6 +15,7 @@ import { flattenUnits, type Position, type Unit } from "@/lib/org/tree";
 import { descendantUnitIds } from "@/lib/people-filter";
 import { personName } from "@/lib/people";
 import { createClient } from "@/lib/supabase/server";
+import { addMemberPosition } from "@/app/(app)/org/actions";
 import {
   addPartnerOwner,
   createPosition,
@@ -115,7 +116,14 @@ export default async function AdminUnitsPage() {
                   </details>
 
                   <section className="space-y-2">
-                    <h3 className="text-sm font-medium">Positions</h3>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-sm font-medium">Positions</h3>
+                      <ActionForm action={addMemberPosition.bind(null, unit.id)}>
+                        <SubmitButton variant="outline" size="sm" pendingText="Adding…">
+                          Add “{unit.name} Member”
+                        </SubmitButton>
+                      </ActionForm>
+                    </div>
                     {unitPositions.length ? (
                       <ul className="space-y-2">
                         {unitPositions.map((p) => (
@@ -123,7 +131,6 @@ export default async function AdminUnitsPage() {
                             <details>
                               <summary className="cursor-pointer text-sm">
                                 <span className="font-medium">{p.title}</span>
-                                {p.is_default ? <span className="text-muted-foreground"> · default</span> : null}
                                 {p.is_lead ? <span className="text-muted-foreground"> · lead</span> : null}
                                 {p.leads_unit_id ? (
                                   <span className="text-muted-foreground">
@@ -141,22 +148,15 @@ export default async function AdminUnitsPage() {
                                 <PositionFields idPrefix={p.id} position={p} unitOptions={unitOptions} />
                                 <SubmitButton>Save Position</SubmitButton>
                               </ActionForm>
-                              {p.is_default ? (
-                                <p className="mt-3 text-xs text-muted-foreground">
-                                  The team&apos;s default position, for members without a specific role. It can be renamed but
-                                  not deleted.
-                                </p>
-                              ) : (
-                                <ActionForm
-                                  action={deletePosition.bind(null, p.id)}
-                                  confirm={`Delete position ${p.title}?`}
-                                  className="mt-3"
-                                >
-                                  <SubmitButton variant="destructive" pendingText="Deleting…">
-                                    Delete Position
-                                  </SubmitButton>
-                                </ActionForm>
-                              )}
+                              <ActionForm
+                                action={deletePosition.bind(null, p.id)}
+                                confirm={`Delete position ${p.title}?`}
+                                className="mt-3"
+                              >
+                                <SubmitButton variant="destructive" pendingText="Deleting…">
+                                  Delete Position
+                                </SubmitButton>
+                              </ActionForm>
                             </details>
                           </li>
                         ))}
@@ -317,16 +317,12 @@ function PositionFields({
   unitOptions: UnitOption[];
 }) {
   const id = (n: string) => `${idPrefix}-${n}`;
-  // A default position stays in its team and can't lead: only its name and details change.
-  const fixed = position?.is_default ?? false;
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      {fixed ? <input type="hidden" name="unit_id" value={position!.unit_id} /> : null}
       <div className="space-y-1.5">
         <Label htmlFor={id("title")}>Title</Label>
         <Input id={id("title")} name="title" defaultValue={position?.title} required maxLength={150} autoComplete="off" />
       </div>
-      {fixed ? null : (
       <div className="space-y-1.5">
         <Label htmlFor={id("unit")}>Unit</Label>
         <NativeSelect id={id("unit")} name="unit_id" defaultValue={position?.unit_id ?? defaultUnitId}>
@@ -337,8 +333,6 @@ function PositionFields({
           ))}
         </NativeSelect>
       </div>
-      )}
-      {fixed ? null : (
       <div className="space-y-1.5 sm:col-span-2">
         <Label htmlFor={id("leads")}>Leads team (opens below this position in the org chart)</Label>
         <NativeSelect id={id("leads")} name="leads_unit_id" defaultValue={position?.leads_unit_id ?? ""}>
@@ -352,7 +346,6 @@ function PositionFields({
             ))}
         </NativeSelect>
       </div>
-      )}
       <div className="space-y-1.5">
         <Label htmlFor={id("max")}>Max holders (empty = unlimited)</Label>
         <Input
@@ -369,7 +362,6 @@ function PositionFields({
         <Label htmlFor={id("sort")}>Sort order</Label>
         <Input id={id("sort")} name="sort_order" type="number" inputMode="numeric" defaultValue={position?.sort_order ?? 0} autoComplete="off" />
       </div>
-      {fixed ? null : (
       <div className="flex items-center gap-2 sm:col-span-2">
         <input
           id={id("lead")}
@@ -380,7 +372,6 @@ function PositionFields({
         />
         <Label htmlFor={id("lead")}>Lead position</Label>
       </div>
-      )}
       <div className="space-y-1.5 sm:col-span-2">
         <Label htmlFor={id("desc")}>Description (optional)</Label>
         <Textarea id={id("desc")} name="description" defaultValue={position?.description ?? ""} maxLength={2000} rows={2} />
